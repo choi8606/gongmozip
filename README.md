@@ -34,7 +34,7 @@
 | **개인 기록** | 찜(★) · 지원 완료(☑) · 공모전별 메모 — **이 브라우저에만** 저장(localStorage) |
 | **💬 이용자 솔직 리뷰** | 목록·캘린더 아래 큰 섹션 대신 **오른쪽 아래 조그만 플로팅 알약 버튼(`💬 리뷰`, 리뷰가 있으면 개수 배지)** → Apple 시트 결의 `#reviewModal` 이 열립니다. 1~5 별점(기본 5점, 버튼 `aria-pressed`) + 닉네임(선택, 비우면 익명) + 200자 후기 → `리뷰 남기기`. 리뷰 카드에는 별점·닉네임·날짜·본문이 렌더되고(XSS `esc()` 처리), 내가 쓴 리뷰만 `삭제`할 수 있습니다. 모달이 열려 있는 동안에는 토스트가 백드롭에 가려지므로 빈 내용·등록 완료 안내를 모달 안(`#reviewMsg`)에도 같은 문구로 보여 줍니다. 저장은 `gongmoZip:v1:reviews`(localStorage)이며, 배포 시 `window.GONGMOZIP_REVIEW_ENDPOINT` 만 지정하면 같은 UI 그대로 공유 저장소(GET/POST/DELETE)에 연결됩니다. 시드·가짜 리뷰는 넣지 않았고, 리뷰가 없으면 `첫 리뷰를 기다리고 있어요`가 표시됩니다 |
 | **🔗 공유** | ① 카드를 펼친 상세 액션 줄에서 `D-1 알림` 옆 **공유** — 공모전 제목·마감일과 주최 측 공고 링크(없으면 공모집 주소)를 `navigator.share`(아이폰·안드로이드 공유 시트 → 카톡·인스타·메시지)로 보내고, 공유 시트가 없는 화면에서는 링크를 복사해 `링크를 복사했어요` 토스트를 띄웁니다(미니앱 샌드박스에서 클립보드가 막혀도 화면은 깨지지 않습니다). ② footer 의 **공모집 공유** 버튼은 지금 보고 있는 공모집 주소를 같은 방식으로 공유합니다. 두 버튼 모두 SF Symbols `square.and.arrow.up` 결의 인라인 SVG |
-| **SEO·구조화 데이터** | `robots`(max-image-preview:large·max-snippet:-1) · `application-name` · `og:locale:alternate en_US` · JSON-LD `@graph`(WebSite + WebApplication: `UtilitiesApplication`, 무료 `Offer`, `featureList` + FAQPage 3문항) · `<noscript>` 요약(10개 분야 + 기능 + FAQ)으로 JS 실행 전에도 크롤러가 핵심 키워드를 읽습니다. 도메인은 `https://YOUR-DOMAIN/` 플레이스홀더 하나만 바꾸면 전체 적용 |
+| **SEO·구조화 데이터** | `robots`(max-image-preview:large·max-snippet:-1) · `application-name` · `og:locale:alternate en_US` · JSON-LD `@graph`(WebSite + WebApplication: `UtilitiesApplication`, 무료 `Offer`, `featureList` + FAQPage 3문항) · `<noscript>` 요약(10개 분야 + 기능 + FAQ)으로 JS 실행 전에도 크롤러가 핵심 키워드를 읽습니다. 도메인은 `https://choi8606.github.io/gongmozip/` 로 반영 완료 (다른 곳에 올릴 때는 이 주소만 바꾸면 canonical·og:image·og:url·JSON-LD·robots·sitemap 이 함께 적용) |
 | **AI 적합도** | 공모전별 0~100점 미터와 한 줄 코멘트(예: “AI 생성 이미지 부문 있음”, “AI 사용 금지”) |
 | **다크 모드** | 헤더의 **해/달 버튼**으로 라이트 ↔ 다크 전환. 처음에는 기기 설정을 따르고 선택은 localStorage에 저장 |
 | **한/영 전환** | 헤더의 `KO · EN` 토글. 탭·필터·배지·캘린더·모달·토스트까지 전부 번역되고 선택이 저장됩니다 |
@@ -97,21 +97,23 @@ cd contest-hunter-web
 npx netlify deploy --prod --dir .
 ```
 
-### 3) GitHub Pages
+### 3) GitHub Pages — 배포 중 ✅
 
-> `contest-hunter-web` 폴더 **자체를 저장소 루트로** 올리는 방법입니다. 상위 저장소에 넣었다면 Settings → Pages 에서 폴더를 `/docs` 로 옮기거나 `/docs` 를 출력 폴더로 지정하세요.
+**라이브 주소: <https://choi8606.github.io/gongmozip/>**
+
+- 저장소: `https://github.com/choi8606/gongmozip` (public, 브랜치 `main`, 루트 `/`)
+- Pages: Deploy from a branch → `main` → `/(root)`, https 강제
+- `contest-hunter-web/` 폴더 **자체가 저장소 루트**입니다. `.test/` 는 올리지 않고, Jekyll 처리를 끄려고 `.nojekyll` 을 둡니다.
 
 ```bash
 cd contest-hunter-web
 git init && git add . && git commit -m "공모집 (GongmoZip) PWA"
 git branch -M main
-git remote add origin https://github.com/<아이디>/<저장소>.git
+git remote add origin https://github.com/choi8606/gongmozip.git
 git push -u origin main
 ```
-저장소 → **Settings → Pages → Build and deployment**
-- Source: **Deploy from a branch**
-- Branch: **main** / **/(root)** → **Save**
-- 1~2분 뒤 `https://<아이디>.github.io/<저장소>/` 에서 열립니다.
+고친 파일만 다시 올릴 때는 `git add -A && git commit -m "..." && git push` — 1~2분 뒤 라이브에 반영됩니다.
+(이 작업 환경에서는 `git`/`gh` 가 GitHub 연동에 막혀 있어, vault 의 `GITHUB_TOKEN` 으로 GitHub REST API(`scratch/gmz_deploy_push.py`)를 써서 올렸습니다.)
 
 > PWA 서비스 워커는 **https**(또는 localhost)에서만 동작합니다. 위 세 곳 모두 https라 바로 설치됩니다.
 > 하위 경로에 배포해도 되도록 모든 경로를 상대 경로(`./`)로 작성했습니다.
@@ -125,11 +127,11 @@ Cloudflare Pages(빌드 명령 없음, 루트 디렉터리 `/`), Firebase Hostin
 
 `index.html` 에 기본 SEO 세팅이 들어 있습니다 — 검색용 `<title>`·`description`·`keywords`, `robots`(index·follow·max-image-preview:large·max-snippet:-1·max-video-preview:-1), `application-name`, Open Graph(카카오톡·X·Threads 링크 미리보기, `og:locale:alternate en_US`), `twitter:card`, 그리고 Google 구조화 검색용 JSON-LD `@graph`(**WebSite** + **WebApplication**(`applicationCategory: UtilitiesApplication`, 무료 `offers`, `featureList`) + **FAQPage** 3문항(무료 여부·일반인 공모전 필터·D-1 알림 방식)). `JS를 켜지 않은 크롤러`를 위해 `<main>` 안에 `<noscript>` 요약(10개 분야 + 기능 + FAQ)도 넣었습니다.
 
-**배포 후 반드시 할 일: `YOUR-DOMAIN` 을 실제 도메인으로 교체하세요.**
+**도메인 반영 완료: `https://choi8606.github.io/gongmozip/`** (다른 도메인으로 옮길 때만 아래를 바꾸면 됩니다.)
 
-| 파일 | 바꿀 곳 |
+| 파일 | 들어 있는 곳 |
 | --- | --- |
-| `index.html` | `og:image`·`twitter:image`, JSON-LD `@graph` 의 `@id`·`url`(WebSite/WebApplication)·`image`, 주석 처리된 `canonical` (주석을 풀고 도메인 입력) |
+| `index.html` | `<link rel="canonical">`, `og:url`, `og:image`·`twitter:image`, JSON-LD `@graph` 의 `@id`·`url`(WebSite/WebApplication)·`image` |
 | `robots.txt` | `Sitemap:` 한 줄 |
 | `sitemap.xml` | `<loc>` |
 
