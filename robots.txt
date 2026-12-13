@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 공모집 (GongmoZip) 라이브 주소: https://choi8606.github.io/gongmozip/
+Sitemap: https://choi8606.github.io/gongmozip/sitemap.xml

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>공모집 (GongmoZip) — AI 공모전·일반인 공모전·5분컷 상금 모음</title>
+<meta name="description" content="AI로 만들기 좋은 공모전부터 일반인 누구나 참여 가능한 공모전까지 225건을 한곳에. 5분컷으로 응모할 소액 상금 공모전까지 분야·상금·마감일로 골라 담고, 캘린더로 마감을 놓치지 않는 공모전 트래커 공모집.">
+<meta name="keywords" content="AI 공모전, 일반인 공모전, 5분컷 공모전, 상금 트래커, 공모전 모음, 공모전 일정, 공모집, GongmoZip">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="application-name" content="공모집 (GongmoZip)">
+<link rel="canonical" href="https://choi8606.github.io/gongmozip/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://choi8606.github.io/gongmozip/">
+<meta property="og:site_name" content="공모집 (GongmoZip)">
+<meta property="og:title" content="공모집 (GongmoZip) — AI 공모전·일반인 공모전·상금 모음">
+<meta property="og:description" content="AI 공모전부터 일반인 공모전까지 225건. 분야·상금·마감일로 골라 담고 캘린더로 마감을 관리하는 공모전 트래커.">
+<meta property="og:image" content="https://choi8606.github.io/gongmozip/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="공모집 — AI 공모전·일반인 공모전 상금 트래커">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="공모집 (GongmoZip) — AI 공모전·일반인 공모전·상금 모음">
+<meta name="twitter:description" content="AI 공모전부터 일반인 공모전까지 225건. 분야·상금·마감일로 골라 담는 공모전 트래커.">
+<meta name="twitter:image" content="https://choi8606.github.io/gongmozip/icons/icon-512.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://choi8606.github.io/gongmozip/#website",
+      "url": "https://choi8606.github.io/gongmozip/",
+      "name": "공모집",
+      "alternateName": ["GongmoZip", "공모집 (GongmoZip)"],
+      "description": "AI 공모전·일반인 공모전·5분컷 상금 공모전을 분야·참여 난이도·상금·응모 자격으로 골라 담고, 월별 캘린더와 D-1 알림으로 마감을 관리하는 무료 공모전 트래커.",
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://choi8606.github.io/gongmozip/#app",
+      "name": "공모집 (GongmoZip)",
+      "alternateName": "GongmoZip",
+      "url": "https://choi8606.github.io/gongmozip/",
+      "description": "접수 중인 공모전을 한곳에 모아 분야·참여 난이도·상금·응모 자격으로 걸러 보고, 찜·지원 완료·내 메모와 마감 캘린더, 마감 하루 전 .ics 알림으로 관리하는 공모전 트래커. 회원가입 없이 무료로 쓸 수 있습니다.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "공모전·마감 트래커",
+      "operatingSystem": "Web, iOS, Android",
+      "browserRequirements": "최신 브라우저 · 공모전 목록 탐색에는 JavaScript 필요",
+      "inLanguage": ["ko-KR", "en"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW",
+        "availability": "https://schema.org/InStock"
+      },
+      "featureList": [
+        "접수 중인 공모전을 분야·참여 난이도·상금·응모 자격으로 필터·정렬",
+        "찜·지원 완료 표시와 내 메모를 이 브라우저에 저장",
+        "월별 마감 캘린더와 내 일정만 보기",
+        "마감 하루 전 알림을 .ics 파일로 내려받아 휴대폰 캘린더에 저장",
+        "한국어·English 전환, 라이트·다크 모드",
+        "회원가입 없이 무료로 사용, 홈 화면에 앱처럼 설치"
+      ],
+      "image": "https://choi8606.github.io/gongmozip/icons/icon-512.png"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://choi8606.github.io/gongmozip/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "공모집은 무료인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네, 무료입니다. 회원가입이나 로그인 없이 접수 중인 공모전 목록, 분야·참여 난이도·상금·응모 자격 필터, 찜과 지원 완료 표시, 내 메모, 월별 마감 캘린더, D-1 알림(.ics) 파일 저장을 모두 쓸 수 있습니다. 개발자 서버비 후원은 선택 사항입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "일반인도 참여할 수 있는 공모전만 골라볼 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 필터의 '응모 자격'에서 '누구나'를 고르면 나이·전공 제한 없이 누구나 참여할 수 있는 공모전만 볼 수 있습니다. '대학생·청소년'과 '자격 제한'도 따로 골라볼 수 있고, 각 카드와 캘린더 목록에도 응모 자격이 표시됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "마감일 D-1 알림은 어떻게 받나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "카드 상세나 캘린더 목록의 'D-1 알림' 버튼을 누르면 마감 하루 전 오전 9시(KST) 알림이 들어 있는 .ics 캘린더 파일이 내려받아집니다. 파일을 열어 휴대폰 캘린더에 추가하면 마감 하루 전에 알림을 받을 수 있습니다. 앱이 직접 푸시 알림을 보내지는 않으며 로그인 없이 동작하고, 찜한 공모전의 마감이 하루 남으면 화면 위쪽에 D-1 배너도 나타납니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="brand-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="공모집">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="styles.css">
+<script>
+  /* 테마 깜박임 방지: 첫 페인트 전에 저장된/시스템 테마 적용 */
+  try {
+    var s = localStorage.getItem('gongmoZip:v1:theme');
+    var v = s ? JSON.parse(s) : null;
+    var theme = (v === 'dark' || v === 'light') ? v
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    var len = localStorage.getItem('gongmoZip:v1:lang');
+    if (len && JSON.parse(len) === 'en') document.documentElement.setAttribute('lang', 'en');
+  } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="a11y.skip">본문으로 건너뛰기</a>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#main">
+      <img class="brand-logo" src="brand-logo.png" alt="" width="28" height="28">
+      <span data-i18n="brand.name">공모집</span>
+    </a>
+
+    <nav class="nav__links" id="statusTabs" role="group" aria-label="보기" data-i18n-aria="tabs.status">
+      <button type="button" data-status="all" aria-pressed="true" data-i18n="nav.all">전체</button>
+      <button type="button" data-status="target" aria-pressed="false" data-i18n="nav.target">내 찜</button>
+      <button type="button" data-status="done" aria-pressed="false" data-i18n="nav.done">지원완료</button>
+      <span class="nav__view" id="viewToggle">
+        <button type="button" data-view="calendar" aria-pressed="false" data-i18n="nav.calendar">캘린더</button>
+      </span>
+    </nav>
+
+    <div class="nav__tools">
+      <button id="searchBtn" class="tool" type="button" aria-label="검색" aria-expanded="false" aria-controls="searchPanel" data-i18n-aria="search.aria">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6l4.3 4.3"/>
+        </svg>
+      </button>
+
+      <div class="langseg" id="langToggle" role="group" aria-label="Language / 언어">
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+
+      <button id="themeBtn" class="tool" type="button" aria-pressed="false" aria-label="다크 모드로 전환" title="다크 모드로 전환">
+        <svg class="ico-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>
+        </svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>
+        </svg>
+      </button>
+
+      <button id="tipBtn" class="tool tool--tip" type="button" aria-haspopup="dialog" aria-controls="tipModal" aria-label="개발자 서버비 내주기" data-i18n-aria="tip.aria">
+        <span aria-hidden="true">💸</span><span class="tool__label" data-i18n="tip.short">서버비</span>
+      </button>
+
+      <button id="installBtn" class="tool" type="button" hidden aria-label="앱 설치" data-i18n-aria="install.aria" title="앱 설치">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav__search" id="searchPanel" hidden>
+    <div class="search">
+      <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6l4.3 4.3"/>
+      </svg>
+      <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+             placeholder="공모전명 · 주최 · 제출물 검색" data-i18n-placeholder="search.placeholder"
+             aria-label="공모전 검색" data-i18n-aria="search.aria">
+      <button id="searchClear" class="search__clear" type="button" aria-label="검색어 지우기" data-i18n-aria="search.clear" hidden>✕</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <noscript>
+    <section class="seo-noscript" aria-label="공모집 소개 요약">
+      <h2>공모집 (GongmoZip) — 공모전·공모집 트래커</h2>
+      <p>접수 중인 공모전을 한곳에 모아 분야·참여 난이도·상금·응모 자격으로 골라 담는 무료 공모전 트래커입니다. 일반인 누구나 참여할 수 있는 공모전부터 대학생·청소년 대상, AI로 만들기 좋은 공모전까지 모았어요. 회원가입 없이 전부 무료입니다.</p>
+      <h3>분야</h3>
+      <ul>
+        <li>기획·아이디어 — 아이디어·기획서 공모전</li>
+        <li>IT·AI·개발 — IT·AI·SW, 앱·웹 개발 공모전</li>
+        <li>영상·숏폼 — 영상·숏폼·광고 영상 공모전</li>
+        <li>미술·디자인 — 디자인·일러스트·포스터 공모전</li>
+        <li>캐릭터·웹툰 — 캐릭터·이모티콘·웹툰 공모전</li>
+        <li>음악·작곡 — 음악·작곡·사운드 공모전</li>
+        <li>문학·글쓰기 — 시·소설·수필·에세이 공모전</li>
+        <li>네이밍·슬로건 — 네이밍·슬로건·카피 공모전</li>
+        <li>건축·공간 — 건축·공간·조경 공모전</li>
+        <li>사진 — 사진·사진전 공모전</li>
+        <li>기타 — 청소년·대학생 대상, AI 활용, 5분컷 소액 상금 공모전</li>
+      </ul>
+      <h3>기능</h3>
+      <ul>
+        <li>찜·지원 완료 표시와 내 메모 (이 브라우저에만 저장)</li>
+        <li>오른쪽 아래 💬 리뷰 버튼 — 1~5점 별점과 200자 후기 남기기</li>
+        <li>공모전·공모집 링크를 휴대폰 공유 시트나 링크 복사로 보내기</li>
+        <li>월 마감 캘린더 · 내 일정만 보기</li>
+        <li>마감 하루 전 알림 .ics 파일 내려받기 (휴대폰 캘린더에 추가)</li>
+        <li>한국어 / English 전환, 라이트 / 다크 모드</li>
+        <li>홈 화면에 앱처럼 설치 (PWA)</li>
+      </ul>
+      <h3>자주 묻는 질문</h3>
+      <p><strong>공모집은 무료인가요?</strong> 네, 무료입니다. 회원가입이나 로그인 없이 공모전 목록·필터·찜·메모·캘린더·D-1 알림(.ics) 저장을 모두 쓸 수 있어요.</p>
+      <p><strong>일반인도 참여할 수 있는 공모전만 골라볼 수 있나요?</strong> 네. 필터의 '응모 자격'에서 '누구나'를 고르면 나이·전공 제한 없이 누구나 참여할 수 있는 공모전만 볼 수 있어요.</p>
+      <p><strong>마감일 D-1 알림은 어떻게 받나요?</strong> 'D-1 알림' 버튼을 누르면 마감 하루 전 오전 9시(KST) 알림이 담긴 .ics 파일이 내려받아지고, 파일을 휴대폰 캘린더에 추가하면 알림을 받을 수 있어요.</p>
+      <p>공모전 정보는 주최 측 공고·공식 페이지에서 직접 확인해 담았습니다. JavaScript를 켜면 목록·필터·캘린더를 바로 쓸 수 있습니다.</p>
+    </section>
+  </noscript>
+  <section class="hero">
+    <!-- 아기 공: 공모집 글자 바로 위에 툭툭 떨어져 얹히는 히어로 마스코트 -->
+    <svg class="gmz-sprite" aria-hidden="true" focusable="false">
+      <!-- 1) 얌전히 앉은 공 (공 위) — 짧은 두 발을 앞으로 내밀고 손은 몸 옆에 가지런히 -->
+      <symbol id="gmzCharSit" viewBox="0 0 32 32">
+        <ellipse cx="12.2" cy="26.9" rx="2.5" ry="1.55" fill="#ffffff" stroke="#2b2e38" stroke-width="1.4"/>
+        <ellipse cx="19.8" cy="26.9" rx="2.5" ry="1.55" fill="#ffffff" stroke="#2b2e38" stroke-width="1.4"/>
+        <circle cx="6.8" cy="21.0" r="1.95" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+        <circle cx="25.2" cy="21.0" r="1.95" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+        <circle cx="16" cy="16.2" r="10.6" fill="#ffffff" stroke="#2b2e38" stroke-width="1.6"/>
+        <path d="M16 6.1l2.7 1.9-1 3.1h-3.4l-1-3.1z" fill="#2b2e38"/>
+        <circle cx="12.7" cy="16.4" r="1.4" fill="#2b2e38"/>
+        <circle cx="19.3" cy="16.4" r="1.4" fill="#2b2e38"/>
+        <ellipse cx="10.4" cy="19.6" rx="1.6" ry="1.05" fill="#ffb1c1" opacity="0.85"/>
+        <ellipse cx="21.6" cy="19.6" rx="1.6" ry="1.05" fill="#ffb1c1" opacity="0.85"/>
+        <path d="M13.6 19.5c0.8 1.7 1.5 2.5 2.4 2.5s1.6-0.8 2.4-2.5z" fill="#2b2e38"/>
+      </symbol>
+      <!-- 2) ^ ^ 웃으며 비스듬히 기대누운 공 (모 위) — 한 팔은 위로, 한 발은 옆으로 쭉 -->
+      <symbol id="gmzCharLounge" viewBox="0 0 32 32">
+        <g transform="rotate(-15 16 22)">
+          <circle cx="4.1" cy="14.8" r="1.95" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+          <circle cx="27.9" cy="23.2" r="2.05" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+          <ellipse cx="16" cy="16.2" rx="10.9" ry="10.3" fill="#ffffff" stroke="#2b2e38" stroke-width="1.6"/>
+          <path d="M16 6.0l2.7 1.9-1 3.1h-3.4l-1-3.1z" fill="#2b2e38"/>
+          <path d="M10.9 15.3q1.8-2.2 3.6 0" fill="none" stroke="#2b2e38" stroke-width="1.55" stroke-linecap="round"/>
+          <path d="M17.5 15.3q1.8-2.2 3.6 0" fill="none" stroke="#2b2e38" stroke-width="1.55" stroke-linecap="round"/>
+          <ellipse cx="10.1" cy="19.1" rx="1.55" ry="1.02" fill="#ffb1c1" opacity="0.85"/>
+          <ellipse cx="21.9" cy="19.1" rx="1.55" ry="1.02" fill="#ffb1c1" opacity="0.85"/>
+          <path d="M14.2 19.4q1.8 1.6 3.6 0" fill="none" stroke="#2b2e38" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+      </symbol>
+      <!-- 3) 엎드려 손으로 턱을 괴고 글자를 내려다보는 공 (집 위) -->
+      <symbol id="gmzCharPeek" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20.2" rx="11.3" ry="8.8" fill="#ffffff" stroke="#2b2e38" stroke-width="1.6"/>
+        <path d="M16 12.0l2.5 1.8-0.95 2.9h-3.1l-0.95-2.9z" fill="#2b2e38"/>
+        <circle cx="12.9" cy="21.2" r="1.35" fill="#2b2e38"/>
+        <circle cx="19.1" cy="21.2" r="1.35" fill="#2b2e38"/>
+        <ellipse cx="10.7" cy="23.9" rx="1.5" ry="1.0" fill="#ffb1c1" opacity="0.85"/>
+        <ellipse cx="21.3" cy="23.9" rx="1.5" ry="1.0" fill="#ffb1c1" opacity="0.85"/>
+        <path d="M14.1 23.5c0.6 1.2 1.2 1.8 1.9 1.8s1.3-0.6 1.9-1.8z" fill="#2b2e38"/>
+        <circle cx="12.6" cy="27.2" r="1.8" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+        <circle cx="19.4" cy="27.2" r="1.8" fill="#ffffff" stroke="#2b2e38" stroke-width="1.45"/>
+      </symbol>
+    </svg>
+    <span class="sr-only" id="gmzBoxLive" aria-live="polite"></span>
+    <h1 class="hero__title">
+      <span class="hero__name"><span class="hero__text" data-i18n="hero.line1">공모집.</span><span class="gmzperch" id="gmzPerch" aria-hidden="true"><span class="gmzball" style="--rot:-7deg;--delay:.12s;--hop:0s"><svg class="gmzball__art" viewBox="0 0 32 32"><use href="#gmzCharSit"></use></svg></span><span class="gmzball" style="--rot:2deg;--delay:.38s;--hop:.07s"><svg class="gmzball__art" viewBox="0 0 32 32"><use href="#gmzCharLounge"></use></svg></span><span class="gmzball" style="--rot:6deg;--delay:.62s;--hop:.14s"><svg class="gmzball__art" viewBox="0 0 32 32"><use href="#gmzCharPeek"></use></svg></span></span></span>
+      <span class="hero__pitch" id="heroLine"></span>
+    </h1>
+    <p class="hero__meta" id="heroMeta" aria-live="polite"></p>
+    <p class="hero__hint" data-i18n="hero.hint">찜하고 캘린더로 마감을 놓치지 마세요</p>
+  </section>
+
+  <div class="ddaybanner" id="ddayBanner" hidden>
+    <button type="button" class="ddaybanner__main" id="ddayBannerGo">
+      <span class="ddaybanner__text" id="ddayBannerText"></span>
+    </button>
+    <button type="button" class="ddaybanner__x" id="ddayBannerClose" aria-label="알림 숨기기" data-i18n-aria="dday.dismiss">✕</button>
+  </div>
+
+  <section class="cats" id="catChips" role="group" aria-label="분야" data-i18n-aria="chips.category"></section>
+
+  <section class="bar" aria-label="검색과 필터" data-i18n-aria="toolbar.aria">
+    <p class="bar__count result" id="resultCount" aria-live="polite"></p>
+
+    <div class="bar__right">
+      <button id="aiQuick" class="bar__toggle" type="button" aria-pressed="false">
+        <svg class="ai-mark" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 2.5L11.7 7.3L16.5 9L11.7 10.7L10 15.5L8.3 10.7L3.5 9L8.3 7.3L10 2.5Z"/>
+          <path d="M15.8 13.2L16.5 15L18.3 15.7L16.5 16.4L15.8 18.2L15.1 16.4L13.3 15.7L15.1 15L15.8 13.2Z"/>
+        </svg>
+        <span data-i18n="bar.ai">AI 최적</span>
+      </button>
+
+      <div class="bar__wrap">
+        <button id="filterBtn" class="bar__toggle" type="button" aria-expanded="false" aria-controls="filterDrawer">
+          <span data-i18n="bar.filter">필터</span>
+          <span id="filterCount" class="bar__badge" hidden>0</span>
+          <svg class="bar__chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="bar__wrap">
+        <button id="sortBtn" class="bar__toggle" type="button" aria-expanded="false" aria-controls="sortPanel">
+          <span data-i18n="bar.sort">정렬</span>
+          <span class="bar__sub" id="sortLabel"></span>
+          <svg class="bar__chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pop" id="filterDrawer" hidden>
+      <div class="pop__group">
+        <p class="pop__label" data-i18n="filter.effort">참여 난이도</p>
+        <div class="chips" id="effortChips" role="group" aria-label="참여 난이도" data-i18n-aria="filter.effort"></div>
+      </div>
+      <div class="pop__group">
+        <p class="pop__label" data-i18n="filter.prize">상금</p>
+        <div class="chips" id="prizeChips" role="group" aria-label="상금" data-i18n-aria="filter.prize"></div>
+      </div>
+      <div class="pop__group">
+        <p class="pop__label" data-i18n="filter.elig">응모 자격</p>
+        <div class="chips" id="eligChips" role="group" aria-label="응모 자격" data-i18n-aria="filter.elig"></div>
+      </div>
+      <div class="pop__foot">
+        <button id="resetBtn" class="linkbtn" type="button" data-i18n="filters.reset">필터 초기화</button>
+      </div>
+    </div>
+
+    <div class="pop pop--sort" id="sortPanel" hidden>
+      <div class="chips" id="sortChips" role="group" aria-label="정렬" data-i18n-aria="filter.sort"></div>
+    </div>
+  </section>
+
+  <section id="spotlight" class="spot" aria-label="이번 주 추천" data-i18n-aria="spot.aria" hidden>
+    <div class="spot__head">
+      <h2 class="spot__title"><span class="spot__spark" aria-hidden="true">✨</span><span data-i18n="spot.title">이번 주 추천</span></h2>
+      <p class="spot__sub" data-i18n="spot.sub">AI로 만들기 좋고 상금도 괜찮은 공모전</p>
+    </div>
+    <div class="spot__row" id="spotRow"></div>
+  </section>
+
+  <section id="cardsView" class="grid" aria-label="공모전 목록" data-i18n-aria="cards.aria"></section>
+
+  <div class="gridmore" id="gridMore" hidden>
+    <button id="loadMore" class="loadmore" type="button" aria-controls="cardsView" data-i18n="grid.more">더 보기</button>
+  </div>
+
+  <section id="calendarView" class="calendar" aria-label="마감 캘린더" data-i18n-aria="calendar.aria" hidden>
+    <div class="cal__head">
+      <button id="calPrev" class="iconbtn" type="button" aria-label="이전 달" data-i18n-aria="cal.prev">‹</button>
+      <h2 id="calTitle" aria-live="polite">2026</h2>
+      <button id="calNext" class="iconbtn" type="button" aria-label="다음 달" data-i18n-aria="cal.next">›</button>
+      <button id="calToday" class="ghostbtn" type="button" data-i18n="cal.today">오늘</button>
+    </div>
+    <div class="cal__scope">
+      <div class="calseg" id="calSeg" role="group" aria-label="캘린더 일정 범위" data-i18n-aria="cal.scopeAria">
+        <button type="button" data-cal="all" aria-pressed="true" data-i18n="cal.scopeAll">전체</button>
+        <button type="button" data-cal="mine" aria-pressed="false" data-i18n="cal.scopeMine">내 일정만</button>
+      </div>
+    </div>
+    <div class="cal__week" id="calWeek" aria-hidden="true"></div>
+    <div class="cal__grid" id="calGrid"></div>
+    <p class="cal__summary" id="calSummary"></p>
+    <div class="agenda" id="calAgenda"></div>
+  </section>
+
+  <section id="emptyState" class="empty" hidden>
+    <p class="empty__emoji" aria-hidden="true">🗂️</p>
+    <h2 data-i18n="empty.title">조건에 맞는 공모전이 없어요</h2>
+    <p data-i18n="empty.body">필터를 하나 풀거나 검색어를 지워보세요.</p>
+    <button id="emptyReset" class="primarybtn" type="button" data-i18n="filters.reset">필터 초기화</button>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot__line"><strong data-i18n="brand.name">공모집</strong> — <span data-i18n="foot.line">누구나 참여 가능한 공모전부터 대학생·청소년 대상까지, 주최 측 공고로 확인한 접수 중 공모전을 담았습니다.</span></p>
+  <p class="foot__meta">
+    <span data-i18n="foot.asof">공모전 정보 기준일</span> <span id="dataDate">2026-12-12</span> ·
+    <span data-i18n="foot.sources">주최사 공고·공식 페이지에서 직접 확인</span>
+  </p>
+  <p class="foot__meta" data-i18n="foot.storage">찜·지원 완료·메모·리뷰는 이 브라우저에만 저장됩니다. 다른 기기와 공유되지 않아요.</p>
+  <div class="foot__acts">
+    <button id="siteShare" class="foot__share" type="button" aria-label="공모집 링크 공유하기" data-i18n-aria="share.siteAria">
+      <svg class="ico-share" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9v8.2M5.2 4.7L8 1.9l2.8 2.8"/><path d="M4 7.4H2.9a.9.9 0 0 0-.9.9v4.5a.9.9 0 0 0 .9.9h10.2a.9.9 0 0 0 .9-.9V8.3a.9.9 0 0 0-.9-.9H12"/></svg>
+      <span data-i18n="share.site">공모집 공유</span>
+    </button>
+  </div>
+</footer>
+
+<button id="reviewFab" class="fab fab--review" type="button" aria-haspopup="dialog" aria-controls="reviewModal" aria-expanded="false" aria-label="이용자 리뷰 보기·남기기" data-i18n-aria="review.fabAria">
+  <span class="fab__ico" aria-hidden="true">💬</span>
+  <span class="fab__label" data-i18n="review.fab">리뷰</span>
+  <span class="fab__n" id="reviewFabCount" hidden>0</span>
+</button>
+
+<!-- 이용자 리뷰 — 화면을 막지 않는 플로팅 팝오버 (오른쪽 아래 · #reviewFab 바로 위) -->
+<dialog id="reviewModal" class="reviewpop" aria-labelledby="reviewsTitle" aria-modal="false">
+  <div class="reviewpop__card">
+    <div class="reviewpop__head">
+      <h2 class="reviewpop__title" id="reviewsTitle">
+        <span class="reviews__emoji" aria-hidden="true">💬</span>
+        <span id="reviewsTitleText">이용자 솔직 리뷰</span>
+      </h2>
+      <p class="reviews__summary" id="reviewsSummary">첫 리뷰를 기다리고 있어요</p>
+      <button id="reviewClose" class="reviewpop__close" type="button" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
+    </div>
+
+    <form class="reviewform" id="reviewForm" novalidate>
+      <div class="reviewform__rate">
+        <p class="reviewform__label" id="reviewStarsLabel">별점</p>
+        <div class="stars" id="reviewStars" role="group" aria-labelledby="reviewStarsLabel">
+          <button class="star" type="button" data-star="1" aria-pressed="true" aria-label="별점 1점"><svg class="ico-star" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
+          <button class="star" type="button" data-star="2" aria-pressed="true" aria-label="별점 2점"><svg class="ico-star" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
+          <button class="star" type="button" data-star="3" aria-pressed="true" aria-label="별점 3점"><svg class="ico-star" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
+          <button class="star" type="button" data-star="4" aria-pressed="true" aria-label="별점 4점"><svg class="ico-star" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
+          <button class="star" type="button" data-star="5" aria-pressed="true" aria-label="별점 5점"><svg class="ico-star" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg></button>
+        </div>
+      </div>
+
+      <input id="reviewNick" class="reviewform__nick" type="text" maxlength="24" autocomplete="nickname"
+             placeholder="닉네임 (비우면 익명)" aria-label="닉네임">
+
+      <textarea id="reviewText" class="reviewform__text" maxlength="200" rows="2"
+                placeholder="공모집 써보시니 어떠셨나요? 솔직한 후기를 남겨주세요." aria-label="리뷰 내용"></textarea>
+
+      <div class="reviewform__foot">
+        <button id="reviewSubmit" class="primarybtn reviewform__submit" type="submit">리뷰 남기기</button>
+      </div>
+    </form>
+
+    <p class="reviewform__msg" id="reviewMsg" role="status" hidden></p>
+    <p class="reviews__helper" id="reviewsHelper">현재는 이 브라우저에 저장돼요 · 정식 배포 시 전체 이용자 공유 저장소를 연결할 수 있어요</p>
+
+    <ul class="reviews__list" id="reviewList" hidden></ul>
+  </div>
+</dialog>
+
+<dialog id="tipModal" class="modal" aria-labelledby="tipTitle">
+  <div class="modal__card">
+    <button id="tipClose" class="modal__close" type="button" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
+    <p class="modal__emoji" aria-hidden="true">💸</p>
+    <h2 id="tipTitle" data-i18n="modal.title">개발자 서버비 내주기</h2>
+    <p class="modal__msg" data-i18n="modal.body">공모집이 도움이 됐다면 서버비를 보태 주세요! 보내주신 마음은 공모전 자동 수집과 앱 운영에 쓸게요.</p>
+    <div class="account">
+      <div class="account__body">
+        <p class="account__label" data-i18n="modal.account">입금 계좌 · KB국민은행</p>
+        <p id="accountNumber" class="account__number" data-placeholder="false">68880200104027</p>
+      </div>
+      <button id="copyAccount" class="copybtn" type="button" data-i18n="modal.copy">복사</button>
+    </div>
+    <p class="modal__foot" data-i18n="modal.foot">작은 금액도 큰 힘이 됩니다. 공모전 정보는 계속 무료로 열어둘게요.</p>
+    <div class="modal__actions">
+      <button id="tipLater" class="primarybtn" type="button" data-i18n="modal.later">공모전 계속 보기</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,2965 @@
+/* =========================================================
+   공모집 (GongmoZip) — app.js
+   Vanilla JS · KO/EN · light/dark · data/contests.json
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---------------- constants ---------------- */
+  var DATA_URL = 'data/contests.json';
+  var SPOT_URL = 'data/spotlight.json';
+  var KEY = 'gongmoZip:v1:';
+  var AI_GATE = 85;
+  var PAGE_SIZE = 24;        // 처음 보여주는 카드 수 (더 보기로 24장씩 추가)
+  var SPOT_COUNT = 4;        // 이번 주 추천 스포트라이트 카드 수
+  var SPOTLIGHT = null;      // 주간 큐레이션(data/spotlight.json) — 없거나 만료면 자동 추천
+
+  var CATEGORIES = [
+    '전체', '기획·아이디어', 'IT·AI·개발', '영상·숏폼', '미술·디자인',
+    '캐릭터·웹툰', '음악·작곡', '문학·글쓰기', '네이밍·슬로건', '건축·공간', '사진'
+  ];
+
+  var CATEGORY_EN = {
+    '기획·아이디어': 'Planning & Ideas',
+    'IT·AI·개발': 'IT · AI · Dev',
+    '영상·숏폼': 'Video & Short-form',
+    '미술·디자인': 'Art & Design',
+    '캐릭터·웹툰': 'Characters & Webtoon',
+    '음악·작곡': 'Music & Composition',
+    '문학·글쓰기': 'Writing & Literature',
+    '네이밍·슬로건': 'Naming & Slogans',
+    '건축·공간': 'Architecture & Space',
+    '사진': 'Photography'
+  };
+
+  /* 분야 토큰 — 카드에 data-tint 로 실어 두는 식별자 (색이 아니라 포스터 라벨·아이콘의 키) */
+  var CAT_TINT = {
+    '기획·아이디어': 'plan',
+    'IT·AI·개발': 'tech',
+    '영상·숏폼': 'video',
+    '미술·디자인': 'art',
+    '캐릭터·웹툰': 'char',
+    '음악·작곡': 'music',
+    '문학·글쓰기': 'lit',
+    '네이밍·슬로건': 'name',
+    '건축·공간': 'arch',
+    '사진': 'photo'
+  };
+
+  var EFFORTS = [
+    { id: 'all', ko: '전체', en: 'All', i18n: 'chip.all' },
+    { id: 'instant', icon: 'flash', i18n: 'chip.instant', ko: '5분~1일컷', en: '5 min–1 day' },
+    { id: 'short', icon: 'clock', i18n: 'chip.short', ko: '단기(2~5일)', en: 'Short (2–5 days)' },
+    { id: 'long', icon: 'calendar', i18n: 'chip.long', ko: '장기(1주+)', en: 'Long (1 week+)' }
+  ];
+
+  var PRIZES = [
+    { id: 'all', ko: '전체', en: 'All', i18n: 'chip.all' },
+    { id: 'coupon', icon: 'gift', i18n: 'chip.coupon', ko: '소액·쿠폰', en: 'Small & coupons' },
+    { id: 'mid', icon: 'bill', i18n: 'chip.mid', ko: '100만~500만', en: '₩1M–5M' },
+    { id: 'high', icon: 'gem', i18n: 'chip.high', ko: '1,000만+', en: '₩10M+' }
+  ];
+
+  var ELIGS = [
+    { id: 'all', ko: '전체', en: 'All', i18n: 'chip.all' },
+    { id: 'public', ko: '누구나', en: 'Anyone' },
+    { id: 'student', ko: '대학생·청소년', en: 'Students' },
+    { id: 'restricted', ko: '자격 제한', en: 'Restricted' }
+  ];
+
+  var ELIG_LABEL = {
+    public: { ko: '누구나', en: 'Anyone' },
+    student: { ko: '대학생·청소년', en: 'Students' },
+    restricted: { ko: '자격 제한', en: 'Restricted' }
+  };
+
+  var SORTS = [
+    { id: 'recommended', i18n: 'sort.recommended', ko: '추천순', en: 'Recommended' },
+    { id: 'popular', i18n: 'sort.popular', ko: '인기순', en: 'Popular' },
+    { id: 'newest', i18n: 'sort.newest', ko: '최신순', en: 'Newest' },
+    { id: 'deadline', i18n: 'sort.deadline', ko: '마감 임박순', en: 'Deadline' },
+    { id: 'prize', i18n: 'sort.prize', ko: '상금 높은순', en: 'Highest prize' },
+    { id: 'ai', i18n: 'sort.ai', ko: 'AI 효율순', en: 'AI efficiency' }
+  ];
+
+  /* 필터 칩 아이콘 — 분야 아이콘과 같은 결의 가는 선 SVG 13×13 (currentColor) */
+  var CHIP_ICONS = {
+    flash: '<path d="M9.1 2.1 4 8.9h3.2L6.9 13.9 12 7.1H8.8L9.1 2.1z"/>',
+    clock: '<circle cx="8" cy="8" r="5.9"/><path d="M8 4.7V8l2.3 1.5"/>',
+    calendar: '<rect x="2.6" y="3.5" width="10.8" height="10" rx="2.2"/>' +
+      '<path d="M2.6 6.4h10.8M5.4 2.3v2.5M10.6 2.3v2.5M5.6 9.3h4.8"/>',
+    gift: '<rect x="2.7" y="6.3" width="10.6" height="7.2" rx="1.3"/>' +
+      '<path d="M1.9 3.7h12.2v2.6H1.9zM8 3.7v9.8"/>',
+    bill: '<rect x="1.9" y="4.2" width="12.2" height="7.6" rx="1.8"/><circle cx="8" cy="8" r="1.6"/>',
+    gem: '<path d="M8 2.4 13.6 8 8 13.6 2.4 8z"/>'
+  };
+  var CHIP_ICON_ATTRS = 'viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"';
+  function chipIcon(kind) {
+    if (!kind || !CHIP_ICONS[kind]) return '';
+    return '<svg class="ico ico-chip" ' + CHIP_ICON_ATTRS + '>' + CHIP_ICONS[kind] + '</svg>';
+  }
+
+  /* 분야 아이콘 — 가는 선 하나로 그린 단색 SVG (Apple 스타일) */
+  var ICON_ATTRS = 'viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  var CAT_ICONS = {
+    '전체': '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+    '기획·아이디어': '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V16h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/>',
+    'IT·AI·개발': '<rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/>',
+    '영상·숏폼': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.3l4.7 2.7-4.7 2.7z"/>',
+    '미술·디자인': '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.9 1.9-1.9 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1 .8-1.9 1.9-1.9H17a4 4 0 0 0 4-4c0-4.4-4-7.4-9-7.4z"/><circle cx="7.6" cy="10.4" r=".9" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="14.8" r=".9" fill="currentColor" stroke="none"/>',
+    '캐릭터·웹툰': '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.2h.01M15 10.2h.01"/><path d="M8.6 14.6c.9 1.2 2 1.8 3.4 1.8s2.5-.6 3.4-1.8"/>',
+    '음악·작곡': '<path d="M9 18V6.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    '문학·글쓰기': '<path d="M5 4.5h9l5 5V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19z"/><path d="M14 4.5V10h5M8.5 14h5M8.5 16.8h3"/>',
+    '네이밍·슬로건': '<path d="M20 12.5c0 3.6-3.6 6.5-8 6.5-1 0-2-.2-2.9-.5L4.5 20l1.2-3.1C4.6 15.7 4 14.2 4 12.5 4 8.9 7.6 6 12 6s8 2.9 8 6.5z"/><path d="M9.4 12.6l1.7 1.7 3.5-3.9"/>',
+    '건축·공간': '<path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16M9.5 20v-5.5h5V20"/>',
+    '사진': '<rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.6"/><path d="M8.6 6.5l1.1-2h4.6l1.1 2"/>'
+  };
+  function catIcon(cat) {
+    return '<svg ' + ICON_ATTRS + '>' + (CAT_ICONS[cat] || CAT_ICONS['전체']) + '</svg>';
+  }
+  /* 카드 액션 아이콘 — SF Symbols 결의 가는 선 SVG 14×14 (누르면 CSS로 채워짐) */
+  var ICON_ATTRS_14 = 'viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+  var ICON_BOOKMARK = '<svg class="ico-bookmark" ' + ICON_ATTRS_14 + '>' +
+    '<path d="M4.2 2.6h7.6a.9.9 0 0 1 .9.9v9.9L8 10.4l-4.7 3V3.5a.9.9 0 0 1 .9-.9z"/></svg>';
+  var ICON_CHECK = '<svg class="ico-check" ' + ICON_ATTRS_14 + '>' +
+    '<circle cx="8" cy="8" r="5.7"/><path d="M5.4 8.2l1.9 1.9 3.4-3.7"/></svg>';
+  /* D-1 알림 — SF Symbols 결의 종(bell) 아이콘 */
+  var ICON_BELL = '<svg class="ico-bell" ' + ICON_ATTRS_14 + '>' +
+    '<path d="M8 2.1a3.7 3.7 0 0 0-3.7 3.7c0 3.1-1.3 4.1-1.3 4.1h10s-1.3-1-1.3-4.1A3.7 3.7 0 0 0 8 2.1z"/>' +
+    '<path d="M6.6 12.1a1.5 1.5 0 0 0 2.8 0"/></svg>';
+  /* 공유 — SF Symbols square.and.arrow.up 결 */
+  var ICON_SHARE = '<svg class="ico-share" ' + ICON_ATTRS_14 + '>' +
+    '<path d="M8 1.9v8.2M5.2 4.7L8 1.9l2.8 2.8"/>' +
+    '<path d="M4 7.4H2.9a.9.9 0 0 0-.9.9v4.5a.9.9 0 0 0 .9.9h10.2a.9.9 0 0 0 .9-.9V8.3a.9.9 0 0 0-.9-.9H12"/></svg>';
+
+  /* 문장·토스트 속 인라인 아이콘 — 카드·어젠다와 같은 리본·체크 SVG를 글자 흐름에 맞춰 */
+  var INLINE_ICONS = { bookmark: ICON_BOOKMARK, check: ICON_CHECK };
+  function inlineIcon(name) {
+    var svg = INLINE_ICONS[name];
+    if (!svg) return '';
+    return '<span class="ico-inline" aria-hidden="true">' + svg + '</span>';
+  }
+
+  var WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var WEEK_EN_S = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  var MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June',
+                  'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTH_EN_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---------------- i18n ---------------- */
+  var I18N = {
+    ko: {
+      'doc.title': '공모집 (GongmoZip) — AI 공모전·일반인 공모전·5분컷 상금 모음',
+      'brand.name': '공모집',
+      'a11y.skip': '본문으로 건너뛰기',
+      'install.aria': '앱 설치',
+      'theme.toDark': '다크 모드로 전환',
+      'theme.toLight': '라이트 모드로 전환',
+      'tip.short': '서버비',
+      'tip.aria': '개발자 서버비 내주기',
+
+      'hero.line1': '공모집.',
+      'hero.line2': '지금 도전할 <b>{n}</b>개의 기회.',
+      'hero.hint': '찜하고 캘린더로 마감을 놓치지 마세요',
+      'hero.meta': '<b>{n}</b>건 접수 중 · 10일 안에 <b>{u}</b>건 마감 · 찜 <b>{t}</b> · 완료 <b>{d}</b>',
+      'hero.perchHop': '톡 — 아기 공이 통통 튀었어요',
+
+      'nav.all': '전체',
+      'nav.target': '내 찜',
+      'nav.done': '지원완료',
+      'nav.calendar': '캘린더',
+      'bar.ai': 'AI 최적',
+      'bar.filter': '필터',
+      'bar.sort': '정렬',
+
+      'toolbar.aria': '검색과 필터',
+      'search.placeholder': '공모전명 · 주최 · 제출물 검색',
+      'search.aria': '공모전 검색',
+      'search.clear': '검색어 지우기',
+      'chips.category': '분야',
+      'tabs.status': '상태',
+      'tab.all': '전체',
+      'tab.ai': 'AI 제작 최적',
+      'tab.target': '내 찜 목록',
+      'tab.done': '지원 완료',
+      'filter.effort': '참여 난이도',
+      'filter.prize': '상금',
+      'filter.elig': '응모 자격',
+      'filter.sort': '정렬',
+      'chip.all': '전체',
+      'chip.instant': '5분~1일컷',
+      'chip.short': '단기(2~5일)',
+      'chip.long': '장기(1주+)',
+      'chip.coupon': '소액·쿠폰',
+      'chip.mid': '100만~500만',
+      'chip.high': '1,000만+',
+      'sort.recommended': '추천순',
+      'sort.popular': '인기순',
+      'sort.newest': '최신순',
+      'sort.deadline': '마감 임박순',
+      'sort.prize': '상금 높은순',
+      'sort.ai': 'AI 효율순',
+      'view.aria': '보기 방식',
+      'view.cards': '카드 목록',
+      'view.calendar': '📅 마감 캘린더',
+      'filters.reset': '필터 초기화',
+      'cards.aria': '공모전 목록',
+      'calendar.aria': '마감 캘린더',
+      'cal.prev': '이전 달',
+      'cal.next': '다음 달',
+      'cal.today': '오늘',
+
+      'empty.title': '조건에 맞는 공모전이 없어요',
+      'empty.body': '필터를 하나 풀거나 검색어를 지워보세요.',
+
+      'foot.line': '누구나 참여 가능한 공모전부터 대학생·청소년 대상까지, 주최 측 공고로 확인한 접수 중 공모전을 담았습니다.',
+      'foot.asof': '공모전 정보 기준일',
+      'foot.sources': '주최사 공고·공식 페이지에서 직접 확인',
+      'foot.storage': '찜·지원 완료·메모·리뷰는 이 브라우저에만 저장됩니다. 다른 기기와 공유되지 않아요.',
+
+      'modal.close': '닫기',
+      'modal.title': '개발자 서버비 내주기',
+      'modal.body': '공모집이 도움이 됐다면 <b>서버비를 보태 주세요!</b> 보내주신 마음은 <b>공모전 자동 수집</b>과 앱 운영에 쓸게요.',
+      'modal.account': '입금 계좌 · KB국민은행',
+      'modal.placeholder': '계좌 등록 예정 (관리자 설정)',
+      'modal.copy': '복사',
+      'modal.copied': '복사됨',
+      'modal.foot': '작은 금액도 큰 힘이 됩니다. 공모전 정보는 계속 무료로 열어둘게요.',
+      'modal.later': '공모전 계속 보기',
+
+      'toast.copyPlaceholder': '계좌가 아직 등록되지 않았어요 (관리자 설정 대기)',
+      'toast.copied': '계좌번호를 복사했어요',
+      'toast.copyFail': '복사가 안 됐어요. 길게 눌러 복사해 주세요.',
+      'toast.bookmarkOn': '찜했어요 · 내 찜 목록에서 모아 볼 수 있어요',
+      'toast.bookmarkOff': '찜 목록에서 뺐어요',
+      'toast.doneOn': '지원 완료로 표시했어요',
+      'toast.doneOff': '지원 완료를 취소했어요',
+      'toast.themeDark': '다크 모드',
+      'toast.themeLight': '라이트 모드',
+      'toast.reset': '필터를 초기화했어요',
+      'toast.installHint': '브라우저 메뉴에서 "홈 화면에 추가"를 선택해 주세요',
+      'toast.installed': '공모집을 설치했어요',
+      'toast.langKo': '한국어로 표시합니다',
+      'toast.langEn': 'Showing in English',
+      'toast.ics': '📅 캘린더 파일(.ics)을 만들었어요 · 열어서 저장하세요',
+      'toast.icsFail': '캘린더 파일을 만들지 못했어요',
+
+      'tier.coupon': '🎁 소액·쿠폰',
+      'tier.mid': '💵 100만~500만',
+      'tier.high': '💎 1,000만+',
+      'card.prize': '상금',
+      'card.deadline': '마감',
+      'card.details': '자격·제출물·메모 보기',
+      'card.eligibility': '참가 자격',
+      'card.submission': '제출물 · 접수 방법',
+      'card.ai': 'AI 활용 포인트',
+      'card.notes': '참고',
+      'card.source': '확인',
+      'card.memo': '내 메모',
+      'card.memoPlaceholder': '아이디어, 준비물, 제출 계획을 적어두세요',
+      'card.memoHint': '이 브라우저에만 저장됩니다.',
+      'card.official': '주최 측 공고 ↗',
+      'card.noLink': '공식링크 미공개',
+      'card.noLinkHint': '주최 측 공식 링크가 아직 확인되지 않았어요. 공고 원문은 주최사 공식 채널에서 확인해 주세요.',
+      'toast.noLink': '공식 링크가 아직 확인되지 않았어요',
+      'card.bookmark': '찜',
+      'card.bookmarked': '찜함',
+      'card.markDone': '지원 완료로 표시',
+      'card.done': '완료',
+      'card.open': '공고 ↗',
+      'card.doneShort': '완료',
+      'card.prizeCheck': '상금은 공고 확인',
+      'card.expand': '상세',
+      'card.collapse': '접기',
+      'card.ics': 'D-1 알림',
+      'card.icsAria': '마감 하루 전 알림을 내 폰 캘린더(.ics)로 저장',
+      'card.share': '공유',
+      'card.shareAria': '{title} 공유하기',
+      'share.site': '공모집 공유',
+      'share.siteAria': '공모집 링크 공유하기',
+      'share.contestText': '공모집에서 찾은 공모전 · {title} (마감 {deadline})',
+      'share.siteText': '공모집 — 마감 놓치기 쉬운 공모전만 모아 보는 공모전 트래커',
+      'toast.shared': '링크를 복사했어요',
+      'review.fab': '리뷰',
+      'review.fabAria': '이용자 리뷰 보기·남기기',
+      'dday.bannerAria': '오늘·내일 마감하는 찜한 공모전 보기',
+      'dday.dismiss': '알림 숨기기',
+      'card.prizeDetail': '상금·혜택',
+      'card.koreanOriginal': '원문 한국어',
+      'card.kst': '모든 시각은 한국시간(KST) 기준입니다.',
+
+      'spot.aria': '이번 주 추천',
+      'spot.title': '이번 주 추천',
+      'spot.sub': 'AI로 만들기 좋고 상금도 괜찮은 공모전',
+      'spot.top': 'TOP PICK',
+      'spot.pick': 'PICK',
+      'spot.cta': '자세히',
+      'grid.more': '더 보기',
+      'grid.moreAria': '공모전 더 보기',
+
+      'ai.optimal': 'AI 제작 최적',
+      'ai.assist': 'AI 보조 추천',
+      'ai.partial': '일부 활용',
+      'ai.none': 'AI 부적합',
+      'dday.closed': '마감',
+      'dday.today': 'D-DAY',
+
+      'cal.summary': '<b>{month}</b>에 마감하는 공모전 <b>{n}건</b> · 날짜를 누르면 아래 목록으로 이동해요',
+      'cal.summaryNone': '<b>{month}</b>에 마감하는 공모전이 없어요',
+      'cal.empty': '이 달에 마감하는 공모전이 없어요. 다른 달을 살펴보세요.',
+      'cal.prevAria': '이전 달',
+      'cal.nextAria': '다음 달',
+      'cal.scopeAria': '캘린더 일정 범위',
+      'cal.scopeAll': '전체',
+      'cal.scopeMine': '내 일정만',
+      'cal.summaryMine': '<b>{month}</b>에 내 일정 마감 <b>{n}건</b> · 날짜를 누르면 아래 목록으로 이동해요',
+      'cal.mineEmpty': '이 달에 내 찜·지원한 공모전 마감이 없어요. 카드에서 {ico:bookmark}&nbsp;찜하거나 {ico:check}&nbsp;완료로 표시하면 여기에 모여요.',
+      'cal.ariaMine': ', 내 일정 {n}건 포함',
+
+      'result.count': '전체 <b>{n}</b>건',
+      'result.countQ': '“{q}” <b>{n}</b>건',
+
+      'reviews.title': '이용자 솔직 리뷰',
+      'reviews.summary': '리뷰 {n}개 · 평균 {avg}',
+      'reviews.summaryOne': '리뷰 1개 · 평균 {avg}',
+      'reviews.empty': '첫 리뷰를 기다리고 있어요',
+      'reviews.formAria': '리뷰 작성',
+      'reviews.starsAria': '별점',
+      'reviews.starAria': '별점 {n}점',
+      'reviews.ratingAria': '별점 5점 만점에 {n}점',
+      'reviews.nickAria': '닉네임',
+      'reviews.nickPlaceholder': '닉네임 (비우면 익명)',
+      'reviews.textAria': '리뷰 내용',
+      'reviews.textPlaceholder': '공모집 써보시니 어떠셨나요? 솔직한 후기를 남겨주세요.',
+      'reviews.submit': '리뷰 남기기',
+      'reviews.helper': '현재는 이 브라우저에 저장돼요 · 정식 배포 시 전체 이용자 공유 저장소를 연결할 수 있어요',
+      'reviews.anonymous': '익명',
+      'reviews.delete': '삭제',
+      'reviews.deleteAria': '내 리뷰 삭제',
+      'toast.reviewEmpty': '리뷰 내용을 적어 주세요',
+      'toast.reviewPosted': '리뷰를 남겼어요 · 고마워요!',
+      'toast.reviewDeleted': '리뷰를 삭제했어요',
+
+      'load.title': '공모전 데이터를 불러오지 못했어요',
+      'load.body': 'data/contests.json 파일을 읽을 수 없습니다. 로컬에서 열었다면 간단한 웹 서버로 실행해 주세요.',
+      'load.retry': '다시 시도'
+    },
+
+    en: {
+      'doc.title': 'GongmoZip — AI & Open Contest Tracker',
+      'brand.name': 'GongmoZip',
+      'a11y.skip': 'Skip to content',
+      'install.aria': 'Install app',
+      'theme.toDark': 'Switch to dark mode',
+      'theme.toLight': 'Switch to light mode',
+      'tip.short': 'Tip',
+      'tip.aria': 'Buy the developer a coffee',
+
+      'hero.line1': 'GongmoZip.',
+      'hero.line2': '<b>{n}</b> open contests, right now.',
+      'hero.hint': 'Save the ones you like and track deadlines on the calendar',
+      'hero.meta': '<b>{n}</b> open · <b>{u}</b> due within 10 days · saved <b>{t}</b> · done <b>{d}</b>',
+      'hero.perchHop': 'Boing — the baby balls hopped',
+
+      'nav.all': 'All',
+      'nav.target': 'Saved',
+      'nav.done': 'Done',
+      'nav.calendar': 'Calendar',
+      'bar.ai': 'AI-ready',
+      'bar.filter': 'Filters',
+      'bar.sort': 'Sort',
+
+      'toolbar.aria': 'Search and filters',
+      'search.placeholder': 'Search title, organizer, deliverables',
+      'search.aria': 'Search contests',
+      'search.clear': 'Clear search',
+      'chips.category': 'Category',
+      'tabs.status': 'Status',
+      'tab.all': 'All',
+      'tab.ai': 'AI-ready',
+      'tab.target': 'Bookmarked',
+      'tab.done': 'Submitted',
+      'filter.effort': 'Effort',
+      'filter.prize': 'Prize',
+      'filter.elig': 'Who can enter',
+      'filter.sort': 'Sort',
+      'chip.all': 'All',
+      'chip.instant': '5 min–1 day',
+      'chip.short': 'Short (2–5 days)',
+      'chip.long': 'Long (1 week+)',
+      'chip.coupon': 'Small & coupons',
+      'chip.mid': '₩1M–5M',
+      'chip.high': '₩10M+',
+      'sort.recommended': 'Recommended',
+      'sort.popular': 'Popular',
+      'sort.newest': 'Newest',
+      'sort.deadline': 'Deadline',
+      'sort.prize': 'Highest prize',
+      'sort.ai': 'AI efficiency',
+      'view.aria': 'View mode',
+      'view.cards': 'Cards',
+      'view.calendar': '📅 Deadline calendar',
+      'filters.reset': 'Reset filters',
+      'cards.aria': 'Contest list',
+      'calendar.aria': 'Deadline calendar',
+      'cal.prev': 'Previous month',
+      'cal.next': 'Next month',
+      'cal.today': 'Today',
+
+      'empty.title': 'No contests match your filters',
+      'empty.body': 'Try clearing a filter or the search.',
+
+      'foot.line': 'open contests from anyone-can-enter to student and youth categories, each checked on the organizer’s notice.',
+      'foot.asof': 'Contest data as of',
+      'foot.sources': 'each checked on the organizer’s notice or official page',
+      'foot.storage': 'Bookmarks, submitted marks, notes and reviews are stored only in this browser.',
+
+      'modal.close': 'Close',
+      'modal.title': 'Buy the developer a coffee',
+      'modal.body': 'If GongmoZip helped you, <b>chip in for the server bill!</b> Your support goes to <b>automatic contest collection</b> and keeping the app running.',
+      'modal.account': 'Bank account · KB Kookmin Bank',
+      'modal.placeholder': 'Account coming soon (set by admin)',
+      'modal.copy': 'Copy',
+      'modal.copied': 'Copied',
+      'modal.foot': 'Every little bit helps. Contest info stays free.',
+      'modal.later': 'Back to contests',
+
+      'toast.copyPlaceholder': 'No bank account registered yet (waiting for admin)',
+      'toast.copied': 'Account number copied',
+      'toast.copyFail': 'Copy failed. Press and hold to copy.',
+      'toast.bookmarkOn': 'Bookmarked — find it under Bookmarked',
+      'toast.bookmarkOff': 'Removed from bookmarks',
+      'toast.doneOn': 'Marked as submitted',
+      'toast.doneOff': 'Submission mark removed',
+      'toast.themeDark': 'Dark mode',
+      'toast.themeLight': 'Light mode',
+      'toast.reset': 'Filters reset',
+      'toast.installHint': 'Choose “Add to Home Screen” from your browser menu',
+      'toast.installed': 'GongmoZip installed',
+      'toast.langKo': '한국어로 표시합니다',
+      'toast.langEn': 'Showing in English',
+      'toast.ics': '📅 Calendar file (.ics) ready — open it to add the reminder',
+      'toast.icsFail': 'Could not create the calendar file',
+
+      'tier.coupon': '🎁 Small',
+      'tier.mid': '💵 ₩1–5M',
+      'tier.high': '💎 ₩10M+',
+      'card.prize': 'Prize',
+      'card.deadline': 'Deadline',
+      'card.details': 'Eligibility, deliverables & note',
+      'card.eligibility': 'Eligibility',
+      'card.submission': 'Deliverables & how to enter',
+      'card.ai': 'AI angle',
+      'card.notes': 'Notes',
+      'card.source': 'Checked',
+      'card.memo': 'My note',
+      'card.memoPlaceholder': 'Ideas, materials, submission plan…',
+      'card.memoHint': 'Saved only in this browser.',
+      'card.official': "Organizer's notice ↗",
+      'card.noLink': 'No official link',
+      'card.noLinkHint': 'The organizer’s official link has not been confirmed yet — check the organizer’s own channel for the notice.',
+      'toast.noLink': 'No official link confirmed yet',
+      'card.bookmark': 'Save',
+      'card.bookmarked': 'Saved',
+      'card.markDone': 'Mark as submitted',
+      'card.done': 'Done',
+      'card.open': 'Notice ↗',
+      'card.doneShort': 'Done',
+      'card.prizeCheck': 'Prize on notice',
+      'card.expand': 'Details',
+      'card.collapse': 'Close',
+      'card.ics': 'D-1 reminder',
+      'card.icsAria': 'Save a one-day-before reminder to your phone calendar (.ics)',
+      'card.share': 'Share',
+      'card.shareAria': 'Share {title}',
+      'share.site': 'Share GongmoZip',
+      'share.siteAria': 'Share the GongmoZip link',
+      'share.contestText': 'Found on GongmoZip · {title} (closes {deadline})',
+      'share.siteText': 'GongmoZip — a tracker for contests worth entering before the deadline',
+      'toast.shared': 'Link copied',
+      'review.fab': 'Reviews',
+      'review.fabAria': 'Read or write a review',
+      'dday.bannerAria': 'Show saved contests closing today or tomorrow',
+      'dday.dismiss': 'Dismiss reminder',
+      'card.prizeDetail': 'Prize & benefits',
+      'card.koreanOriginal': 'Korean original',
+      'card.kst': 'All times are Korea Standard Time (KST).',
+
+      'spot.aria': "This week's picks",
+      'spot.title': "This week's picks",
+      'spot.sub': 'Good to make with AI, with a prize worth it',
+      'spot.top': 'TOP PICK',
+      'spot.pick': 'PICK',
+      'spot.cta': 'Details',
+      'grid.more': 'Show more',
+      'grid.moreAria': 'Show more contests',
+
+      'ai.optimal': 'AI-ready',
+      'ai.assist': 'AI-assisted',
+      'ai.partial': 'Partly AI',
+      'ai.none': 'Not AI-friendly',
+      'dday.closed': 'Closed',
+      'dday.today': 'D-DAY',
+
+      'cal.summary': '<b>{month}</b> · <b>{n}</b> deadlines — tap a date to jump to the list',
+      'cal.summaryNone': 'No deadlines in <b>{month}</b>',
+      'cal.empty': 'No deadlines this month. Try another month.',
+      'cal.prevAria': 'Previous month',
+      'cal.nextAria': 'Next month',
+      'cal.scopeAria': 'Calendar scope',
+      'cal.scopeAll': 'All',
+      'cal.scopeMine': 'My schedule',
+      'cal.summaryMine': '<b>{month}</b> · <b>{n}</b> of my deadlines — tap a date to jump to the list',
+      'cal.mineEmpty': 'None of your saved or submitted contests close this month. Tap {ico:bookmark}&nbsp;Save or {ico:check}&nbsp;Done on a card and they will show up here.',
+      'cal.ariaMine': ', {n} saved',
+
+      'result.count': '<b>{n}</b> results',
+      'result.countQ': '“{q}” · <b>{n}</b> results',
+
+      'reviews.title': 'User Reviews',
+      'reviews.summary': '{n} reviews · {avg} avg',
+      'reviews.summaryOne': '1 review · {avg} avg',
+      'reviews.empty': 'Be the first to review',
+      'reviews.formAria': 'Write a review',
+      'reviews.starsAria': 'Rating',
+      'reviews.starAria': '{n} out of 5 stars',
+      'reviews.ratingAria': 'Rated {n} out of 5',
+      'reviews.nickAria': 'Nickname',
+      'reviews.nickPlaceholder': 'Nickname (optional)',
+      'reviews.textAria': 'Review',
+      'reviews.textPlaceholder': 'How has GongmoZip been? Leave an honest review.',
+      'reviews.submit': 'Post review',
+      'reviews.helper': 'Saved in this browser for now · shared storage connects on public launch',
+      'reviews.anonymous': 'Anonymous',
+      'reviews.delete': 'Delete',
+      'reviews.deleteAria': 'Delete my review',
+      'toast.reviewEmpty': 'Please write your review first',
+      'toast.reviewPosted': 'Review posted — thank you!',
+      'toast.reviewDeleted': 'Review deleted',
+
+      'load.title': 'Could not load contest data',
+      'load.body': 'data/contests.json could not be read. If you opened the file locally, run a simple web server.',
+      'load.retry': 'Try again'
+    }
+  };
+
+  function t(key, vars) {
+    var lang = state && state.lang === 'en' ? 'en' : 'ko';
+    var str;
+    // 주간 큐레이션 문구가 들어오면 기본 문구 대신 사용
+    if (SPOTLIGHT && SPOTLIGHT.copy && SPOTLIGHT.copy[key]) {
+      var alt = SPOTLIGHT.copy[key];
+      str = (lang === 'en' ? alt.en : alt.ko) || alt.ko || alt.en;
+    }
+    if (str === undefined) {
+      var dict = I18N[lang] || I18N.ko;
+      str = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.ko[key];
+    }
+    if (str === undefined) return key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        str = str.split('{' + k + '}').join(String(vars[k]));
+      });
+    }
+    return str;
+  }
+
+  /* 사전 문구 안의 {ico:bookmark} · {ico:check} → 카드와 같은 인라인 SVG (HTML 반환) */
+  function i18nInline(key, vars) {
+    return t(key, vars).replace(/\{ico:(bookmark|check)\}/g, function (m, name) {
+      return inlineIcon(name);
+    });
+  }
+
+  /* ---------------- state ---------------- */
+  var today = startOfDay(new Date());
+
+  var state = {
+    lang: 'ko',
+    cat: '전체',
+    status: 'all',
+    effort: 'all',
+    prize: 'all',
+    elig: 'all',
+    sort: 'deadline',
+    q: '',
+    shown: PAGE_SIZE,
+    view: 'cards',
+    month: new Date(today.getFullYear(), today.getMonth(), 1),
+    selectedDay: null,
+    calScope: 'all'          // 캘린더 안쪽 [전체 / 내 일정만] — 상단 내비와는 별개
+  };
+
+  var CONTESTS = [];
+  var lastIcsName = '';        // 마지막으로 만든 .ics 파일 이름 (점검용)
+  var bannerDismissedOn = '';   // D-1 배너를 숨긴 날짜 (YYYY-MM-DD)
+  var openCards = Object.create(null);
+  var noteTimers = Object.create(null);
+  var toastTimer = null;
+  var pagingSig = '';   // 필터·검색·정렬이 바뀌면 페이지를 처음부터 다시 보여줌
+
+  /* ---------------- storage ---------------- */
+  function readStore(name, fallback) {
+    try {
+      var raw = localStorage.getItem(KEY + name);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function writeStore(name, value) {
+    try {
+      localStorage.setItem(KEY + name, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var targets = new Set((readStore('target', []) || []).map(String));
+  var dones = new Set((readStore('done', []) || []).map(String));
+  var notes = readStore('notes', {}) || {};
+
+  function saveTargets() { writeStore('target', Array.from(targets)); }
+  function saveDones() { writeStore('done', Array.from(dones)); }
+  function saveNotes() { writeStore('notes', notes); }
+
+  /* ---------------- reviews (이용자 솔직 리뷰) ----------------
+     지금은 이 브라우저(localStorage 'gongmoZip:v1:reviews')에만 저장합니다.
+     배포할 때 window.GONGMOZIP_REVIEW_ENDPOINT = 'https://…/reviews' 를 지정하면
+     같은 UI 그대로 공유 저장소와 연결됩니다:
+       GET  ENDPOINT        → [{ id, rating, nickname, text, date, ts }, …]  (최신순)
+       POST ENDPOINT        → { rating, nickname, text }
+       DELETE ENDPOINT/{id}
+     엔드포인트가 없으면 로컬 저장본만 쓰고 네트워크는 건드리지 않습니다. */
+  var REVIEW_MAX_TEXT = 200;
+  var REVIEW_MAX_NICK = 24;
+  var REVIEW_ENDPOINT = '';
+  if (typeof window !== 'undefined' && typeof window.GONGMOZIP_REVIEW_ENDPOINT === 'string') {
+    REVIEW_ENDPOINT = window.GONGMOZIP_REVIEW_ENDPOINT.replace(/\s+/g, '');
+  }
+
+  var reviewRating = 5;                       // 작성 중인 별점 (기본 5점)
+  var reviews = normalizeReviews(readStore('reviews', []));   // 최신순
+
+  function reviewId() {
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function cleanLine(s, max) {
+    return String(s === undefined || s === null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function normalizeReview(r) {
+    if (!r || typeof r !== 'object') return null;
+    var text = cleanLine(r.text, REVIEW_MAX_TEXT);
+    if (!text) return null;                                  // 빈 리뷰는 저장·렌더하지 않음
+    var rating = Math.round(Number(r.rating));
+    if (!(rating >= 1 && rating <= 5)) rating = 5;
+    var date = String(r.date || '');
+    return {
+      id: String(r.id || reviewId()),
+      rating: rating,
+      nickname: cleanLine(r.nickname, REVIEW_MAX_NICK),
+      text: text,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dayKey(new Date()),
+      ts: Number(r.ts) || 0,
+      mine: r.mine !== false                                 // 이 브라우저에서 쓴 리뷰만 삭제 가능
+    };
+  }
+  function normalizeReviews(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [], seen = {};
+    list.forEach(function (item) {
+      var r = normalizeReview(item);
+      if (!r || seen[r.id]) return;
+      seen[r.id] = true;
+      out.push(r);
+    });
+    return out;
+  }
+  function saveReviews() { writeStore('reviews', reviews); }
+
+  function reviewStats() {
+    var n = reviews.length, sum = 0;
+    reviews.forEach(function (r) { sum += r.rating; });
+    return { count: n, avg: n ? Math.round((sum / n) * 10) / 10 : 0 };
+  }
+
+  var REVIEW_STAR = '<svg class="ico-star" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">' +
+    '<path d="M10 2.6l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2L2.5 8.1l5.2-.8z"/></svg>';
+
+  function reviewStarRow(rating) {
+    var out = '';
+    for (var i = 1; i <= 5; i++) {
+      out += '<span class="rstar' + (i <= rating ? ' is-on' : '') + '">' + REVIEW_STAR + '</span>';
+    }
+    return out;
+  }
+
+  function reviewCardHtml(r) {
+    var nick = r.nickname ? esc(r.nickname) : esc(t('reviews.anonymous'));
+    return '<li class="review">' +
+      '<div class="review__top">' +
+        '<p class="review__stars" role="img" aria-label="' + esc(t('reviews.ratingAria', { n: r.rating })) + '">' +
+          reviewStarRow(r.rating) + '</p>' +
+        '<p class="review__who"><span class="review__nick">' + nick + '</span>' +
+          '<span class="review__date">' + esc(r.date) + '</span></p>' +
+        (r.mine
+          ? '<button class="review__del" type="button" data-review-del="' + esc(r.id) + '" aria-label="' + esc(t('reviews.deleteAria')) + '">' + esc(t('reviews.delete')) + '</button>'
+          : '') +
+      '</div>' +
+      '<p class="review__text">' + esc(r.text) + '</p>' +
+    '</li>';
+  }
+
+  function syncReviewStars() {
+    var group = document.getElementById('reviewStars');
+    if (group) group.setAttribute('aria-label', t('reviews.starsAria'));
+    var label = document.getElementById('reviewStarsLabel');
+    if (label) label.textContent = t('reviews.starsAria');
+    document.querySelectorAll('#reviewStars button').forEach(function (btn) {
+      var v = Number(btn.getAttribute('data-star')) || 0;
+      btn.setAttribute('aria-pressed', v <= reviewRating ? 'true' : 'false');
+      btn.setAttribute('aria-label', t('reviews.starAria', { n: v }));
+    });
+  }
+
+  function renderReviews() {
+    var stats = reviewStats();
+
+    setText('reviewsTitleText', t('reviews.title'));
+    var pill = document.getElementById('reviewsSummary');
+    if (pill) {
+      if (!stats.count) {
+        pill.textContent = t('reviews.empty');
+      } else {
+        pill.textContent = t(stats.count === 1 ? 'reviews.summaryOne' : 'reviews.summary', {
+          n: stats.count,
+          avg: (Math.round(stats.avg * 10) / 10).toFixed(1)
+        });
+      }
+      pill.classList.toggle('is-empty', !stats.count);
+    }
+
+    var form = document.getElementById('reviewForm');
+    if (form) form.setAttribute('aria-label', t('reviews.formAria'));
+    var nick = document.getElementById('reviewNick');
+    if (nick) {
+      nick.setAttribute('maxlength', String(REVIEW_MAX_NICK));
+      nick.setAttribute('placeholder', t('reviews.nickPlaceholder'));
+      nick.setAttribute('aria-label', t('reviews.nickAria'));
+    }
+    var text = document.getElementById('reviewText');
+    if (text) {
+      text.setAttribute('maxlength', String(REVIEW_MAX_TEXT));
+      text.setAttribute('placeholder', t('reviews.textPlaceholder'));
+      text.setAttribute('aria-label', t('reviews.textAria'));
+    }
+    setText('reviewSubmit', t('reviews.submit'));
+    setText('reviewsHelper', t('reviews.helper'));
+
+    syncReviewStars();
+
+    var list = document.getElementById('reviewList');
+    if (list) {
+      list.hidden = !stats.count;
+      list.innerHTML = reviews.map(reviewCardHtml).join('');
+    }
+
+    /* 플로팅 리뷰 버튼: 라벨·개수·열림 상태를 항상 현재 상태로 */
+    var fab = document.getElementById('reviewFab');
+    if (fab) {
+      fab.setAttribute('aria-label', t('review.fabAria'));
+      fab.setAttribute('aria-expanded', isReviewOpen() ? 'true' : 'false');
+    }
+    var fabLabel = document.querySelector('#reviewFab .fab__label');
+    if (fabLabel) fabLabel.textContent = t('review.fab');
+    var fabCount = document.getElementById('reviewFabCount');
+    if (fabCount) {
+      fabCount.textContent = String(stats.count);
+      fabCount.hidden = !stats.count;
+    }
+  }
+
+  function setReviewRating(n) {
+    var v = Math.round(Number(n));
+    if (!(v >= 1 && v <= 5)) return;
+    reviewRating = v;
+    syncReviewStars();
+  }
+
+  /* 모달 안에서는 토스트가 백드롭에 가려지므로 같은 문구를 안에도 보여 준다 */
+  function reviewNote(msg) {
+    var el = document.getElementById('reviewMsg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function submitReview(ev) {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    var textEl = document.getElementById('reviewText');
+    var nickEl = document.getElementById('reviewNick');
+    var text = cleanLine(textEl ? textEl.value : '', REVIEW_MAX_TEXT);
+    if (!text) {
+      toast(t('toast.reviewEmpty'));
+      reviewNote(t('toast.reviewEmpty'));
+      if (textEl && textEl.focus) textEl.focus();
+      return null;
+    }
+    var now = new Date();
+    var entry = {
+      id: reviewId(),
+      rating: reviewRating,
+      nickname: cleanLine(nickEl ? nickEl.value : '', REVIEW_MAX_NICK),
+      text: text,
+      date: dayKey(now),
+      ts: now.getTime(),
+      mine: true
+    };
+    reviews.unshift(entry);
+    saveReviews();
+    reviewRating = 5;
+    if (textEl) textEl.value = '';
+    renderReviews();
+    toast(t('toast.reviewPosted'));
+    reviewNote(t('toast.reviewPosted'));
+    postReviewRemote(entry);
+    return entry;
+  }
+
+  function deleteReview(id) {
+    var target = null;
+    reviews = reviews.filter(function (r) {
+      if (r.id === String(id) && r.mine) { target = r; return false; }
+      return true;
+    });
+    if (!target) return false;
+    saveReviews();
+    renderReviews();
+    toast(t('toast.reviewDeleted'));
+    removeReviewRemote(target.id);
+    return true;
+  }
+
+  function postReviewRemote(entry) {
+    if (!REVIEW_ENDPOINT) return;
+    try {
+      fetch(REVIEW_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating: entry.rating, nickname: entry.nickname, text: entry.text })
+      }).catch(function () { /* 로컬 저장본은 그대로 둔다 */ });
+    } catch (e) { /* 로컬 저장본은 그대로 둔다 */ }
+  }
+  function removeReviewRemote(id) {
+    if (!REVIEW_ENDPOINT) return;
+    try {
+      fetch(REVIEW_ENDPOINT.replace(/\/$/, '') + '/' + encodeURIComponent(id), { method: 'DELETE' })
+        .catch(function () {});
+    } catch (e) { /* noop */ }
+  }
+  function loadReviewsRemote() {
+    if (!REVIEW_ENDPOINT) return;
+    try {
+      fetch(REVIEW_ENDPOINT, { headers: { Accept: 'application/json' } })
+        .then(function (res) { return res && res.ok ? res.json() : null; })
+        .then(function (data) {
+          var list = Array.isArray(data) ? data : (data && Array.isArray(data.reviews) ? data.reviews : null);
+          if (!list) return;
+          var mine = reviews.filter(function (r) { return r.mine; });
+          var shared = list.map(function (item) {
+            if (!item || typeof item !== 'object') return null;
+            var copy = {
+              id: item.id, rating: item.rating, nickname: item.nickname,
+              text: item.text, date: item.date, ts: item.ts, mine: false
+            };
+            return copy;
+          });
+          reviews = normalizeReviews(mine.concat(shared));
+          saveReviews();
+          renderReviews();
+        })
+        .catch(function () { /* 공유 저장소가 없거나 막혀도 로컬 리뷰로 동작 */ });
+    } catch (e) { /* noop */ }
+  }
+
+  /* ---------------- helpers ---------------- */
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function parseDate(s) {
+    var p = String(s).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  function ddayOf(deadline) {
+    return Math.round((parseDate(deadline) - today) / 86400000);
+  }
+  function ddayLabel(deadline) {
+    var d = ddayOf(deadline);
+    if (d < 0) return t('dday.closed');
+    if (d === 0) return t('dday.today');
+    return 'D-' + d;
+  }
+  function aiLabel(score) {
+    if (score >= AI_GATE) return t('ai.optimal');
+    if (score >= 60) return t('ai.assist');
+    if (score >= 30) return t('ai.partial');
+    return t('ai.none');
+  }
+  function isEn() { return state.lang === 'en'; }
+
+  function catLabel(cat) {
+    if (cat === '전체') return isEn() ? 'All' : '전체';
+    if (isEn()) return CATEGORY_EN[cat] || cat; // 국제 공모전은 category_en 그대로 노출
+    return cat;
+  }
+  function catLabelFor(c) {
+    if (isEn() && c.category_en) return c.category_en;
+    return catLabel(c.category);
+  }
+  /* 분야 → 짧은 식별자 토큰 (카드·칩의 data-tint 값) */
+  function catTint(cat) {
+    return CAT_TINT[cat] || 'all';
+  }
+  function effortLabel(id) {
+    for (var i = 0; i < EFFORTS.length; i++) {
+      if (EFFORTS[i].id === id) return isEn() ? EFFORTS[i].en : EFFORTS[i].ko;
+    }
+    return id;
+  }
+  function tierLabel(id) {
+    if (id === 'high') return t('tier.high');
+    if (id === 'mid') return t('tier.mid');
+    return t('tier.coupon');
+  }
+  function hasEn(obj, field) {
+    return isEn() && !!obj[field + '_en'];
+  }
+  function pick(obj, field) {
+    if (hasEn(obj, field)) return obj[field + '_en'];
+    return obj[field];
+  }
+  function formatDeadline(c) {
+    if (!isEn()) return c.deadline_time;
+    var d = parseDate(c.deadline);
+    var base = MONTH_EN_S[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    var m = String(c.deadline_time || '').match(/(\d{1,2}:\d{2})/);
+    if (m) base += ' · ' + m[1] + ' KST';
+    return base;
+  }
+  function validUrl(u) {
+    var s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+  function toast(msg, icon) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    // 아이콘은 글자 앞에 따로 끼워 넣는다 (텍스트 노드는 그대로 → 스크린리더·복사 안전)
+    if (icon && el.insertAdjacentHTML) el.insertAdjacentHTML('afterbegin', inlineIcon(icon));
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2000);
+  }
+
+  /* ---------------- theme ---------------- */
+  function systemTheme() {
+    try {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+  function storedTheme() {
+    var v = readStore('theme', null);
+    return (v === 'dark' || v === 'light') ? v : null;
+  }
+  function currentTheme() {
+    return storedTheme() || systemTheme();
+  }
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = document.getElementById('themeBtn');
+    if (btn) {
+      var dark = theme === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      var label = dark ? t('theme.toLight') : t('theme.toDark');
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+  }
+  function toggleTheme() {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    writeStore('theme', next);
+    applyTheme(next);
+    toast(next === 'dark' ? t('toast.themeDark') : t('toast.themeLight'));
+  }
+
+  /* ---------------- language ---------------- */
+  function setLang(lang, opts) {
+    var next = lang === 'en' ? 'en' : 'ko';
+    var changed = next !== state.lang;
+    state.lang = next;
+    writeStore('lang', next);
+    if (document.documentElement) document.documentElement.setAttribute('lang', next === 'en' ? 'en' : 'ko');
+    document.title = t('doc.title');
+
+    // 정적 라벨 (사전 문자열에 <b> 등 마크업이 포함될 수 있어 innerHTML 사용)
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      el.innerHTML = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+
+    // 히어로 아기 공: 글자가 바뀌었으니(한/영) 새 글자 위로 다시 앉힌다
+    if (document.getElementById('gmzPerch')) gmzLayout(false);
+
+    // 언어 토글 상태
+    document.querySelectorAll('#langToggle button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === next ? 'true' : 'false');
+    });
+
+    // 후원 계좌 플레이스홀더
+    var acc = document.getElementById('accountNumber');
+    if (acc && acc.getAttribute('data-placeholder') === 'true') {
+      acc.textContent = t('modal.placeholder');
+    }
+    var copy = document.getElementById('copyAccount');
+    if (copy && !copy.classList.contains('is-copied')) copy.textContent = t('modal.copy');
+
+    renderReviews();
+
+    applyTheme(currentTheme());
+    updateInstallLabels();
+    if (CONTESTS.length) render();
+    if (changed && opts && opts.announce) {
+      toast(next === 'en' ? t('toast.langEn') : t('toast.langKo'));
+    }
+  }
+
+  /* ---------------- data load ---------------- */
+  function buildSearch(c) {
+    return norm([
+      c.title, c.title_en, c.organizer, c.organizer_en,
+      c.submission, c.submission_en, c.eligibility, c.eligibility_en,
+      c.ai_fit, c.ai_fit_en, c.prize, c.prize_en, c.note, c.note_en,
+      c.category, CATEGORY_EN[c.category] || '', (c.tags || []).join(' ')
+    ].join(' '));
+  }
+
+  function loadData() {
+    // 미리보기(미니앱) 빌드에서는 data.js 가 window.__CONTESTS__ 로 데이터를 넣습니다.
+    if (typeof window !== 'undefined' && Array.isArray(window.__CONTESTS__)) {
+      CONTESTS = window.__CONTESTS__.map(function (c) {
+        c.id = String(c.id);
+        c._search = buildSearch(c);
+        return c;
+      });
+      return Promise.resolve();
+    }
+    return fetch(DATA_URL, { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data) || !data.length) throw new Error('empty data');
+        CONTESTS = data.map(function (c) {
+          c.id = String(c.id);
+          c._search = buildSearch(c);
+          return c;
+        });
+      });
+  }
+
+  /* ---------------- scores (추천순 · 인기순) ----------------
+     추천순: AI 효율·상금·참여 난이도·응모 자격을 고루 본 점수 (잘 만들 수 있고 값어치 있고 해볼 만한 공모전)
+     인기순: 주최 인지도·상금 규모·응모 폭이 큰 대표 공모전을 위로 (플래그십·화제작) */
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function prizeScore(c) {
+    var p = Number(c.prize_max) || 0;
+    if (p <= 0) return 0;
+    // ₩10,000 → 0 · ₩1M → 0.5 · ₩10M → 0.75 · ₩100M → 1 (로그 스케일)
+    return clamp01((Math.log(p) / Math.LN10 - 4) / 4);
+  }
+  function effortScore(c) {
+    if (c.effort === 'instant') return 1;
+    if (c.effort === 'long') return 0.35;
+    return 0.75; // short (2~5일)
+  }
+  function reachScore(c) {
+    var g = c.eligibility_group || 'public';
+    if (g === 'public') return 1;
+    if (g === 'student') return 0.65;
+    return 0.25;
+  }
+  var MAJOR_ORG_RE = /(SBS|KBS|MBC|JTBC|CJ|삼성|Samsung|현대|Hyundai|LG|SK|롯데|Lotte|신세계|카카오|Kakao|네이버|Naver|무신사|포스코|한화|GS|이마트|배달의민족|토스|KB|신한|우리은행|하나|농협|구글|Google|마이크로소프트|Microsoft|아마존|Amazon|테슬라|엔비디아|메타|Meta|유니클로|나이키|아디다스|스타벅스|맥도날드|세븐일레븐|GS25|CU|이케아)/i;
+  var PUBLIC_ORG_RE = /(정부|부\b|청\b|위원회|공사|공단|재단|연구원|대학교|협회|시청|도청|구청|군청|광역시|특별시|진흥|사무국|Ministry|Agency|Institute|Foundation|University|Council|Office|Committee)/i;
+  function profileScore(c) {
+    var org = String(c.organizer || '');
+    if (MAJOR_ORG_RE.test(org)) return 1;
+    if (PUBLIC_ORG_RE.test(org)) return 0.7;
+    return 0.35;
+  }
+  function recommendScore(c) {
+    var ai = clamp01((Number(c.ai_score) || 0) / 100);
+    var s = 0.40 * ai + 0.30 * prizeScore(c) + 0.20 * effortScore(c) + 0.10 * reachScore(c);
+    return Math.round(s * 1000) / 10;
+  }
+  function popularScore(c) {
+    var ai = clamp01((Number(c.ai_score) || 0) / 100);
+    var s = 0.38 * profileScore(c) + 0.32 * prizeScore(c) + 0.22 * reachScore(c) + 0.08 * ai;
+    return Math.round(s * 1000) / 10;
+  }
+
+  /* ---------------- 최신순 ----------------
+     added_at/created_at(또는 camelCase) 이 있으면 그 시각 내림차순,
+     없으면 새로 넣은 항목일수록 큰 id 숫자 내림차순. */
+  function addedTime(c) {
+    var raw = c.added_at || c.created_at || c.addedAt || c.createdAt || '';
+    var ms = raw ? Date.parse(raw) : NaN;
+    return isNaN(ms) ? 0 : ms;
+  }
+  function idNumber(c) {
+    var n = parseInt(String(c.id).replace(/[^0-9]/g, ''), 10);
+    return isNaN(n) ? 0 : n;
+  }
+  function newestDiff(a, b) {
+    var ta = addedTime(a);
+    var tb = addedTime(b);
+    if (ta && tb) {
+      if (ta !== tb) return tb - ta;
+    } else if (ta) {
+      return -1;   // 추가 시각을 아는 항목이 앞
+    } else if (tb) {
+      return 1;
+    }
+    return idNumber(b) - idNumber(a);
+  }
+
+  /* ---------------- filtering ---------------- */
+  function openContests() {
+    return CONTESTS.filter(function (c) { return ddayOf(c.deadline) >= 0; });
+  }
+
+  function hasActiveFilters() {
+    return state.cat !== '전체' || state.status !== 'all' || state.effort !== 'all' ||
+      state.prize !== 'all' || state.elig !== 'all' || state.sort !== 'deadline' || !!state.q;
+  }
+
+  /* opts.ignoreStatus: 캘린더는 상단 상태 탭과 무관하게 동작한다 */
+  function filtered(opts) {
+    var byStatus = !(opts && opts.ignoreStatus);
+    var list = openContests();
+    var q = norm(state.q);
+
+    list = list.filter(function (c) {
+      if (state.cat !== '전체' && c.category !== state.cat) return false;
+      if (state.effort !== 'all' && c.effort !== state.effort) return false;
+      if (state.prize !== 'all' && c.prize_tier !== state.prize) return false;
+      if (state.elig !== 'all' && (c.eligibility_group || 'public') !== state.elig) return false;
+      if (byStatus) {
+        if (state.status === 'ai' && Number(c.ai_score) < AI_GATE) return false;
+        if (state.status === 'target' && !targets.has(c.id)) return false;
+        if (state.status === 'done' && !dones.has(c.id)) return false;
+      }
+      if (q && c._search.indexOf(q) === -1) return false;
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      if (state.sort === 'prize') {
+        var diff = (Number(b.prize_max) || 0) - (Number(a.prize_max) || 0);
+        if (diff !== 0) return diff;
+      } else if (state.sort === 'ai') {
+        var s = (Number(b.ai_score) || 0) - (Number(a.ai_score) || 0);
+        if (s !== 0) return s;
+      } else if (state.sort === 'recommended') {
+        var r = recommendScore(b) - recommendScore(a);
+        if (r !== 0) return r;
+      } else if (state.sort === 'popular') {
+        var p = popularScore(b) - popularScore(a);
+        if (p !== 0) return p;
+      } else if (state.sort === 'newest') {
+        var nd = newestDiff(a, b);
+        if (nd !== 0) return nd;
+      }
+      // 동점이면 상금이 큰 쪽, 그다음 마감이 이른 쪽
+      var byPrize = (Number(b.prize_max) || 0) - (Number(a.prize_max) || 0);
+      if (byPrize !== 0 && state.sort !== 'prize') return byPrize;
+      return parseDate(a.deadline) - parseDate(b.deadline);
+    });
+
+    return list;
+  }
+
+  /* 내 일정 = 찜(targets) 또는 지원 완료(dones) */
+  function isMine(id) { return targets.has(id) || dones.has(id); }
+
+  /* 캘린더용 목록: 상태 탭은 보지 않고, [내 일정만]이면 찜·완료만 남긴다 */
+  function calendarScopeList() {
+    var list = filtered({ ignoreStatus: true });
+    if (state.calScope === 'mine') {
+      list = list.filter(function (c) { return isMine(c.id); });
+    }
+    return list;
+  }
+
+  /* ---------------- chips ---------------- */
+  function chipHTML(attrName, value, label, active, extraClass, icon, i18nKey) {
+    return '<button type="button" class="chip ' + (extraClass || '') + '" ' +
+      attrName + '="' + esc(value) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      chipIcon(icon) +
+      '<span class="chip__label"' + (i18nKey ? ' data-i18n="' + i18nKey + '"' : '') + '>' + label + '</span>' +
+      '</button>';
+  }
+
+  function renderCategoryChips() {
+    var host = document.getElementById('catChips');
+    if (!host) return;
+    var all = openContests();
+    var counts = {};
+    all.forEach(function (c) { counts[c.category] = (counts[c.category] || 0) + 1; });
+
+    host.innerHTML = CATEGORIES.map(function (cat) {
+      var n = cat === '전체' ? all.length : (counts[cat] || 0);
+      return '<button type="button" class="cat" data-cat="' + esc(cat) + '" data-tint="' + esc(catTint(cat)) + '" aria-pressed="' +
+          (state.cat === cat ? 'true' : 'false') + '">' +
+        '<span class="cat__ico" aria-hidden="true">' + catIcon(cat) + '</span>' +
+        '<span class="cat__label">' + esc(catLabel(cat)) + '</span>' +
+        '<span class="cat__n">' + n + '</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function renderFilterChips() {
+    var effortHost = document.getElementById('effortChips');
+    var prizeHost = document.getElementById('prizeChips');
+    var eligHost = document.getElementById('eligChips');
+    var sortHost = document.getElementById('sortChips');
+
+    if (effortHost) {
+      effortHost.innerHTML = EFFORTS.map(function (o) {
+        return chipHTML('data-effort', o.id, esc(isEn() ? o.en : o.ko), state.effort === o.id, '', o.icon, o.i18n);
+      }).join('');
+    }
+    if (prizeHost) {
+      prizeHost.innerHTML = PRIZES.map(function (o) {
+        return chipHTML('data-prize', o.id, esc(isEn() ? o.en : o.ko), state.prize === o.id, '', o.icon, o.i18n);
+      }).join('');
+    }
+    if (eligHost) {
+      eligHost.innerHTML = ELIGS.map(function (o) {
+        return chipHTML('data-elig', o.id, esc(isEn() ? o.en : o.ko), state.elig === o.id, '', '', o.i18n);
+      }).join('');
+    }
+    if (sortHost) {
+      sortHost.innerHTML = SORTS.map(function (o) {
+        return chipHTML('data-sort', o.id, esc(isEn() ? o.en : o.ko), state.sort === o.id, '', '', o.i18n);
+      }).join('');
+    }
+  }
+
+  function syncPressed(selector, attr, current) {
+    document.querySelectorAll(selector).forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute(attr) === current ? 'true' : 'false');
+    });
+  }
+
+  /* ---------------- stats ---------------- */
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = String(text);
+  }
+
+  function renderStats() {
+    var open = openContests();
+    var urgent = open.filter(function (c) { var d = ddayOf(c.deadline); return d >= 0 && d <= 10; });
+
+    var line = document.getElementById('heroLine');
+    if (line) line.innerHTML = t('hero.line2', { n: open.length });
+
+    var meta = document.getElementById('heroMeta');
+    if (meta) {
+      meta.innerHTML = t('hero.meta', {
+        n: open.length, u: urgent.length, t: targets.size, d: dones.size
+      });
+    }
+    setText('dataDate', '2026-12-12');
+  }
+
+  /* ---------------- card ---------------- */
+  function origTag() {
+    return isEn() ? ' <span class="orig-tag">KO</span>' : '';
+  }
+
+  function prizeShort(c) {
+    var p = String(pick(c, 'prize') || '')
+      .replace(/\s*·\s*/g, ' · ')
+      .replace(/(^|·\s*)\d+\.\s*/g, '$1')
+      .replace(/[☞※]/g, '')
+      .trim();
+    if (!p) return t('card.prizeCheck');
+    // 카드 앞면은 첫 절만 — 상세 브레이크다운은 '상세' 안에 그대로 둠
+    var head = p.split(/\s+[—–]\s+/)[0];
+    var cut = head.split(/ (?:\/|·) /);
+    var out = cut[0];
+    if (out.length < 18 && cut[1]) {
+      var two = out + ' · ' + cut[1];
+      if (two.length <= 30) out = two;
+    }
+    // 숫자가 중간에서 잘리지 않도록 절 경계에서 줄임
+    var MAX = 32;
+    if (out.length > MAX) {
+      var win = out.slice(0, MAX + 1);
+      var at = Math.max(win.lastIndexOf(' · '), win.lastIndexOf(', '));
+      if (at >= 14) {
+        out = out.slice(0, at);
+      } else {
+        out = out.slice(0, MAX);
+        if (isEn()) out = out.replace(/\s+\S*$/, '');
+      }
+    }
+    out = out.replace(/[\s,·\-–—]+$/, '');
+    // 잘린 괄호는 닫아서 남기지 않음
+    if (/\([^)]*$/.test(out)) out = out.replace(/\s*\([^()]*$/, '');
+    return out;
+  }
+
+  function aiTagClass(score) {
+    if (score >= AI_GATE) return 'ai-tag--best';
+    if (score >= 55) return 'ai-tag--good';
+    return 'ai-tag--caution';
+  }
+
+  function eligBadge(c) {
+    var g = c.eligibility_group || 'public';
+    var lab = ELIG_LABEL[g] || ELIG_LABEL.public;
+    return '<span class="badge-elig badge-elig--' + g + '">' + esc(isEn() ? lab.en : lab.ko) + '</span>';
+  }
+
+  function detailItem(label, body, cls, koOnly) {
+    if (!body) return '';
+    return '<div class="detail-item"><strong>' + esc(label) + (koOnly ? origTag() : '') + '</strong>' +
+      '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(body) + '</p></div>';
+  }
+
+  function cardHTML(c) {
+    var isTarget = targets.has(c.id);
+    var isDone = dones.has(c.id);
+    var hasNote = !!(notes[c.id] && String(notes[c.id]).trim());
+    var score = Number(c.ai_score) || 0;
+    var expanded = !!openCards[c.id];
+    var dd = ddayOf(c.deadline);
+    var cls = 'card' + (isTarget ? ' is-target' : '') + (isDone ? ' is-done' : '') + (expanded ? ' is-expanded' : '');
+    var officialUrl = validUrl(c.official_url);
+
+    return '' +
+      '<article class="' + cls + '" data-card="' + esc(c.id) + '" data-tint="' + esc(catTint(c.category)) + '">' +
+        '<div class="cardbody">' +
+        '<div class="card-eyebrow">' +
+          '<span class="eyebrow-meta">' +
+            '<span class="dday' + (dd <= 3 ? ' is-urgent' : '') + '">' + esc(ddayLabel(c.deadline)) + '</span>' +
+            '<span class="dot" aria-hidden="true">·</span>' + esc(String(c.deadline).slice(5)) +
+            '<span class="dot" aria-hidden="true">·</span>' +
+            '<span class="cat-tag"><span class="tint-dot" aria-hidden="true"></span>' + esc(catLabelFor(c)) + '</span>' +
+            '<span class="dot" aria-hidden="true">·</span>' + eligBadge(c) +
+          '</span>' +
+          '<span class="ai-tag ' + aiTagClass(score) + '" title="AI fit ' + score + '/100">' + esc(aiLabel(score)) + '</span>' +
+        '</div>' +
+
+        '<h3 class="card-title" data-act="more" data-id="' + esc(c.id) + '">' + esc(pick(c, 'title')) + '</h3>' +
+        '<p class="card-org">' + esc(pick(c, 'organizer')) + '</p>' +
+
+        '<div class="prize-row"><span class="prize-row__ico" aria-hidden="true">💰</span><span>' + esc(prizeShort(c)) + '</span></div>' +
+        '<p class="submit-preview">' + esc(pick(c, 'submission')) + '</p>' +
+
+        '<div class="card-details">' +
+          detailItem(t('card.prizeDetail'), pick(c, 'prize'), '', !hasEn(c, 'prize')) +
+          detailItem(t('card.eligibility'), pick(c, 'eligibility'), '', !hasEn(c, 'eligibility')) +
+          detailItem(t('card.deadline'), formatDeadline(c), '', false) +
+          detailItem(t('card.submission'), pick(c, 'submission'), '', !hasEn(c, 'submission')) +
+          detailItem(t('card.ai'), pick(c, 'ai_fit'), '', !hasEn(c, 'ai_fit')) +
+          (pick(c, 'note') ? detailItem(t('card.notes'), pick(c, 'note'), '', !hasEn(c, 'note')) : '') +
+          detailItem(t('card.source'), c.source, '', true) +
+          (isEn() ? '<p class="detail-note">' + esc(t('card.kst')) + '</p>' : '') +
+          '<div class="memo">' +
+            '<h4>' + esc(t('card.memo')) + '</h4>' +
+            '<textarea data-note="' + esc(c.id) + '" rows="2" placeholder="' + esc(t('card.memoPlaceholder')) + '">' + esc(notes[c.id] || '') + '</textarea>' +
+            '<p class="memo__hint">' + esc(t('card.memoHint')) + '</p>' +
+          '</div>' +
+          '<div class="detail__links">' +
+            (officialUrl
+              ? '<a href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t('card.official')) + '</a>'
+              : '<span class="detail__nolink" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</span>' +
+                '<span class="detail__nohint">' + esc(t('card.noLinkHint')) + '</span>') +
+            '<button type="button" class="detail__ics" data-act="ics" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.icsAria')) + '" title="' + esc(t('card.icsAria')) + '"><span class="detail__ico" aria-hidden="true">' + ICON_BELL + '</span><span>' + esc(t('card.ics')) + '</span></button>' +
+            '<button type="button" class="detail__share" data-act="share" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.shareAria', { title: pick(c, 'title') })) + '" title="' + esc(t('card.share')) + '"><span class="detail__ico" aria-hidden="true">' + ICON_SHARE + '</span><span>' + esc(t('card.share')) + '</span></button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card-actions">' +
+          '<button type="button" class="btn btn-target' + (hasNote ? ' has-note' : '') + '" data-act="target" data-id="' + esc(c.id) + '" aria-pressed="' + isTarget + '">' +
+            '<span class="btn__ico" aria-hidden="true">' + ICON_BOOKMARK + '</span><span class="btn__label">' + esc(isTarget ? t('card.bookmarked') : t('card.bookmark')) + '</span>' +
+          '</button>' +
+          '<button type="button" class="btn btn-done" data-act="done" data-id="' + esc(c.id) + '" aria-pressed="' + isDone + '">' +
+            '<span class="btn__ico" aria-hidden="true">' + ICON_CHECK + '</span><span class="btn__label">' + esc(isDone ? t('card.done') : t('card.doneShort')) + '</span>' +
+          '</button>' +
+          (officialUrl
+            ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t('card.open')) + '</a>'
+            : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</button>') +
+          '<button type="button" class="btn btn-expand" data-act="more" data-id="' + esc(c.id) + '" aria-expanded="' + expanded + '">' + esc(expanded ? t('card.collapse') : t('card.expand')) + '</button>' +
+        '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderCards(list) {
+    var host = document.getElementById('cardsView');
+    if (!host) return;
+    var total = list.length;
+    var shown = Math.min(state.shown, total);
+    host.innerHTML = list.slice(0, shown).map(cardHTML).join('');
+    updateLoadMore(shown, total);
+  }
+
+  function updateLoadMore(shown, total) {
+    var box = document.getElementById('gridMore');
+    var btn = document.getElementById('loadMore');
+    if (!box || !btn) return;
+    if (total > shown) {
+      box.hidden = false;
+      btn.innerHTML = esc(t('grid.more')) +
+        ' <span class="loadmore__n">' + shown + ' / ' + total + '</span>';
+      btn.setAttribute('aria-label', t('grid.moreAria') + ' (' + shown + ' / ' + total + ')');
+    } else {
+      box.hidden = true;
+      btn.innerHTML = '';
+    }
+  }
+
+  /* ---------------- spotlight (이번 주 추천) ----------------
+     전체 보기 + 검색·필터 없음일 때만. 이번 주 고른 id(data/spotlight.json) 우선,
+     없거나 만료면 추천순 상위로 채워 항상 4장을 큰 편집 카드로 */
+  function spotlightOn() {
+    return state.view === 'cards' && state.status === 'all' && state.cat === '전체' &&
+      state.effort === 'all' && state.prize === 'all' && state.elig === 'all' && !state.q;
+  }
+
+  function spotlightItems() {
+    var open = openContests();
+    var picks = [];
+    var seen = {};
+
+    // 1) 이번 주 직접 고른 id 먼저 (접수 중인 것만, 중복 제거)
+    if (SPOTLIGHT && SPOTLIGHT.ids.length) {
+      var byId = {};
+      open.forEach(function (c) { byId[c.id] = c; });
+      SPOTLIGHT.ids.forEach(function (id) {
+        var c = byId[String(id)];
+        if (c && !seen[c.id] && picks.length < SPOT_COUNT) { picks.push(c); seen[c.id] = 1; }
+      });
+    }
+
+    // 2) 고른 id 가 만료·누락됐으면 추천 점수 상위로 빈자리 채움
+    if (picks.length < SPOT_COUNT) {
+      var list = open.slice();
+      list.sort(function (a, b) {
+        var r = recommendScore(b) - recommendScore(a);
+        if (r !== 0) return r;
+        return parseDate(a.deadline) - parseDate(b.deadline);
+      });
+      for (var i = 0; i < list.length && picks.length < SPOT_COUNT; i++) {
+        var c = list[i];
+        if (!seen[c.id]) { picks.push(c); seen[c.id] = 1; }
+      }
+    }
+    return picks.slice(0, SPOT_COUNT);
+  }
+
+  /* ---------------- weekly curation (data/spotlight.json) ----------------
+     choi 가 고른 이번 주 추천 id + 문구. 파일이 없으면 자동 추천으로 그대로 동작. */
+  function applySpotlight(cfg) {
+    if (!cfg || !Array.isArray(cfg.ids) || !cfg.ids.length) { SPOTLIGHT = null; return; }
+    var copy = {};
+    if (cfg.title_ko || cfg.title_en) {
+      copy['spot.title'] = { ko: cfg.title_ko || cfg.title_en, en: cfg.title_en || cfg.title_ko };
+      copy['spot.aria'] = copy['spot.title'];   // 스크린리더용 섹션 라벨도 같이
+    }
+    if (cfg.sub_ko || cfg.sub_en) {
+      copy['spot.sub'] = { ko: cfg.sub_ko || cfg.sub_en, en: cfg.sub_en || cfg.sub_ko };
+    }
+    SPOTLIGHT = {
+      updated: cfg.updated || '',
+      ids: cfg.ids.map(String),
+      copy: copy
+    };
+  }
+
+  function loadSpotlight() {
+    // 미니앱(미리보기) 빌드에서는 data.js 가 window.__SPOTLIGHT__ 로 넣습니다.
+    if (typeof window !== 'undefined' && window.__SPOTLIGHT__) {
+      applySpotlight(window.__SPOTLIGHT__);
+      setLang(state.lang, { announce: false });
+      return;
+    }
+    var req;
+    try { req = fetch(SPOT_URL, { cache: 'no-cache' }); } catch (e) { return; }
+    if (!req || typeof req.then !== 'function') return;
+    req.then(function (res) {
+      if (!res || !res.ok) return null;
+      return res.json();
+    }).then(function (cfg) {
+      applySpotlight(cfg);
+      setLang(state.lang, { announce: false });   // 문구·스포트라이트 다시 그림
+    }).catch(function () { /* 큐레이션이 없어도 자동 추천으로 동작 */ });
+  }
+
+  function spotHTML(c, i) {
+    var dd = ddayOf(c.deadline);
+    return '<button type="button" class="spot__card" data-tint="' + esc(catTint(c.category)) + '" ' +
+        'data-act="spot" data-id="' + esc(c.id) + '" aria-label="' + esc(pick(c, 'title')) + '">' +
+      '<span class="spot__top">' +
+        '<span class="spot__eyebrow">' + esc(i === 0 ? t('spot.top') : t('spot.pick')) + '</span>' +
+        '<span class="spot__dday' + (dd <= 3 ? ' is-urgent' : '') + '">' + esc(ddayLabel(c.deadline)) + '</span>' +
+      '</span>' +
+      '<span class="spot__cat"><span class="tint-dot" aria-hidden="true"></span>' + esc(catLabelFor(c)) + '</span>' +
+      '<span class="spot__name">' + esc(pick(c, 'title')) + '</span>' +
+      '<span class="spot__prize">' + esc(prizeShort(c)) + '</span>' +
+      '<span class="spot__foot">' +
+        '<span class="spot__org">' + esc(pick(c, 'organizer')) + '</span>' +
+        '<span class="spot__cta" aria-hidden="true">' + esc(t('spot.cta')) + ' →</span>' +
+      '</span>' +
+    '</button>';
+  }
+
+  function renderSpotlight() {
+    var sec = document.getElementById('spotlight');
+    var row = document.getElementById('spotRow');
+    if (!sec || !row) return;
+    if (!spotlightOn()) { sec.hidden = true; row.innerHTML = ''; return; }
+    var items = spotlightItems();
+    if (!items.length) { sec.hidden = true; row.innerHTML = ''; return; }
+    row.innerHTML = items.map(spotHTML).join('');
+    sec.hidden = false;
+  }
+
+  /* ---------------- .ics (D-1 캘린더 알림) --------------
+     사용자 클릭 안에서 동기적으로 <a download> 를 만들어 눌러야
+     아이폰·안드로이드·맥 기본 캘린더의 가져오기 시트가 뜬다. */
+
+  function icsEsc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  /* RFC 5545: 한 줄 75옥텟, 넘치면 다음 줄을 공백으로 시작 */
+  function icsFold(line) {
+    var out = [];
+    var cur = '';
+    var bytes = 0;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      var code = line.charCodeAt(i);
+      var size = code < 0x80 ? 1 : (code < 0x800 ? 2 : 3);
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < line.length) {
+        ch = line.substr(i, 2);
+        size = 4;
+        i++;
+      }
+      if (bytes + size > 75) {
+        out.push(cur);
+        cur = ' ';
+        bytes = 1;
+      }
+      cur += ch;
+      bytes += size;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+
+  function icsDate(deadline) {
+    var d = parseDate(deadline);
+    return String(d.getFullYear()) + pad(d.getMonth() + 1) + pad(d.getDate());
+  }
+
+  function icsNowStamp() {
+    var d = new Date();
+    return String(d.getUTCFullYear()) + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) +
+      'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+  }
+
+  function buildICS(c) {
+    var day = icsDate(c.deadline);
+    // 마감일 09:00 KST == 00:00 UTC. VALARM -P1D → 정확히 하루 전 09:00 KST.
+    var start = day + 'T000000Z';
+    var end = day + 'T010000Z';
+    var title = pick(c, 'title') || '';
+    var org = String(pick(c, 'organizer') || '')
+      .replace(/^\s*(?:주최\s*[·/]\s*주관|주최|주관|Host|Organizer)\s*[:：]\s*/i, '');
+    var url = validUrl(c.official_url);
+    var tm = String(c.deadline_time || '').match(/(\d{1,2}:\d{2})/);
+
+    var desc = [];
+    if (org) desc.push((isEn() ? 'Host: ' : '주최: ') + org);
+    desc.push((isEn() ? 'Deadline: ' : '마감: ') + String(c.deadline) + (tm ? ' ' + tm[1] + ' KST' : ''));
+    if (pick(c, 'submission')) desc.push((isEn() ? 'Deliverables: ' : '제출물: ') + pick(c, 'submission'));
+    if (pick(c, 'prize')) desc.push((isEn() ? 'Prize: ' : '상금: ') + pick(c, 'prize'));
+    if (url) desc.push((isEn() ? 'Notice: ' : '공고: ') + url);
+    desc.push(isEn()
+      ? 'Reminder one day before the deadline at 09:00 KST — saved from GongmoZip.'
+      : '마감 하루 전 09:00(KST) 알림 — 공모집에서 저장했어요.');
+
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//GongmoZip//Contest Deadline//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:gongmozip-' + String(c.id) + '-' + day + '@gongmozip',
+      'DTSTAMP:' + icsNowStamp(),
+      'DTSTART:' + start,
+      'DTEND:' + end,
+      'SUMMARY:' + icsEsc(isEn() ? title + ' — deadline' : title + ' 마감'),
+      'DESCRIPTION:' + icsEsc(desc.join('\n')),
+      'TRANSP:TRANSPARENT',
+      'CATEGORIES:' + icsEsc(catLabelFor(c))
+    ];
+    if (url) lines.push('URL:' + icsEsc(url));
+    lines.push('BEGIN:VALARM');
+    lines.push('ACTION:DISPLAY');
+    lines.push('DESCRIPTION:' + icsEsc(isEn() ? 'Deadline tomorrow: ' + title : '내일 마감: ' + title));
+    lines.push('TRIGGER:-P1D');
+    lines.push('END:VALARM');
+    lines.push('END:VEVENT');
+    lines.push('END:VCALENDAR');
+
+    return lines.map(icsFold).join('\r\n') + '\r\n';
+  }
+
+  function icsFileName(c) {
+    return 'gongmozip-' + String(c.id) + '-' + icsDate(c.deadline) + '.ics';
+  }
+
+  function contestById(id) {
+    for (var i = 0; i < CONTESTS.length; i++) {
+      if (CONTESTS[i].id === id) return CONTESTS[i];
+    }
+    return null;
+  }
+
+  /* 클릭 핸들러 안에서 동기적으로 호출 — 사용자의 탭 안에서 다운로드가 시작된다 */
+  function downloadICS(id) {
+    var c = contestById(id);
+    if (!c) return false;
+    var text = buildICS(c);
+    var name = icsFileName(c);
+    try {
+      var a = document.createElement('a');
+      var url = '';
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL && URL.createObjectURL) {
+        url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+      } else {
+        url = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(text);
+      }
+      a.href = url;
+      a.download = name;
+      if (a.setAttribute) a.setAttribute('download', name);
+      if (a.style) a.style.display = 'none';
+      if (document.body && document.body.appendChild) document.body.appendChild(a);
+      if (typeof a.click === 'function') a.click();
+      if (document.body && document.body.removeChild) document.body.removeChild(a);
+      if (typeof setTimeout === 'function') {
+        setTimeout(function () {
+          if (url.indexOf('blob:') === 0 && typeof URL !== 'undefined' && URL && URL.revokeObjectURL) {
+            URL.revokeObjectURL(url);
+          }
+        }, 10000);
+      }
+      lastIcsName = name;
+      toast(t('toast.ics'));
+      return true;
+    } catch (e) {
+      if (window.console && console.error) console.error('ics 실패', e);
+      toast(t('toast.icsFail'));
+      return false;
+    }
+  }
+
+  /* ---------------- D-1 배너 (찜했고 아직 완료 안 한, 오늘·내일 마감) ---------------- */
+  function urgentMine() {
+    var out = CONTESTS.filter(function (c) {
+      if (!targets.has(c.id) || dones.has(c.id)) return false;
+      var d = ddayOf(c.deadline);
+      return d === 0 || d === 1;
+    });
+    out.sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+    return out;
+  }
+
+  function bannerText(n, hasToday, hasTomorrow) {
+    if (isEn()) {
+      var when = hasToday && hasTomorrow ? 'today or tomorrow' : (hasToday ? 'today' : 'tomorrow');
+      return '⏰ ' + n + ' saved ' + (n === 1 ? 'contest' : 'contests') + ' closing ' + when;
+    }
+    var koWhen = hasToday && hasTomorrow ? '오늘·내일' : (hasToday ? '오늘' : '내일');
+    return '⏰ ' + koWhen + ' 마감되는 찜한 공모전 ' + n + '건이 있어요';
+  }
+
+  function renderDdayBanner() {
+    var el = document.getElementById('ddayBanner');
+    if (!el) return;
+    if (bannerDismissedOn === dayKey(today)) { el.hidden = true; return; }
+    var items = urgentMine();
+    if (!items.length) { el.hidden = true; return; }
+    var todayN = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (ddayOf(items[i].deadline) === 0) todayN++;
+    }
+    var text = bannerText(items.length, todayN > 0, todayN < items.length);
+    var label = document.getElementById('ddayBannerText');
+    if (label) label.textContent = text;
+    var go = document.getElementById('ddayBannerGo');
+    if (go) {
+      go.setAttribute('aria-label', text + ' — ' + t('dday.bannerAria'));
+      go.setAttribute('title', t('dday.bannerAria'));
+    }
+    el.hidden = false;
+  }
+
+  /* 배너 탭 → 필터를 풀고 내 찜 목록에서 가장 급한 카드를 연다 */
+  function goToUrgent() {
+    state.status = 'target';
+    state.view = 'cards';
+    state.cat = '전체';
+    state.effort = 'all';
+    state.prize = 'all';
+    state.elig = 'all';
+    state.sort = 'deadline';
+    state.q = '';
+    var search = document.getElementById('search');
+    if (search) search.value = '';
+    var clear = document.getElementById('searchClear');
+    if (clear) clear.hidden = true;
+    render();
+    var items = urgentMine();
+    if (items.length) revealCard(items[0].id);
+  }
+
+  function dismissDdayBanner() {
+    bannerDismissedOn = dayKey(today);
+    writeStore('ddayDismiss', bannerDismissedOn);
+    renderDdayBanner();
+  }
+
+  /* ---------------- calendar ---------------- */
+  function monthTitle(y, m) {
+    return isEn() ? MONTH_EN[m] + ' ' + y : y + '년 ' + (m + 1) + '월';
+  }
+  function monthShort(m) {
+    return isEn() ? MONTH_EN_S[m] : (m + 1) + '월';
+  }
+
+  function renderCalendar(list) {
+    var grid = document.getElementById('calGrid');
+    var title = document.getElementById('calTitle');
+    var summary = document.getElementById('calSummary');
+    var agenda = document.getElementById('calAgenda');
+    var week = document.getElementById('calWeek');
+    if (!grid || !title || !summary || !agenda) return;
+
+    var y = state.month.getFullYear();
+    var m = state.month.getMonth();
+    title.textContent = monthTitle(y, m);
+
+    if (week) {
+      var names = isEn() ? WEEK_EN_S : WEEK_KO;
+      week.innerHTML = names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('');
+    }
+
+    var baseList = filtered({ ignoreStatus: true });
+    var mineCount = {};
+    baseList.forEach(function (c) {
+      if (!isMine(c.id)) return;
+      var mk = dayKey(parseDate(c.deadline));
+      mineCount[mk] = (mineCount[mk] || 0) + 1;
+    });
+
+    var byDay = {};
+    list.forEach(function (c) {
+      var p = parseDate(c.deadline);
+      if (p.getFullYear() !== y || p.getMonth() !== m) return;
+      var k = dayKey(p);
+      (byDay[k] = byDay[k] || []).push(c);
+    });
+
+    var firstWeekday = new Date(y, m, 1).getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var cells = [];
+    var i;
+
+    for (i = 0; i < firstWeekday; i++) {
+      cells.push('<span class="cal__cell cal__cell--empty" aria-hidden="true"></span>');
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var date = new Date(y, m, d);
+      var k = dayKey(date);
+      var items = byDay[k] || [];
+      var isToday = date.getTime() === today.getTime();
+      var isSelected = state.selectedDay === k;
+      var dow = date.getDay();
+      var cl = ['cal__cell'];
+      if (dow === 0) cl.push('cal__cell--sun');
+      if (dow === 6) cl.push('cal__cell--sat');
+      if (items.length) cl.push('has-deadline');
+      if (isToday) cl.push('is-today');
+      if (isSelected) cl.push('is-selected');
+
+      // [전체] 모드에서도 내 찜·지원일은 점으로 표시
+      var mineN = mineCount[k] || 0;
+      var showDot = mineN > 0 && state.calScope === 'all';
+      if (showDot) cl.push('has-mine');
+
+      var label = isEn()
+        ? MONTH_EN_S[m] + ' ' + d + (items.length ? ', ' + items.length + ' deadlines' : '')
+        : (m + 1) + '월 ' + d + '일' + (items.length ? ', 마감 ' + items.length + '건' : '');
+      if (showDot) label += t('cal.ariaMine', { n: mineN });
+
+      cells.push(
+        '<button type="button" class="' + cl.join(' ') + '" data-day="' + k + '" aria-label="' + esc(label) + '"' +
+          (items.length ? '' : ' tabindex="-1"') + '>' +
+          '<span>' + d + '</span>' +
+          (items.length ? '<span class="cal__count">' + items.length + '</span>' : '') +
+          (showDot ? '<span class="cal__dot" aria-hidden="true"></span>' : '') +
+        '</button>'
+      );
+    }
+
+    var tail = (7 - ((firstWeekday + daysInMonth) % 7)) % 7;
+    for (i = 0; i < tail; i++) {
+      cells.push('<span class="cal__cell cal__cell--empty" aria-hidden="true"></span>');
+    }
+    grid.innerHTML = cells.join('');
+
+    var total = Object.keys(byDay).reduce(function (n, key) { return n + byDay[key].length; }, 0);
+    if (total) {
+      summary.innerHTML = t(state.calScope === 'mine' ? 'cal.summaryMine' : 'cal.summary',
+        { month: monthShort(m), n: total });
+    } else {
+      // 내 일정만 모드에서 빈 달은 어젠다 쪽 안내 문구로 충분하다
+      summary.innerHTML = state.calScope === 'mine' ? '' : t('cal.summaryNone', { month: monthShort(m) });
+    }
+
+    var keys = Object.keys(byDay).sort();
+    if (!keys.length) {
+      agenda.innerHTML = '<p class="cal__none">' +
+        i18nInline(state.calScope === 'mine' ? 'cal.mineEmpty' : 'cal.empty') + '</p>';
+      return;
+    }
+
+    agenda.innerHTML = keys.map(function (key) {
+      var date = parseDate(key);
+      var items = byDay[key].slice().sort(function (a, b) { return (b.prize_max || 0) - (a.prize_max || 0); });
+      var dd = Math.round((date - today) / 86400000);
+      var ddText = dd === 0 ? t('dday.today') : (dd > 0 ? 'D-' + dd : t('dday.closed'));
+      var dateLabel = isEn()
+        ? MONTH_EN_S[date.getMonth()] + ' ' + date.getDate() + ' (' + WEEK_EN[date.getDay()] + ')'
+        : (date.getMonth() + 1) + '/' + date.getDate() + ' (' + WEEK_KO[date.getDay()] + ')';
+
+      return '<div class="agenda__day" id="day-' + key + '">' +
+        '<p class="agenda__date"><span>' + esc(dateLabel) + '</span><em>' + esc(ddText) + '</em></p>' +
+        items.map(function (c) {
+          var isT = targets.has(c.id);
+          var isD = dones.has(c.id);
+          var au = validUrl(c.official_url);
+          return '<div class="agenda__item">' +
+            '<div class="agenda__main">' +
+              (au
+                ? '<a class="agenda__title" href="' + esc(au) + '" target="_blank" rel="noopener noreferrer">' + esc(pick(c, 'title')) + '</a>'
+                : '<button type="button" class="agenda__title agenda__title--off" data-act="nolink" data-id="' + esc(c.id) + '" title="' + esc(t('card.noLinkHint')) + '">' + esc(pick(c, 'title')) + '</button>') +
+              '<p class="agenda__sub">' + esc(catLabelFor(c)) + ' · ' + esc(pick(c, 'prize')) + '</p>' +
+            '</div>' +
+            '<div class="agenda__acts">' +
+              '<button type="button" class="minibtn minibtn--ics" data-act="ics" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.icsAria')) + '" title="' + esc(t('card.ics')) + '">' + ICON_BELL + '</button>' +
+              '<button type="button" class="minibtn" data-act="target" data-id="' + esc(c.id) + '" aria-pressed="' + isT + '" aria-label="' + esc(t('card.bookmark')) + '">' + ICON_BOOKMARK + '</button>' +
+              '<button type="button" class="minibtn minibtn--done" data-act="done" data-id="' + esc(c.id) + '" aria-pressed="' + isD + '" aria-label="' + esc(t('card.done')) + '">' + ICON_CHECK + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------------- render ---------------- */
+  function activeFilterCount() {
+    var n = 0;
+    if (state.cat !== '전체') n++;
+    if (state.effort !== 'all') n++;
+    if (state.prize !== 'all') n++;
+    if (state.elig !== 'all') n++;
+    return n;
+  }
+
+  function currentSortLabel() {
+    for (var i = 0; i < SORTS.length; i++) {
+      if (SORTS[i].id === state.sort) return isEn() ? SORTS[i].en : SORTS[i].ko;
+    }
+    return '';
+  }
+
+  function render() {
+    var sig = [state.cat, state.status, state.effort, state.prize, state.elig, state.sort, state.q].join('|');
+    if (sig !== pagingSig) { pagingSig = sig; state.shown = PAGE_SIZE; }
+
+    renderStats();
+    renderCategoryChips();
+    renderFilterChips();
+    /* 상단 내비 하이라이트는 항상 하나만: 캘린더일 때는 상태 탭(전체·내 찜·지원완료)을 모두 끈다 */
+    if (state.view === 'calendar') {
+      document.querySelectorAll('#statusTabs button').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+      });
+    } else {
+      syncPressed('#statusTabs button', 'data-status', state.status);
+    }
+    syncPressed('#viewToggle button', 'data-view', state.view);
+    syncPressed('#calSeg button', 'data-cal', state.calScope);
+    renderDdayBanner();
+
+    var aiQuick = document.getElementById('aiQuick');
+    if (aiQuick) aiQuick.setAttribute('aria-pressed', state.status === 'ai' ? 'true' : 'false');
+
+    var badge = document.getElementById('filterCount');
+    if (badge) {
+      var count = activeFilterCount();
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
+
+    var sortLabel = document.getElementById('sortLabel');
+    if (sortLabel) sortLabel.textContent = currentSortLabel();
+
+    var list = filtered();
+    var calList = state.view === 'calendar' ? calendarScopeList() : null;
+    var shownList = calList || list;
+
+    var cardsView = document.getElementById('cardsView');
+    var calView = document.getElementById('calendarView');
+    var empty = document.getElementById('emptyState');
+    var resultEl = document.getElementById('resultCount');
+    if (resultEl) {
+      resultEl.innerHTML = state.q
+        ? t('result.countQ', { n: shownList.length, q: esc(state.q) })
+        : t('result.count', { n: shownList.length });
+    }
+
+    var resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) resetBtn.hidden = !hasActiveFilters();
+
+    if (state.view === 'cards') {
+      if (cardsView) cardsView.hidden = false;
+      if (calView) calView.hidden = true;
+      renderSpotlight();
+      if (list.length) {
+        renderCards(list);
+        if (empty) empty.hidden = true;
+      } else if (cardsView) {
+        cardsView.innerHTML = '';
+        updateLoadMore(0, 0);
+        if (empty) empty.hidden = false;
+      }
+    } else {
+      if (cardsView) cardsView.hidden = true;
+      var moreBox = document.getElementById('gridMore');
+      if (moreBox) moreBox.hidden = true;
+      var spotSec = document.getElementById('spotlight');
+      if (spotSec) spotSec.hidden = true;
+      if (calView) calView.hidden = false;
+      if (empty) empty.hidden = true;
+      renderCalendar(calList);
+    }
+  }
+
+  /* ---------------- actions ---------------- */
+  function toggleTarget(id) {
+    if (targets.has(id)) { targets.delete(id); toast(t('toast.bookmarkOff')); }
+    else { targets.add(id); toast(t('toast.bookmarkOn'), 'bookmark'); }
+    saveTargets();
+  }
+
+  function toggleDone(id) {
+    if (dones.has(id)) { dones.delete(id); toast(t('toast.doneOff')); }
+    else { dones.add(id); toast(t('toast.doneOn'), 'check'); }
+    saveDones();
+  }
+
+  function refreshInPlace(id) {
+    var isT = targets.has(id);
+    var isD = dones.has(id);
+    var card = document.querySelector('[data-card="' + id + '"]');
+    if (card) {
+      card.classList.toggle('is-target', isT);
+      card.classList.toggle('is-done', isD);
+      var tBtn = card.querySelector('.btn-target');
+      if (tBtn) {
+        tBtn.setAttribute('aria-pressed', String(isT));
+        var tl = tBtn.querySelector('.btn__label');
+        if (tl) tl.textContent = isT ? t('card.bookmarked') : t('card.bookmark');
+      }
+      var dBtn = card.querySelector('.btn-done');
+      if (dBtn) {
+        dBtn.setAttribute('aria-pressed', String(isD));
+        var dl = dBtn.querySelector('.btn__label');
+        if (dl) dl.textContent = isD ? t('card.done') : t('card.doneShort');
+      }
+    }
+    document.querySelectorAll('[data-act="target"][data-id="' + id + '"]').forEach(function (b) {
+      if (b.classList.contains('minibtn')) {
+        b.setAttribute('aria-pressed', String(isT));
+      }
+    });
+    document.querySelectorAll('[data-act="done"][data-id="' + id + '"]').forEach(function (b) {
+      if (b.classList.contains('minibtn')) {
+        b.setAttribute('aria-pressed', String(isD));
+      }
+    });
+    renderStats();
+    renderDdayBanner();
+    if (state.status === 'target' || state.status === 'done') render();
+  }
+
+  function toggleMore(id) {
+    if (openCards[id]) delete openCards[id];
+    else openCards[id] = true;
+    var expanded = !!openCards[id];
+    var card = document.querySelector('[data-card="' + id + '"]');
+    if (card && card.classList) card.classList.toggle('is-expanded', expanded);
+    document.querySelectorAll('[data-act="more"][data-id="' + id + '"]').forEach(function (b) {
+      if (b.classList.contains('btn-expand')) {
+        b.setAttribute('aria-expanded', String(expanded));
+        b.textContent = expanded ? t('card.collapse') : t('card.expand');
+      }
+    });
+  }
+
+  /* 스포트라이트 카드 → 본문 그리드의 해당 카드로 이동해 상세를 연다
+     (목록에 아직 안 보이는 카드라면 페이지를 그만큼 펼침) */
+  function revealCard(id) {
+    var list = filtered();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { idx = i; break; }
+    }
+    if (idx === -1) return;
+    if (idx >= state.shown) state.shown = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
+    openCards[id] = true;
+    render();
+    var card = document.querySelector('[data-card="' + id + '"]');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function handleAct(act, id) {
+    if (act === 'nolink') { toast(t('toast.noLink')); return; }
+    if (!id) return;
+    if (act === 'ics') { downloadICS(id); return; }
+    if (act === 'share') { shareContest(id); return; }
+    if (act === 'target') { toggleTarget(id); refreshInPlace(id); return; }
+    if (act === 'done') { toggleDone(id); refreshInPlace(id); return; }
+    if (act === 'more') { toggleMore(id); return; }
+    if (act === 'spot') { revealCard(id); return; }
+  }
+
+  function saveNote(id, value) {
+    if (value && value.trim()) notes[id] = value;
+    else delete notes[id];
+    saveNotes();
+    var btn = document.querySelector('.btn-target[data-id="' + id + '"]');
+    if (btn) btn.classList.toggle('has-note', !!(value && value.trim()));
+  }
+
+  /* ---------------- tip modal ---------------- */
+  var lastFocused = null;
+
+  function openTip() {
+    var dlg = document.getElementById('tipModal');
+    if (!dlg) return;
+    lastFocused = document.activeElement;
+    if (typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute('open', '');
+    }
+    syncModalState();
+    var closeBtn = document.getElementById('tipClose');
+    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 30);
+  }
+  function closeTip() {
+    var dlg = document.getElementById('tipModal');
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') {
+      if (dlg.open) dlg.close();
+    } else {
+      dlg.removeAttribute('open');
+    }
+    syncModalState();
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  }
+
+  /* 리뷰 팝오버 — 모달이 아니라 화면을 막지 않는 작은 카드.
+     showModal() 대신 show() 로 열어서 뒤 화면 스크롤·탭이 그대로 살아 있다. */
+  function reviewPopover() { return document.getElementById('reviewModal'); }
+  function isReviewOpen() {
+    var dlg = reviewPopover();
+    if (!dlg) return false;
+    return !!dlg.open || (typeof dlg.hasAttribute === 'function' && dlg.hasAttribute('open'));
+  }
+  function setReviewFab(open) {
+    var fab = document.getElementById('reviewFab');
+    if (fab && typeof fab.setAttribute === 'function') {
+      fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+  function openReview() {
+    var dlg = reviewPopover();
+    if (!dlg) return;
+    renderReviews();
+    reviewNote('');
+    if (!isReviewOpen()) {
+      if (typeof dlg.show === 'function') dlg.show();
+      else dlg.setAttribute('open', '');
+    }
+    setReviewFab(true);
+  }
+  function closeReview() {
+    var dlg = reviewPopover();
+    if (!dlg) return;
+    if (!isReviewOpen()) { setReviewFab(false); return; }
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+    setReviewFab(false);
+  }
+  function toggleReview() { if (isReviewOpen()) closeReview(); else openReview(); }
+  /* 후원 모달(진짜 모달)이 뜰 때만 플로팅 버튼을 숨긴다 */
+  function syncModalState() {
+    var body = document.body;
+    if (!body || !body.classList) return;
+    var d = document.getElementById('tipModal');
+    body.classList.toggle('is-modal-open', !!(d && d.open));
+  }
+  function selectText(el) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* 선택을 지원하지 않는 환경 */ }
+  }
+
+  function fallbackCopy(text, done, sourceEl, failMsg) {
+    var copied = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {
+      copied = false;
+    }
+    if (copied) {
+      done();
+      return;
+    }
+    // 복사가 막힌 화면(아이폰 미니앱 등)에서는 계좌번호를 선택해 두고 길게 눌러 복사하게 안내
+    if (sourceEl) selectText(sourceEl);
+    toast(failMsg || t('toast.copyFail'));
+  }
+  function copyAccount() {
+    var el = document.getElementById('accountNumber');
+    var btn = document.getElementById('copyAccount');
+    if (!el) return;
+    var text = el.textContent.trim();
+
+    if (el.getAttribute('data-placeholder') === 'true') {
+      toast(t('toast.copyPlaceholder'));
+      return;
+    }
+    var done = function () {
+      if (btn) {
+        btn.classList.add('is-copied');
+        btn.textContent = t('modal.copied');
+        setTimeout(function () { btn.classList.remove('is-copied'); btn.textContent = t('modal.copy'); }, 1600);
+      }
+      toast(t('toast.copied'));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, el); });
+    } else {
+      fallbackCopy(text, done, el);
+    }
+  }
+
+  /* ---------------- 공유 (카드 · 공모집) -------------
+     navigator.share 가 있으면 OS 공유 시트(카톡·인스타·메시지)로 보내고,
+     없으면 링크를 복사해 토스트로 알린다. 미니앱 샌드박스처럼 클립보드가
+     막힌 화면에서도 오류 없이 부드러운 안내만 띄운다. */
+  var lastShare = null;                     // 점검용: 마지막 공유 내용
+
+  function canShareNatively() {
+    return typeof navigator !== 'undefined' && !!navigator && typeof navigator.share === 'function';
+  }
+
+  function siteUrl() {
+    try {
+      var href = String(location.href || '');
+      return href ? href.split('#')[0] : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function shareCopy(text) {
+    var done = function () { toast(t('toast.shared')); };
+    if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, null, t('toast.shared')); });
+        return;
+      } catch (e) { /* 아래 fallback */ }
+    }
+    fallbackCopy(text, done, null, t('toast.shared'));
+  }
+
+  function doShare(payload) {
+    var text = String(payload.text || '');
+    if (payload.url) text += (text ? '\n' : '') + payload.url;
+    lastShare = { kind: payload.kind || '', title: payload.title, text: payload.text, url: payload.url, method: 'copy' };
+
+    if (canShareNatively()) {
+      try {
+        var res = navigator.share({ title: payload.title, text: payload.text, url: payload.url });
+        lastShare.method = 'share';
+        if (res && typeof res.then === 'function') {
+          res.then(function () {}, function (err) {
+            // 사용자가 공유 시트를 닫은 경우(AbortError)는 조용히 넘아간다
+            if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+            lastShare.method = 'copy';
+            shareCopy(text);
+          });
+        }
+        return true;
+      } catch (e) { /* 공유 시트를 못 열면 복사로 */ }
+    }
+    lastShare.method = 'copy';
+    shareCopy(text);
+    return true;
+  }
+
+  function shareContest(id) {
+    var c = contestById(id);
+    if (!c) return false;
+    var title = pick(c, 'title');
+    return doShare({
+      kind: 'contest',
+      title: title,
+      text: t('share.contestText', { title: title, deadline: c.deadline }),
+      url: validUrl(c.official_url) || siteUrl()
+    });
+  }
+
+  function shareSite() {
+    return doShare({
+      kind: 'site',
+      title: isEn() ? 'GongmoZip' : '공모집 (GongmoZip)',
+      text: t('share.siteText'),
+      url: siteUrl()
+    });
+  }
+
+  /* ---------------- calendar nav ---------------- */
+  function moveMonth(delta) {
+    state.month = new Date(state.month.getFullYear(), state.month.getMonth() + delta, 1);
+    state.selectedDay = null;
+    render();
+  }
+  function gotoToday() {
+    state.month = new Date(today.getFullYear(), today.getMonth(), 1);
+    state.selectedDay = dayKey(today);
+    render();
+    var el = document.getElementById('day-' + state.selectedDay);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------------- install ---------------- */
+  var deferredPrompt = null;
+
+  function updateInstallLabels() {
+    var btn = document.getElementById('installBtn');
+    if (!btn) return;
+    btn.setAttribute('aria-label', t('install.aria'));
+    btn.setAttribute('title', t('install.aria'));
+  }
+
+  /* ---------------- events ---------------- */
+  function bind() {
+    /* 이용자 솔직 리뷰 */
+    var reviewForm = document.getElementById('reviewForm');
+    if (reviewForm) reviewForm.addEventListener('submit', submitReview);
+
+    /* 플로팅 리뷰 버튼 → 리뷰 팝오버 열기/닫기 토글 */
+    var reviewFab = document.getElementById('reviewFab');
+    if (reviewFab) reviewFab.addEventListener('click', toggleReview);
+    var reviewClose = document.getElementById('reviewClose');
+    if (reviewClose) reviewClose.addEventListener('click', closeReview);
+    var reviewTextInput = document.getElementById('reviewText');
+    if (reviewTextInput) reviewTextInput.addEventListener('input', function () { reviewNote(''); });
+
+    /* 공모집 자체 공유 (footer) */
+    var siteShareBtn = document.getElementById('siteShare');
+    if (siteShareBtn) siteShareBtn.addEventListener('click', shareSite);
+
+    var reviewStars = document.getElementById('reviewStars');
+    if (reviewStars) {
+      reviewStars.addEventListener('click', function (e) {
+        var btn = e && e.target && e.target.closest ? e.target.closest('[data-star]') : null;
+        if (!btn) return;
+        setReviewRating(btn.getAttribute('data-star'));
+      });
+    }
+
+    var reviewList = document.getElementById('reviewList');
+    if (reviewList) {
+      reviewList.addEventListener('click', function (e) {
+        var btn = e && e.target && e.target.closest ? e.target.closest('[data-review-del]') : null;
+        if (!btn) return;
+        deleteReview(btn.getAttribute('data-review-del'));
+      });
+    }
+
+    var grid = document.getElementById('cardsView');
+    if (grid) {
+      grid.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        handleAct(btn.getAttribute('data-act'), btn.getAttribute('data-id'));
+      });
+
+      grid.addEventListener('input', function (e) {
+        var ta = e.target.closest('[data-note]');
+        if (!ta) return;
+        var id = ta.getAttribute('data-note');
+        clearTimeout(noteTimers[id]);
+        noteTimers[id] = setTimeout(function () { saveNote(id, ta.value); }, 300);
+      });
+
+      grid.addEventListener('toggle', function (e) {
+        var d = e.target;
+        if (!d || d.tagName !== 'DETAILS') return;
+        var id = d.getAttribute('data-more');
+        if (!id) return;
+        if (d.open) openCards[id] = true;
+        else delete openCards[id];
+      }, true);
+    }
+
+    var calAgenda = document.getElementById('calAgenda');
+    if (calAgenda) {
+      calAgenda.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        handleAct(btn.getAttribute('data-act'), btn.getAttribute('data-id'));
+      });
+    }
+
+    var calGrid = document.getElementById('calGrid');
+    if (calGrid) {
+      calGrid.addEventListener('click', function (e) {
+        var cell = e.target.closest('[data-day]');
+        if (!cell) return;
+        state.selectedDay = cell.getAttribute('data-day');
+        document.querySelectorAll('.cal__cell.is-selected').forEach(function (el) { el.classList.remove('is-selected'); });
+        cell.classList.add('is-selected');
+        var target = document.getElementById('day-' + state.selectedDay);
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    var prev = document.getElementById('calPrev');
+    var next = document.getElementById('calNext');
+    var todayBtn = document.getElementById('calToday');
+    if (prev) prev.addEventListener('click', function () { moveMonth(-1); });
+    if (next) next.addEventListener('click', function () { moveMonth(1); });
+    if (todayBtn) todayBtn.addEventListener('click', gotoToday);
+
+    /* 캘린더 안쪽 [전체 / 내 일정만] — 상단 내비와 별개 */
+    var calSeg = document.getElementById('calSeg');
+    if (calSeg) {
+      calSeg.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cal]');
+        if (!btn) return;
+        var v = btn.getAttribute('data-cal') === 'mine' ? 'mine' : 'all';
+        if (v === state.calScope) return;
+        state.calScope = v;
+        writeStore('calScope', v);
+        render();
+      });
+    }
+
+    /* D-1 배너: 탭하면 내 찜에서 급한 공모전으로, ✕ 면 오늘 하루 숨김 */
+    var ddayGo = document.getElementById('ddayBannerGo');
+    if (ddayGo) ddayGo.addEventListener('click', goToUrgent);
+    var ddayClose = document.getElementById('ddayBannerClose');
+    if (ddayClose) ddayClose.addEventListener('click', dismissDdayBanner);
+
+    var langToggle = document.getElementById('langToggle');
+    if (langToggle) {
+      langToggle.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-lang]');
+        if (!btn) return;
+        if (btn.getAttribute('data-lang') === state.lang) return;
+        setLang(btn.getAttribute('data-lang'), { announce: true });
+      });
+    }
+
+    var catChips = document.getElementById('catChips');
+    if (catChips) {
+      catChips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.cat = btn.getAttribute('data-cat');
+        render();
+      });
+    }
+
+    var effortChips = document.getElementById('effortChips');
+    if (effortChips) {
+      effortChips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-effort]');
+        if (!btn) return;
+        state.effort = btn.getAttribute('data-effort');
+        render();
+      });
+    }
+
+    var prizeChips = document.getElementById('prizeChips');
+    if (prizeChips) {
+      prizeChips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-prize]');
+        if (!btn) return;
+        state.prize = btn.getAttribute('data-prize');
+        render();
+      });
+    }
+
+    var eligChips = document.getElementById('eligChips');
+    if (eligChips) {
+      eligChips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-elig]');
+        if (!btn) return;
+        state.elig = btn.getAttribute('data-elig');
+        render();
+      });
+    }
+
+    var sortChips = document.getElementById('sortChips');
+    if (sortChips) {
+      sortChips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-sort]');
+        if (!btn) return;
+        state.sort = btn.getAttribute('data-sort');
+        render();
+        closePops();   // 정렬은 단일 선택 — 고르면 바로 닫기
+      });
+    }
+
+    var tabs = document.getElementById('statusTabs');
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-status]');
+        if (!btn) return;
+        state.status = btn.getAttribute('data-status');
+        state.view = 'cards';
+        render();
+      });
+    }
+
+    var viewToggle = document.getElementById('viewToggle');
+    if (viewToggle) {
+      viewToggle.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-view]');
+        if (!btn) return;
+        state.view = state.view === 'calendar' ? 'cards' : 'calendar';
+        state.selectedDay = null;
+        render();
+      });
+    }
+
+    var search = document.getElementById('search');
+    var searchClear = document.getElementById('searchClear');
+    if (search) {
+      search.addEventListener('input', function () {
+        var v = search.value;
+        if (searchClear) searchClear.hidden = !v;
+        state.q = v.trim();
+        render(); // 28건 규모: 즉시 반영
+      });
+      search.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && search.value) {
+          search.value = '';
+          state.q = '';
+          if (searchClear) searchClear.hidden = true;
+          render();
+        }
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        if (search) { search.value = ''; search.focus(); }
+        state.q = '';
+        searchClear.hidden = true;
+        render();
+      });
+    }
+
+    /* ---- 접히는 검색창 ---- */
+    var searchBtn = document.getElementById('searchBtn');
+    var searchPanel = document.getElementById('searchPanel');
+
+    function setSearchOpen(open) {
+      if (!searchPanel || !searchBtn) return;
+      searchPanel.hidden = !open;
+      searchBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && search) { try { search.focus(); search.select(); } catch (err) {} }
+    }
+    if (searchBtn) {
+      searchBtn.addEventListener('click', function () {
+        setSearchOpen(!!(searchPanel && searchPanel.hidden));
+      });
+    }
+
+    /* ---- 필터 / 정렬 팝오버 (한 번에 하나만) ---- */
+    var POPOVERS = [['filterBtn', 'filterDrawer'], ['sortBtn', 'sortPanel']];
+
+    function closePops(keep) {
+      POPOVERS.forEach(function (pair) {
+        if (pair[0] === keep) return;
+        var b = document.getElementById(pair[0]);
+        var p = document.getElementById(pair[1]);
+        if (b) b.setAttribute('aria-expanded', 'false');
+        if (p) p.hidden = true;
+      });
+    }
+
+    function togglePop(btnId, popId) {
+      var b = document.getElementById(btnId);
+      var p = document.getElementById(popId);
+      if (!b || !p) return;
+      var open = p.hidden;
+      closePops(open ? btnId : null);
+      p.hidden = !open;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    POPOVERS.forEach(function (pair) {
+      var b = document.getElementById(pair[0]);
+      if (b) {
+        b.addEventListener('click', function (e) {
+          // 같은 클릭이 document 까지 올라가 closePops() 로 방금 연 팝오버를 닫는 것을 막는다
+          if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+          togglePop(pair[0], pair[1]);
+        });
+      }
+    });
+
+    var aiQuick = document.getElementById('aiQuick');
+    if (aiQuick) {
+      aiQuick.addEventListener('click', function () {
+        state.status = state.status === 'ai' ? 'all' : 'ai';
+        state.view = 'cards';
+        render();
+      });
+    }
+
+    /* ---- 더 보기 / 스포트라이트 ---- */
+    var loadMoreBtn = document.getElementById('loadMore');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function () {
+        state.shown += PAGE_SIZE;
+        render();
+      });
+    }
+
+    var spotRow = document.getElementById('spotRow');
+    if (spotRow) {
+      spotRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        handleAct(btn.getAttribute('data-act'), btn.getAttribute('data-id'));
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || typeof t.closest !== 'function') return;
+      // 헤더·툴바 버튼·팝오버 내부 클릭은 무시 (팝오버가 열린 채로 유지)
+      if (t.closest('.nav') || t.closest('.bar__wrap') || t.closest('.pop')) return;
+      closePops();
+      if (searchPanel && !searchPanel.hidden && search && !search.value.trim()) setSearchOpen(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      closePops();
+      if (isReviewOpen()) closeReview();
+      if (searchPanel && !searchPanel.hidden) setSearchOpen(false);
+    });
+
+    // "/" 키로 검색창 바로 가기
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+      if (!search) return;
+      e.preventDefault();
+      setSearchOpen(true);
+      search.focus();
+      search.select();
+    });
+
+    function resetAll() {
+      state.cat = '전체';
+      state.status = 'all';
+      state.effort = 'all';
+      state.prize = 'all';
+      state.elig = 'all';
+      state.sort = 'deadline';
+      state.q = '';
+      if (search) search.value = '';
+      if (searchClear) searchClear.hidden = true;
+      closePops();
+      render();
+      toast(t('toast.reset'));
+    }
+
+    var resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetAll);
+    var emptyReset = document.getElementById('emptyReset');
+    if (emptyReset) emptyReset.addEventListener('click', resetAll);
+
+    var themeBtn = document.getElementById('themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+    var tipBtn = document.getElementById('tipBtn');
+    var tipClose = document.getElementById('tipClose');
+    var tipLater = document.getElementById('tipLater');
+    var copyBtn = document.getElementById('copyAccount');
+    if (tipBtn) tipBtn.addEventListener('click', openTip);
+    if (tipClose) tipClose.addEventListener('click', closeTip);
+    if (tipLater) tipLater.addEventListener('click', closeTip);
+    if (copyBtn) copyBtn.addEventListener('click', copyAccount);
+
+    var dlg = document.getElementById('tipModal');
+    if (dlg) {
+      dlg.addEventListener('click', function (e) {
+        var rect = dlg.getBoundingClientRect();
+        var inside = e.clientX >= rect.left && e.clientX <= rect.right &&
+                     e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!inside) closeTip();
+      });
+    }
+
+    var installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', function () {
+        if (!deferredPrompt) { toast(t('toast.installHint')); return; }
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      });
+    }
+    window.addEventListener('appinstalled', function () {
+      if (installBtn) installBtn.hidden = true;
+      toast(t('toast.installed'));
+    });
+
+    // 시스템 테마 변경 (사용자가 직접 고른 값이 없을 때만 따라감)
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function () { if (!storedTheme()) applyTheme(systemTheme()); };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      } catch (e2) { /* noop */ }
+    }
+  }
+
+  /* ---------------- hero 아기 공 (공모집 글자 위 착지) ---------------- */
+  // 아기 공 3마리가 '공모집' 글자 바로 위에 툭툭 떨어져 얹힌다.
+  // 공은 .hero__name 안에 붙어 있고, 글자별 가로/세로 위치는 실제 글리프를 재서 잡는다
+  // (한/영 · 320~1200px 어디서나 공 모 집 위) — 폭이 바뀌면 다시 잰다.
+  var gmzResizeT = 0;
+  var gmzLaid = false;
+  var gmzCanvas = null;
+
+  function gmzReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // 글자 상자(em) 위에서 실제 글리프 잉크 위까지의 거리 — 한글은 거의 0, 영문 소문자는 커서
+  // 공이 '글자 위'에 정확히 닿게 한다. (캔버스로 잰다. 못 재면 0)
+  function gmzInkTop(font, ch, fs) {
+    try {
+      if (!gmzCanvas) gmzCanvas = document.createElement('canvas').getContext('2d');
+      if (!gmzCanvas) return 0;
+      gmzCanvas.font = font;
+      var m = gmzCanvas.measureText(ch);
+      if (m && typeof m.fontBoundingBoxAscent === 'number' && typeof m.actualBoundingBoxAscent === 'number'
+          && m.fontBoundingBoxAscent > fs * 0.4) {
+        return Math.max(0, m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
+      }
+    } catch (e) { /* 캔버스를 못 쓰면 em 위 기준 */ }
+    return 0;
+  }
+
+  function gmzTextNode(el) {
+    for (var n = el && el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && String(n.nodeValue).replace(/\s+/g, '')) return n;
+    }
+    return null;
+  }
+
+  function gmzLayout(animate) {
+    var name = document.querySelector('.hero__name');
+    var stage = document.getElementById('gmzPerch');
+    if (!name || !stage) return false;
+
+    var text = name.querySelector('.hero__text');
+    var node = gmzTextNode(text);
+    var balls = stage.querySelectorAll('.gmzball');
+    if (!node || balls.length !== 3) return false;
+
+    var cs = window.getComputedStyle(name);
+    var fs = parseFloat(cs.fontSize) || 32;
+    var ball = fs * 0.62;
+    var overlap = ball * 0.14;
+    var font = [cs.fontStyle, cs.fontWeight, fs + 'px', cs.fontFamily].join(' ');
+    var nameRect = name.getBoundingClientRect();
+    if (!nameRect.width) return false;
+    var stageRect = stage.getBoundingClientRect();
+
+    // 글자(한글·영문·숫자)만 골라 왼쪽·가운데·오른쪽 하나씩 → 공·모·집 / G·m·p
+    var str = String(node.nodeValue);
+    var letters = [];
+    for (var i = 0; i < str.length; i++) {
+      if (/[0-9A-Za-z\uAC00-\uD7A3]/.test(str.charAt(i))) letters.push(i);
+    }
+    if (letters.length < 3) return false;
+    var picks = [letters[0], letters[Math.round((letters.length - 1) / 2)], letters[letters.length - 1]];
+
+    var range = document.createRange();
+    var spots = [];
+    for (var k = 0; k < 3; k++) {
+      range.setStart(node, picks[k]);
+      range.setEnd(node, picks[k] + 1);
+      var r = range.getBoundingClientRect();
+      if (!r.width) return false;
+      spots.push({
+        cx: (r.left + r.width / 2) - nameRect.left,
+        cy: (r.top - stageRect.top) + gmzInkTop(font, str.charAt(picks[k]), fs) - ball + overlap
+      });
+    }
+    for (var j = 0; j < 3; j++) {
+      balls[j].style.setProperty('--cx', spots[j].cx.toFixed(2) + 'px');
+      balls[j].style.setProperty('--cy', spots[j].cy.toFixed(2) + 'px');
+    }
+    stage.classList.add('is-ready');
+    gmzLaid = true;
+    if (animate) {
+      stage.classList.remove('is-drop');
+      if (stage.offsetWidth) { /* 리플로우로 애니메이션 처음부터 */ }
+      stage.classList.add('is-drop');
+    }
+    return true;
+  }
+
+  function gmzHop() {
+    var stage = document.getElementById('gmzPerch');
+    var live = document.getElementById('gmzBoxLive');
+    if (!stage || !gmzLaid) return;
+    if (!gmzReduced()) {
+      stage.classList.remove('is-drop');
+      stage.classList.remove('is-hop');
+      if (stage.offsetWidth) { /* 리플로우로 애니메이션 재시작 */ }
+      stage.classList.add('is-hop');
+    }
+    if (live) live.textContent = t('hero.perchHop');
+  }
+
+  function initMascotPerch() {
+    var stage = document.getElementById('gmzPerch');
+    if (!stage) return;
+    stage.addEventListener('click', gmzHop);
+    stage.addEventListener('animationend', function (e) {
+      if (e.animationName === 'gmzHop') stage.classList.remove('is-hop');
+      if (e.animationName === 'gmzDrop') {
+        // 마지막으로 앉은 공까지 끝나면 드롭 클래스를 지워 완전히 가만히
+        var left = document.getAnimations().filter(function (a) {
+          return a.playState === 'running' && (a.animationName === 'gmzDrop');
+        });
+        if (!left.length) stage.classList.remove('is-drop');
+      }
+    });
+
+    var dropped = gmzReduced() ? gmzLayout(false) : gmzLayout(true);
+    // 웹폰트가 늦게 와도 제자리: 한 번 더 재고, 창 폭이 바뀌어도 따라간다
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { if (!dropped) gmzLayout(false); });
+    }
+    window.addEventListener('resize', function () {
+      clearTimeout(gmzResizeT);
+      gmzResizeT = setTimeout(function () { gmzLayout(false); }, 120);
+    });
+  }
+
+  /* ---------------- service worker ---------------- */
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* 오프라인 캐시는 없어도 동작 */ });
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    var savedLang = readStore('lang', null);
+    state.lang = savedLang === 'en' ? 'en' : 'ko';
+    state.calScope = readStore('calScope', 'all') === 'mine' ? 'mine' : 'all';
+    var dismissed = readStore('ddayDismiss', '');
+    bannerDismissedOn = dismissed ? String(dismissed) : '';
+
+    applyTheme(currentTheme());
+    setLang(state.lang, { announce: false });
+    initMascotPerch();
+    renderReviews();
+    loadSpotlight();
+    bind();
+    loadReviewsRemote();
+    registerSW();
+
+    // 디버깅·자동 점검용 훅 (앱 동작에는 영향 없음)
+    window.__gongmoZip = {
+      state: state,
+      t: t,
+      render: render,
+      filtered: filtered,
+      setLang: setLang,
+      sorts: function () { return SORTS; },
+      scores: function (c) { return { recommended: recommendScore(c), popular: popularScore(c) }; },
+      contests: function () { return CONTESTS; },
+      pageSize: function () { return PAGE_SIZE; },
+      page: function () {
+        var total = filtered().length;
+        return { shown: Math.min(state.shown, total), total: total };
+      },
+      spotlight: function () { return spotlightOn() ? spotlightItems() : []; },
+      spotlightConfig: function () { return SPOTLIGHT; },
+      calendarList: function () { return calendarScopeList(); },
+      saved: function () { return { targets: Array.from(targets), dones: Array.from(dones) }; },
+      urgent: function () { return urgentMine().map(function (c) { return c.id; }); },
+      dday: function (c) { return ddayOf(c.deadline); },
+      ics: function (c) { return buildICS(c); },
+      icsName: function (c) { return icsFileName(c); },
+      lastIcs: function () { return lastIcsName; },
+      reviews: function () { return reviews.slice(); },
+      reviewStats: reviewStats,
+      reviewRating: function () { return reviewRating; },
+      reviewEndpoint: function () { return REVIEW_ENDPOINT; },
+      normalizeReviews: normalizeReviews,
+      renderReviews: renderReviews,
+      submitReview: submitReview,
+      deleteReview: deleteReview,
+      openReview: openReview,
+      closeReview: closeReview,
+      toggleReview: toggleReview,
+      reviewOpen: isReviewOpen,
+      shareContest: shareContest,
+      shareSite: shareSite,
+      lastShare: function () { return lastShare; },
+      bannerText: bannerText,
+      perchBalls: function () { return document.querySelectorAll('#gmzPerch .gmzball').length; },
+      perchPlacement: function () {
+        return Array.prototype.map.call(document.querySelectorAll('#gmzPerch .gmzball'), function (b) {
+          var st = window.getComputedStyle(b);
+          return { cx: st.getPropertyValue('--cx').trim(), cy: st.getPropertyValue('--cy').trim(), rot: b.style.getPropertyValue('--rot').trim() };
+        });
+      },
+      perchHop: gmzHop,
+      showAll: function () { render(); state.shown = 1e9; render(); }
+    };
+
+    loadData().then(function () {
+      state.month = new Date(today.getFullYear(), today.getMonth(), 1);
+      render();
+    }).catch(function (err) {
+      var host = document.getElementById('cardsView');
+      if (host) {
+        host.innerHTML = '<div class="empty">' +
+          '<p class="empty__emoji" aria-hidden="true">📡</p>' +
+          '<h2>' + esc(t('load.title')) + '</h2>' +
+          '<p>' + esc(t('load.body')) + '<br><code>python3 -m http.server 8000</code></p>' +
+          '<button class="primarybtn" type="button" id="retryBtn">' + esc(t('load.retry')) + '</button>' +
+          '</div>';
+        var retry = document.getElementById('retryBtn');
+        if (retry) retry.addEventListener('click', function () { location.reload(); });
+      }
+      var resultEl = document.getElementById('resultCount');
+      if (resultEl) resultEl.textContent = '—';
+      if (window.console && console.error) console.error('데이터 로드 실패', err);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
