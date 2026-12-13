@@ -219,7 +219,7 @@
       'foot.line': '누구나 참여 가능한 공모전부터 대학생·청소년 대상까지, 주최 측 공고로 확인한 접수 중 공모전을 담았습니다.',
       'foot.asof': '공모전 정보 기준일',
       'foot.sources': '주최사 공고·공식 페이지에서 직접 확인',
-      'foot.storage': '찜·지원 완료·메모·리뷰는 이 브라우저에만 저장됩니다. 다른 기기와 공유되지 않아요.',
+      'foot.storage': '찜·지원 완료·메모는 이 브라우저에만 저장되고, 리뷰는 모든 방문자에게 공개돼요.',
 
       'modal.close': '닫기',
       'modal.title': '개발자 서버비 내주기',
@@ -336,7 +336,7 @@
       'reviews.textAria': '리뷰 내용',
       'reviews.textPlaceholder': '공모집 써보시니 어떠셨나요? 솔직한 후기를 남겨주세요.',
       'reviews.submit': '리뷰 남기기',
-      'reviews.helper': '현재는 이 브라우저에 저장돼요 · 정식 배포 시 전체 이용자 공유 저장소를 연결할 수 있어요',
+      'reviews.helper': '리뷰는 모든 방문자에게 공개돼요 · 이 브라우저에도 저장됩니다',
       'reviews.anonymous': '익명',
       'reviews.delete': '삭제',
       'reviews.deleteAria': '내 리뷰 삭제',
@@ -416,7 +416,7 @@
       'foot.line': 'open contests from anyone-can-enter to student and youth categories, each checked on the organizer’s notice.',
       'foot.asof': 'Contest data as of',
       'foot.sources': 'each checked on the organizer’s notice or official page',
-      'foot.storage': 'Bookmarks, submitted marks, notes and reviews are stored only in this browser.',
+      'foot.storage': 'Bookmarks, submitted marks and notes stay in this browser; reviews are shown to everyone.',
 
       'modal.close': 'Close',
       'modal.title': 'Buy the developer a coffee',
@@ -533,7 +533,7 @@
       'reviews.textAria': 'Review',
       'reviews.textPlaceholder': 'How has GongmoZip been? Leave an honest review.',
       'reviews.submit': 'Post review',
-      'reviews.helper': 'Saved in this browser for now · shared storage connects on public launch',
+      'reviews.helper': 'Reviews are shown to everyone · also saved in this browser',
       'reviews.anonymous': 'Anonymous',
       'reviews.delete': 'Delete',
       'reviews.deleteAria': 'Delete my review',
@@ -630,18 +630,55 @@
   function saveNotes() { writeStore('notes', notes); }
 
   /* ---------------- reviews (이용자 솔직 리뷰) ----------------
-     지금은 이 브라우저(localStorage 'gongmoZip:v1:reviews')에만 저장합니다.
-     배포할 때 window.GONGMOZIP_REVIEW_ENDPOINT = 'https://…/reviews' 를 지정하면
-     같은 UI 그대로 공유 저장소와 연결됩니다:
-       GET  ENDPOINT        → [{ id, rating, nickname, text, date, ts }, …]  (최신순)
-       POST ENDPOINT        → { rating, nickname, text }
-       DELETE ENDPOINT/{id}
-     엔드포인트가 없으면 로컬 저장본만 쓰고 네트워크는 건드리지 않습니다. */
+     이 브라우저(localStorage 'gongmoZip:v1:reviews')에 항상 저장하고,
+     같은 내용을 Supabase 공유 저장소(gongmozip_reviews)에도 보내고 불러옵니다:
+       GET  /rest/v1/gongmozip_reviews?select=…&order=created_at.desc  (최신순)
+       POST /rest/v1/gongmozip_reviews  Prefer: return=representation
+     공유 저장소가 막힌 화면(미니앱 미리보기 등)에서는 요청만 조용히 실패하고
+     로컬 저장본만으로 그대로 동작합니다.
+     window.GONGMOZIP_REVIEW_ENDPOINT 를 직접 지정하면 그 주소를 대신 씁니다. */
   var REVIEW_MAX_TEXT = 200;
   var REVIEW_MAX_NICK = 24;
   var REVIEW_ENDPOINT = '';
   if (typeof window !== 'undefined' && typeof window.GONGMOZIP_REVIEW_ENDPOINT === 'string') {
     REVIEW_ENDPOINT = window.GONGMOZIP_REVIEW_ENDPOINT.replace(/\s+/g, '');
+  }
+
+  /* ---------------- Supabase (리뷰 저장·조회 + 익명 통계) ----------------
+     프로젝트: gongmozip — https://ivihcewzvcqurvmqwgqv.supabase.co
+       · gongmozip_reviews : public SELECT · INSERT  (id, created_at, rating, nickname, body)
+       · gongmozip_events  : public INSERT           (id, created_at, event_type, target)
+     publishable key 는 브라우저에 실려도 되는 공개 키이고(권한은 RLS 가 정한다),
+     개인정보(IP·이름·이메일·기기 정보)는 어디에도 보내지 않는다.
+     미리보기 미니앱처럼 네트워크가 막힌 화면에서는 모든 요청이 조용히 실패하고
+     localStorage 만으로 그대로 동작한다. */
+  var SUPABASE_URL = 'https://ivihcewzvcqurvmqwgqv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_mdPCf9QjjvbQzy54puNE9A_ovkRvqUV';
+  var SB_REVIEWS = SUPABASE_URL + '/rest/v1/gongmozip_reviews';
+  var SB_EVENTS = SUPABASE_URL + '/rest/v1/gongmozip_events';
+
+  function sbHeaders() {
+    return { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+  }
+
+  /* 이벤트 기록 — fire-and-forget. 실패해도 화면·동작에는 아무 영향이 없다. */
+  function trackEvent(type, target) {
+    if (!type) return;
+    try {
+      var head = sbHeaders();
+      head['Content-Type'] = 'application/json';
+      head['Prefer'] = 'return=minimal';
+      fetch(SB_EVENTS, {
+        method: 'POST',
+        headers: head,
+        body: JSON.stringify({ event_type: String(type), target: target == null ? '' : String(target) }),
+        keepalive: true
+      }).catch(function () { /* 조용히 무시 */ });
+    } catch (e) { /* 네트워크가 막힌 화면 */ }
+  }
+
+  function pagePath() {
+    try { return String(location.pathname || '/') || '/'; } catch (e) { return '/'; }
   }
 
   var reviewRating = 5;                       // 작성 중인 별점 (기본 5점)
@@ -662,6 +699,7 @@
     var date = String(r.date || '');
     return {
       id: String(r.id || reviewId()),
+      sid: r.sid === undefined || r.sid === null ? '' : String(r.sid),   // 공유 저장소(Supabase) 행 id
       rating: rating,
       nickname: cleanLine(r.nickname, REVIEW_MAX_NICK),
       text: text,
@@ -847,16 +885,38 @@
     return true;
   }
 
+  /* 공유 저장소 경로 — 기본은 Supabase REST, window.GONGMOZIP_REVIEW_ENDPOINT 가 있으면 그 주소 */
+  function reviewRemoteUrl() { return REVIEW_ENDPOINT || SB_REVIEWS; }
+
+  function reviewPayload(entry) {
+    return REVIEW_ENDPOINT
+      ? { rating: entry.rating, nickname: entry.nickname, text: entry.text }
+      : { rating: entry.rating, nickname: entry.nickname, body: entry.text };
+  }
+
   function postReviewRemote(entry) {
-    if (!REVIEW_ENDPOINT) return;
+    if (!entry) return;
     try {
-      fetch(REVIEW_ENDPOINT, {
+      var head = sbHeaders();
+      head['Content-Type'] = 'application/json';
+      head['Prefer'] = 'return=representation';
+      fetch(reviewRemoteUrl(), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rating: entry.rating, nickname: entry.nickname, text: entry.text })
+        headers: head,
+        body: JSON.stringify(reviewPayload(entry))
+      }).then(function (res) {
+        return res && res.ok && typeof res.json === 'function' ? res.json() : null;
+      }).then(function (row) {
+        var saved = Array.isArray(row) ? row[0] : row;
+        if (!saved || saved.id === undefined || saved.id === null) return;
+        // 같은 리뷰가 공유 목록에서 한 번 더 보이지 않도록 서버 id 를 기억한다
+        reviews.forEach(function (r) { if (r.id === entry.id) r.sid = String(saved.id); });
+        saveReviews();
       }).catch(function () { /* 로컬 저장본은 그대로 둔다 */ });
     } catch (e) { /* 로컬 저장본은 그대로 둔다 */ }
   }
+  /* Supabase 의 gongmozip_reviews 는 SELECT·INSERT 만 열려 있다(RLS).
+     그래서 서버 쪽 삭제는 하지 않는다 — 내 브라우저 저장본에서만 지운다. */
   function removeReviewRemote(id) {
     if (!REVIEW_ENDPOINT) return;
     try {
@@ -864,24 +924,57 @@
         .catch(function () {});
     } catch (e) { /* noop */ }
   }
+
+  /* 공유 저장소 행 → 리뷰 객체 (created_at → date·ts, body → text) */
+  function rowToReview(row) {
+    if (!row || typeof row !== 'object') return null;
+    var created = String(row.created_at || '');
+    var date = /^\d{4}-\d{2}-\d{2}/.test(created) ? created.slice(0, 10) : dayKey(new Date());
+    var sid = row.id === undefined || row.id === null ? '' : String(row.id);
+    return {
+      id: 's' + (sid || (date + '-' + Math.random().toString(36).slice(2, 7))),
+      sid: sid,
+      rating: row.rating,
+      nickname: row.nickname,
+      text: row.body !== undefined && row.body !== null ? row.body : row.text,
+      date: date,
+      ts: Date.parse(created) || 0,
+      mine: false
+    };
+  }
+
+  /* 같은 목록인지 (불필요하게 저장본을 다시 쓰지 않기 위해) */
+  function sameReviewList(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id !== b[i].id || (a[i].sid || '') !== (b[i].sid || '')) return false;
+    }
+    return true;
+  }
+
   function loadReviewsRemote() {
-    if (!REVIEW_ENDPOINT) return;
+    var url = reviewRemoteUrl();
+    if (!url) return;
     try {
-      fetch(REVIEW_ENDPOINT, { headers: { Accept: 'application/json' } })
+      var head = sbHeaders();
+      head['Accept'] = 'application/json';
+      var req = REVIEW_ENDPOINT
+        ? url
+        : url + '?select=id,created_at,rating,nickname,body&order=created_at.desc&limit=100';
+      fetch(req, { headers: head })
         .then(function (res) { return res && res.ok ? res.json() : null; })
         .then(function (data) {
           var list = Array.isArray(data) ? data : (data && Array.isArray(data.reviews) ? data.reviews : null);
           if (!list) return;
           var mine = reviews.filter(function (r) { return r.mine; });
-          var shared = list.map(function (item) {
-            if (!item || typeof item !== 'object') return null;
-            var copy = {
-              id: item.id, rating: item.rating, nickname: item.nickname,
-              text: item.text, date: item.date, ts: item.ts, mine: false
-            };
-            return copy;
+          var mineSid = {};
+          mine.forEach(function (r) { if (r.sid) mineSid[String(r.sid)] = true; });
+          var shared = list.map(rowToReview).filter(function (r) {
+            return r && !(r.sid && mineSid[r.sid]);
           });
-          reviews = normalizeReviews(mine.concat(shared));
+          var merged = normalizeReviews(mine.concat(shared));
+          if (sameReviewList(merged, reviews)) return;   // 바뀐 게 없으면 저장본을 건드리지 않는다
+          reviews = merged;
           saveReviews();
           renderReviews();
         })
@@ -1411,7 +1504,7 @@
           '</div>' +
           '<div class="detail__links">' +
             (officialUrl
-              ? '<a href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t('card.official')) + '</a>'
+              ? '<a href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.official')) + '</a>'
               : '<span class="detail__nolink" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</span>' +
                 '<span class="detail__nohint">' + esc(t('card.noLinkHint')) + '</span>') +
             '<button type="button" class="detail__ics" data-act="ics" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.icsAria')) + '" title="' + esc(t('card.icsAria')) + '"><span class="detail__ico" aria-hidden="true">' + ICON_BELL + '</span><span>' + esc(t('card.ics')) + '</span></button>' +
@@ -1427,7 +1520,7 @@
             '<span class="btn__ico" aria-hidden="true">' + ICON_CHECK + '</span><span class="btn__label">' + esc(isDone ? t('card.done') : t('card.doneShort')) + '</span>' +
           '</button>' +
           (officialUrl
-            ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t('card.open')) + '</a>'
+            ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.open')) + '</a>'
             : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</button>') +
           '<button type="button" class="btn btn-expand" data-act="more" data-id="' + esc(c.id) + '" aria-expanded="' + expanded + '">' + esc(expanded ? t('card.collapse') : t('card.expand')) + '</button>' +
         '</div>' +
@@ -2059,6 +2152,7 @@
     if (openCards[id]) delete openCards[id];
     else openCards[id] = true;
     var expanded = !!openCards[id];
+    if (expanded) trackEvent('detail_open', id);
     var card = document.querySelector('[data-card="' + id + '"]');
     if (card && card.classList) card.classList.toggle('is-expanded', expanded);
     document.querySelectorAll('[data-act="more"][data-id="' + id + '"]').forEach(function (b) {
@@ -2080,6 +2174,7 @@
     if (idx === -1) return;
     if (idx >= state.shown) state.shown = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
     openCards[id] = true;
+    trackEvent('detail_open', id);
     render();
     var card = document.querySelector('[data-card="' + id + '"]');
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2088,6 +2183,7 @@
   function handleAct(act, id) {
     if (act === 'nolink') { toast(t('toast.noLink')); return; }
     if (!id) return;
+    if (act === 'official') { trackEvent('official_click', id); return; }   // 링크 이동은 그대로
     if (act === 'ics') { downloadICS(id); return; }
     if (act === 'share') { shareContest(id); return; }
     if (act === 'target') { toggleTarget(id); refreshInPlace(id); return; }
@@ -2265,6 +2361,7 @@
     var text = String(payload.text || '');
     if (payload.url) text += (text ? '\n' : '') + payload.url;
     lastShare = { kind: payload.kind || '', title: payload.title, text: payload.text, url: payload.url, method: 'copy' };
+    trackEvent('share_click', (payload.kind || '') + (payload.id ? ':' + payload.id : ''));
 
     if (canShareNatively()) {
       try {
@@ -2292,6 +2389,7 @@
     var title = pick(c, 'title');
     return doShare({
       kind: 'contest',
+      id: id,
       title: title,
       text: t('share.contestText', { title: title, deadline: c.deadline }),
       url: validUrl(c.official_url) || siteUrl()
@@ -2708,6 +2806,7 @@
     if (installBtn) {
       installBtn.addEventListener('click', function () {
         if (!deferredPrompt) { toast(t('toast.installHint')); return; }
+        trackEvent('pwa_install', 'prompt');
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(function () {
           deferredPrompt = null;
@@ -2717,6 +2816,7 @@
     }
     window.addEventListener('appinstalled', function () {
       if (installBtn) installBtn.hidden = true;
+      trackEvent('pwa_install', 'installed');
       toast(t('toast.installed'));
     });
 
@@ -2884,6 +2984,7 @@
     bind();
     loadReviewsRemote();
     registerSW();
+    trackEvent('page_view', pagePath());
 
     // 디버깅·자동 점검용 훅 (앱 동작에는 영향 없음)
     window.__gongmoZip = {
@@ -2913,6 +3014,9 @@
       reviewStats: reviewStats,
       reviewRating: function () { return reviewRating; },
       reviewEndpoint: function () { return REVIEW_ENDPOINT; },
+      reviewRemoteUrl: reviewRemoteUrl,
+      rowToReview: rowToReview,
+      trackEvent: trackEvent,
       normalizeReviews: normalizeReviews,
       renderReviews: renderReviews,
       submitReview: submitReview,

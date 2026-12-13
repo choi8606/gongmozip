@@ -4,7 +4,7 @@
 > 마감 임박 공모전부터 **AI로 만들기 좋은 공모전**까지 — 분야·난이도·상금으로 골라 담고,
 > 캘린더로 마감을 놓치지 않는 PWA 트래커입니다.
 
-누구나 참여할 수 있는 공모전부터 대학생·청소년 대상 공모전까지, 주최사 공고와 공식 페이지에서 확인한 **접수 중 공모전 227건**을 담았습니다.
+누구나 참여할 수 있는 공모전부터 대학생·청소년 대상 공모전까지, 주최사 공고와 공식 페이지에서 확인한 **접수 중 공모전 210건**을 담았습니다.
 설치형 PWA라 홈 화면에 추가하면 앱처럼 열리고, 한 번 열면 오프라인에서도 목록이 보입니다.
 
 **한국어 / English** — 헤더의 `KO · EN` 버튼 하나로 UI(필터·배지·캘린더·후원 모달·토스트)를 즉시 전환합니다.
@@ -18,7 +18,7 @@
 | --- | --- |
 | **카드 레이아웃** | **분야별 파스텔 10색 카드**(라이트 `#fff7e6`·`#eef4ff`·`#ffeef1`·`#f3efff`·`#ffeef8`·`#ebf7f9`·`#fff3ea`·`#eefaf4`·`#f5f3ec`·`#eff2f5`, 다크는 같은 색의 짙은 톤) 16px 라운드, hover에서만 2px 떠오르며 옅은 그림자. eyebrow 한 줄은 `D-day · 마감일 · ●분야 · 응모 자격`(D-3 이하는 옅은 빨강 알약)이고 오른쪽에 AI 적합도 글자 태그(최적 초록 · 보조 파랑 · 일부 활용 주황)가 붙습니다. 그 아래 제목·주최 → 💰 상금 1줄 → 제출물 요약 2줄 → **찜 · 완료 · 공고 ↗ · 상세**(오른쪽 끝) 순서입니다. 찜·완료 버튼은 **SF Symbols 결 SVG 아이콘**(북마크 리본 / 체크 원)이고, 누르면 리본은 파랗게 채워지고 체크는 초록 원으로 바뀝니다. 상금 브레이크다운·자격·마감 시각·AI 전략·메모는 `상세`에서 펼칩니다. `공고 ↗`는 주최 측 공식 공고로 바로 이동하고, 공식 링크가 아직 확인되지 않은 항목은 `공식링크 미공개`로 표시됩니다 |
 | **이번 주 추천** | 전체 보기에서 검색·필터가 없을 때, 추천 점수 상위 4건을 큰 편집 카드(`TOP PICK`/`PICK`)로 보여주는 가로 스트립. 누르면 본문 목록의 해당 카드로 이동해 상세가 열립니다 (모바일 가로 스크롤 · 데스크톱 4열) |
-| **더 보기** | 처음 24장만 보여주고 `더 보기 (24 / 224)`로 24장씩 이어 봅니다. 카운트·검색·필터는 항상 224건 전체를 기준으로 동작합니다 |
+| **더 보기** | 처음 24장만 보여주고 `더 보기 (24 / 210)`로 24장씩 이어 봅니다. 카운트·검색·필터는 항상 접수 중 전체 건수를 기준으로 동작합니다 |
 | **아기 공 마스코트** | 네모 함 없이, 큰 헤드라인 `공모집.` 글자 **바로 위**에 귀여운 아기 공 3마리가 **뚝 · 뚝 · 뚝** 떨어져 톡톡 튀며 얹힙니다(0.12·0.38·0.62초 간격, -7°/2°/6° 기울기 · 끝나면 멈춤). 공은 `.hero__name` 안에 붙어 있고 글자별 위치를 실제 글리프에서 재기 때문에 한/영(`공모집.`·`GongmoZip.`)과 320~1200px 어디서나 각각 `공`·`모`·`집` 위에 앉습니다. 글자 위 띠를 **톡 누르면** 아기 공들이 한 마리씩 통통 튑니다. 스크린리더 안내(`aria-live`)가 있고, `prefers-reduced-motion` 에서는 떨어지는 애니메이션 없이 3마리가 처음부터 가만히 앉아 있습니다. 캐릭터는 문서 안 SVG 심볼 3종(`#gmzCharSit`·`#gmzCharLounge`·`#gmzCharPeek`)으로 그려 라이트·다크·영/한 모두 같은 톤을 쓰고, 왼쪽부터 **얌전히 앉은 공**(짧은 두 발)·**비스듬히 기대누운 공**(`^ ^` 눈, 팔·발 쭉)·**엎드려 턱을 괸 채 내려다보는 공**(납작한 몸, 앞발)으로 포즈가 다릅니다 |
 | **심플한 상단/필터** | 반투명 sticky 내비(브랜드 · 전체/내 찜/지원완료/캘린더 · 검색 · KO/EN · 테마 · 💸 서버비) → 큰 에디토리얼 헤드라인(`공모집.` + 지금 도전할 N개의 기회) → 아이콘 분야 스트립 → 한 줄 툴바(`[전체 N건]` · `[AI 최적]`(미니멀 스파크 SVG) · `[필터 ▾]`(활성 개수 배지, 누르면 난이도·상금·자격이 펼쳐짐) · `[정렬 ▾]`) |
 | **세분화 카테고리** | 전체 · 기획·아이디어 · IT·AI·개발 · 영상·숏폼 · 미술·디자인 · 캐릭터·웹툰 · 음악·작곡 · 문학·글쓰기 · 네이밍·슬로건 · 건축·공간 · 사진 (11종) |
@@ -34,7 +34,7 @@
 | **개인 기록** | 찜(★) · 지원 완료(☑) · 공모전별 메모 — **이 브라우저에만** 저장(localStorage) |
 | **💬 이용자 솔직 리뷰** | 목록·캘린더 아래 큰 섹션 대신 **오른쪽 아래 조그만 플로팅 알약 버튼(`💬 리뷰`, 리뷰가 있으면 개수 배지)** → Apple 시트 결의 `#reviewModal` 이 열립니다. 1~5 별점(기본 5점, 버튼 `aria-pressed`) + 닉네임(선택, 비우면 익명) + 200자 후기 → `리뷰 남기기`. 리뷰 카드에는 별점·닉네임·날짜·본문이 렌더되고(XSS `esc()` 처리), 내가 쓴 리뷰만 `삭제`할 수 있습니다. 모달이 열려 있는 동안에는 토스트가 백드롭에 가려지므로 빈 내용·등록 완료 안내를 모달 안(`#reviewMsg`)에도 같은 문구로 보여 줍니다. 저장은 `gongmoZip:v1:reviews`(localStorage)이며, 배포 시 `window.GONGMOZIP_REVIEW_ENDPOINT` 만 지정하면 같은 UI 그대로 공유 저장소(GET/POST/DELETE)에 연결됩니다. 시드·가짜 리뷰는 넣지 않았고, 리뷰가 없으면 `첫 리뷰를 기다리고 있어요`가 표시됩니다 |
 | **🔗 공유** | ① 카드를 펼친 상세 액션 줄에서 `D-1 알림` 옆 **공유** — 공모전 제목·마감일과 주최 측 공고 링크(없으면 공모집 주소)를 `navigator.share`(아이폰·안드로이드 공유 시트 → 카톡·인스타·메시지)로 보내고, 공유 시트가 없는 화면에서는 링크를 복사해 `링크를 복사했어요` 토스트를 띄웁니다(미니앱 샌드박스에서 클립보드가 막혀도 화면은 깨지지 않습니다). ② footer 의 **공모집 공유** 버튼은 지금 보고 있는 공모집 주소를 같은 방식으로 공유합니다. 두 버튼 모두 SF Symbols `square.and.arrow.up` 결의 인라인 SVG |
-| **SEO·구조화 데이터** | `robots`(max-image-preview:large·max-snippet:-1) · `application-name` · `og:locale:alternate en_US` · JSON-LD `@graph`(WebSite + WebApplication: `UtilitiesApplication`, 무료 `Offer`, `featureList` + FAQPage 3문항) · `<noscript>` 요약(10개 분야 + 기능 + FAQ)으로 JS 실행 전에도 크롤러가 핵심 키워드를 읽습니다. 도메인은 `https://choi8606.github.io/gongmozip/` 로 반영 완료 (다른 곳에 올릴 때는 이 주소만 바꾸면 canonical·og:image·og:url·JSON-LD·robots·sitemap 이 함께 적용) |
+| **SEO·구조화 데이터** | `robots`(max-image-preview:large·max-snippet:-1) · `application-name` · `og:locale:alternate en_US` · JSON-LD `@graph`(WebSite + WebApplication: `UtilitiesApplication`, 무료 `Offer`, `featureList` + FAQPage 3문항) · `<noscript>` 요약(10개 분야 + 기능 + FAQ)으로 JS 실행 전에도 크롤러가 핵심 키워드를 읽습니다. 도메인은 `https://gongmozip-kr.vercel.app/` 로 반영 완료 (다른 곳에 올릴 때는 이 주소만 바꾸면 canonical·og:image·og:url·JSON-LD·robots·sitemap 이 함께 적용) |
 | **AI 적합도** | 공모전별 0~100점 미터와 한 줄 코멘트(예: “AI 생성 이미지 부문 있음”, “AI 사용 금지”) |
 | **다크 모드** | 헤더의 **해/달 버튼**으로 라이트 ↔ 다크 전환. 처음에는 기기 설정을 따르고 선택은 localStorage에 저장 |
 | **한/영 전환** | 헤더의 `KO · EN` 토글. 탭·필터·배지·캘린더·모달·토스트까지 전부 번역되고 선택이 저장됩니다 |
@@ -58,7 +58,7 @@ contest-hunter-web/
 │  ├─ icon-512.png
 │  └─ icon-512-maskable.png
 ├─ data/
-│  ├─ contests.json    # 공모전 데이터 (227건, 2026-12-12 확인)
+│  ├─ contests.json    # 공모전 데이터 (225건 — 접수 중 210건, 2026-12-14 확인)
 │  └─ spotlight.json   # 이번 주 추천 (주간 큐레이션, 선택)
 ├─ robots.txt          # 크롤러 허용 + sitemap 위치 (배포 후 도메인 교체)
 ├─ sitemap.xml         # 사이트맵 템플릿 (배포 후 도메인 교체)
@@ -97,10 +97,11 @@ cd contest-hunter-web
 npx netlify deploy --prod --dir .
 ```
 
-### 3) GitHub Pages — 배포 중 ✅
+### 3) Vercel (라이브) + GitHub Pages — 배포 중 ✅
 
-**라이브 주소: <https://choi8606.github.io/gongmozip/>**
+**라이브 주소: <https://gongmozip-kr.vercel.app/>**
 
+- **Vercel**: `choi8606/gongmozip` 저장소를 연결해 `https://gongmozip-kr.vercel.app/` 로 서비스합니다. `main` 에 푸시하면 자동으로 다시 배포됩니다(`gongmozip.vercel.app` 은 다른 팀이 먼저 쓰고 있어 `-kr` 주소를 씁니다).
 - 저장소: `https://github.com/choi8606/gongmozip` (public, 브랜치 `main`, 루트 `/`)
 - Pages: Deploy from a branch → `main` → `/(root)`, https 강제
 - `contest-hunter-web/` 폴더 **자체가 저장소 루트**입니다. `.test/` 는 올리지 않고, Jekyll 처리를 끄려고 `.nojekyll` 을 둡니다.
@@ -115,6 +116,14 @@ git push -u origin main
 고친 파일만 다시 올릴 때는 `git add -A && git commit -m "..." && git push` — 1~2분 뒤 라이브에 반영됩니다.
 (이 작업 환경에서는 `git`/`gh` 가 GitHub 연동에 막혀 있어, vault 의 `GITHUB_TOKEN` 으로 GitHub REST API(`scratch/gmz_deploy_push.py`)를 써서 올렸습니다.)
 
+### 3-1) 이용자 리뷰·방문 통계 저장소 (Supabase) — 연결됨 ✅
+
+- 프로젝트: `gongmozip` — `https://ivihcewzvcqurvmqwgqv.supabase.co` (publishable key 는 `app.js` 안에 그대로 둡니다. 브라우저에 실려도 되는 공개 키이고 권한은 RLS 가 정합니다.)
+- `gongmozip_reviews` (`id`, `created_at`, `rating` int2, `nickname`, `body`) — RLS: public `SELECT`·`INSERT`. 리뷰 저장은 `POST /rest/v1/gongmozip_reviews`(`Prefer: return=representation`), 조회는 최신순 `GET`. 로컬(localStorage) 저장본과 합쳐 보여주고, 서버 id 를 기억해 같은 리뷰가 두 번 보이지 않게 합니다. **DELETE 정책은 열지 않았으므로** 삭제는 그 브라우저 저장본에서만 됩니다.
+- `gongmozip_events` (`id` int8, `created_at`, `event_type`, `target`) — RLS: public `INSERT` 만. `page_view`·`detail_open`·`official_click`·`share_click`·`pwa_install` 를 fire-and-forget 으로 기록하며, IP·이름 같은 개인정보는 보내지 않습니다.
+- 네트워크가 막힌 화면(미니앱 미리보기)에서는 요청만 조용히 실패하고 localStorage 만으로 동작합니다.
+- 확인용 스크립트: `python3 scratch/check_supabase.py` (테스트 리뷰 1건을 실제로 저장하므로, 출력된 `REVIEW_ID` 를 대시보드에서 지워야 합니다.)
+
 > PWA 서비스 워커는 **https**(또는 localhost)에서만 동작합니다. 위 세 곳 모두 https라 바로 설치됩니다.
 > 하위 경로에 배포해도 되도록 모든 경로를 상대 경로(`./`)로 작성했습니다.
 
@@ -127,7 +136,7 @@ Cloudflare Pages(빌드 명령 없음, 루트 디렉터리 `/`), Firebase Hostin
 
 `index.html` 에 기본 SEO 세팅이 들어 있습니다 — 검색용 `<title>`·`description`·`keywords`, `robots`(index·follow·max-image-preview:large·max-snippet:-1·max-video-preview:-1), `application-name`, Open Graph(카카오톡·X·Threads 링크 미리보기, `og:locale:alternate en_US`), `twitter:card`, 그리고 Google 구조화 검색용 JSON-LD `@graph`(**WebSite** + **WebApplication**(`applicationCategory: UtilitiesApplication`, 무료 `offers`, `featureList`) + **FAQPage** 3문항(무료 여부·일반인 공모전 필터·D-1 알림 방식)). `JS를 켜지 않은 크롤러`를 위해 `<main>` 안에 `<noscript>` 요약(10개 분야 + 기능 + FAQ)도 넣었습니다.
 
-**도메인 반영 완료: `https://choi8606.github.io/gongmozip/`** (다른 도메인으로 옮길 때만 아래를 바꾸면 됩니다.)
+**도메인 반영 완료: `https://gongmozip-kr.vercel.app/`** (다른 도메인으로 옮길 때만 아래를 바꾸면 됩니다.)
 
 | 파일 | 들어 있는 곳 |
 | --- | --- |
@@ -256,20 +265,20 @@ python3 -m http.server 8000
 
 ## ✅ 확인한 것
 
-**분야별 수록 현황 (227건, 2026-12-12 기준 접수 중)**
+**분야별 수록 현황 (210건, 2026-12-14 기준 접수 중)**
 
 | 분야 | 건수 | 분야 | 건수 |
 | --- | ---: | --- | ---: |
-| 문학·글쓰기 | 63 | 영상·숏폼 | 43 |
-| 기획·아이디어 | 29 | 미술·디자인 | 26 |
-| IT·AI·개발 | 21 | 음악·작곡 | 13 |
-| 사진 | 11 | 캐릭터·웹툰 | 8 |
+| 문학·글쓰기 | 60 | 영상·숏폼 | 41 |
+| 기획·아이디어 | 26 | 미술·디자인 | 24 |
+| IT·AI·개발 | 19 | 음악·작곡 | 10 |
+| 사진 | 9 | 캐릭터·웹툰 | 8 |
 | 네이밍·슬로건 | 7 | 건축·공간 | 6 |
 
-**응모 자격별** — 누구나 166건 · 대학생·청소년 45건 · 자격 제한(특정 대상·전공자 등) 16건
+**응모 자격별** — 누구나 153건 · 대학생·청소년 44건 · 자격 제한(특정 대상·전공자 등) 13건
 
-- 227건 모두 **마감일 ≥ 2026-12-12**(접수 중), 접수기간을 직접 확인
-- `official_url` 은 주최 측 공고·공식 페이지만 담았습니다(213건). 공식 링크를 확인하지 못한 14건은 `""` 로 두어 화면에 `공식링크 미공개`로 표시되고, 주최사 공식 채널에서 확인하도록 안내합니다
+- 210건 모두 **마감일 ≥ 2026-12-14**(접수 중), 접수기간을 직접 확인
+- `official_url` 은 주최 측 공고·공식 페이지만 담았습니다(199건). 공식 링크를 확인하지 못한 11건은 `""` 로 두어 화면에 `공식링크 미공개`로 표시되고, 주최사 공식 채널에서 확인하도록 안내합니다
 - 상금·제출물 원문이 공고에 없는 항목은 그 사실을 `prize`·`submission`에 명시했습니다(추정으로 채우지 않음)
 - 제출물·접수 방법은 공고 내용을 사실만 남겨 1~2줄로 요약했습니다(원문 전재 없음)
 - 응모 전에는 반드시 주최 측 공고의 **마감 시각·자격·제출 형식**을 다시 확인하세요.
