@@ -1,0 +1,291 @@
+# 공모집 (GongmoZip)
+
+> 지금 열려 있는 공모전, 한곳에 모았어요.
+> 마감 임박 공모전부터 **AI로 만들기 좋은 공모전**까지 — 분야·난이도·상금으로 골라 담고,
+> 캘린더로 마감을 놓치지 않는 PWA 트래커입니다.
+
+누구나 참여할 수 있는 공모전부터 대학생·청소년 대상 공모전까지, 주최사 공고와 공식 페이지에서 확인한 **접수 중 공모전 227건**을 담았습니다.
+설치형 PWA라 홈 화면에 추가하면 앱처럼 열리고, 한 번 열면 오프라인에서도 목록이 보입니다.
+
+**한국어 / English** — 헤더의 `KO · EN` 버튼 하나로 UI(필터·배지·캘린더·후원 모달·토스트)를 즉시 전환합니다.
+**라이트 / 다크** — 헤더의 해·달 버튼으로 전환하고, 선택은 이 브라우저에 저장됩니다(처음에는 기기 설정을 따름).
+
+---
+
+## ✨ 기능
+
+| 기능 | 설명 |
+| --- | --- |
+| **카드 레이아웃** | **분야별 파스텔 10색 카드**(라이트 `#fff7e6`·`#eef4ff`·`#ffeef1`·`#f3efff`·`#ffeef8`·`#ebf7f9`·`#fff3ea`·`#eefaf4`·`#f5f3ec`·`#eff2f5`, 다크는 같은 색의 짙은 톤) 16px 라운드, hover에서만 2px 떠오르며 옅은 그림자. eyebrow 한 줄은 `D-day · 마감일 · ●분야 · 응모 자격`(D-3 이하는 옅은 빨강 알약)이고 오른쪽에 AI 적합도 글자 태그(최적 초록 · 보조 파랑 · 일부 활용 주황)가 붙습니다. 그 아래 제목·주최 → 💰 상금 1줄 → 제출물 요약 2줄 → **찜 · 완료 · 공고 ↗ · 상세**(오른쪽 끝) 순서입니다. 찜·완료 버튼은 **SF Symbols 결 SVG 아이콘**(북마크 리본 / 체크 원)이고, 누르면 리본은 파랗게 채워지고 체크는 초록 원으로 바뀝니다. 상금 브레이크다운·자격·마감 시각·AI 전략·메모는 `상세`에서 펼칩니다. `공고 ↗`는 주최 측 공식 공고로 바로 이동하고, 공식 링크가 아직 확인되지 않은 항목은 `공식링크 미공개`로 표시됩니다 |
+| **이번 주 추천** | 전체 보기에서 검색·필터가 없을 때, 추천 점수 상위 4건을 큰 편집 카드(`TOP PICK`/`PICK`)로 보여주는 가로 스트립. 누르면 본문 목록의 해당 카드로 이동해 상세가 열립니다 (모바일 가로 스크롤 · 데스크톱 4열) |
+| **더 보기** | 처음 24장만 보여주고 `더 보기 (24 / 224)`로 24장씩 이어 봅니다. 카운트·검색·필터는 항상 224건 전체를 기준으로 동작합니다 |
+| **아기 공 마스코트** | 네모 함 없이, 큰 헤드라인 `공모집.` 글자 **바로 위**에 귀여운 아기 공 3마리가 **뚝 · 뚝 · 뚝** 떨어져 톡톡 튀며 얹힙니다(0.12·0.38·0.62초 간격, -7°/2°/6° 기울기 · 끝나면 멈춤). 공은 `.hero__name` 안에 붙어 있고 글자별 위치를 실제 글리프에서 재기 때문에 한/영(`공모집.`·`GongmoZip.`)과 320~1200px 어디서나 각각 `공`·`모`·`집` 위에 앉습니다. 글자 위 띠를 **톡 누르면** 아기 공들이 한 마리씩 통통 튑니다. 스크린리더 안내(`aria-live`)가 있고, `prefers-reduced-motion` 에서는 떨어지는 애니메이션 없이 3마리가 처음부터 가만히 앉아 있습니다. 캐릭터는 문서 안 SVG 심볼(`#gmzChar`) 하나로 그려 라이트·다크·영/한 모두 같은 톤을 씁니다 |
+| **심플한 상단/필터** | 반투명 sticky 내비(브랜드 · 전체/내 찜/지원완료/캘린더 · 검색 · KO/EN · 테마 · 💸 서버비) → 큰 에디토리얼 헤드라인(`공모집.` + 지금 도전할 N개의 기회) → 아이콘 분야 스트립 → 한 줄 툴바(`[전체 N건]` · `[AI 최적]`(미니멀 스파크 SVG) · `[필터 ▾]`(활성 개수 배지, 누르면 난이도·상금·자격이 펼쳐짐) · `[정렬 ▾]`) |
+| **세분화 카테고리** | 전체 · 기획·아이디어 · IT·AI·개발 · 영상·숏폼 · 미술·디자인 · 캐릭터·웹툰 · 음악·작곡 · 문학·글쓰기 · 네이밍·슬로건 · 건축·공간 · 사진 (11종) |
+| **응모 자격 필터** | 누구나 / 대학생·청소년 / 자격 제한 — 카드마다 자격 배지도 함께 표시 |
+| **상태 보기** | 전체 / **AI 제작 최적** / 🎯 내 찜 목록 / ✅ 지원 완료 |
+| **참여 난이도** | 5분~1일컷 / 단기(2~5일) / 장기(1주+) — 이모지 대신 분야 아이콘과 같은 결의 **가는 선 SVG 13×13**(번개 · 시계 · 달력) |
+| **상금 필터** | 소액·쿠폰 / 100만~500만 / 1,000만+ — 같은 규격의 **선 SVG 13×13**(선물 · 지폐 · 다이아몬드), 비활성은 회색·활성은 흰색으로 `currentColor` 를 그대로 물려받습니다 |
+| **정렬** | 추천순 / 인기순 / **최신순** / 마감 임박순 / 상금 높은순 / AI 효율순 — 최신순은 `added_at`·`created_at` 이 있으면 그 시각, 없으면 **id 숫자 내림차순**(새로 넣은 공모전이 맨 위) |
+| **검색** | 공모전명·주최·제출물·자격·메모 본문까지 한 번에 |
+| **두 가지 뷰** | 카드 목록 뷰 ↔ 📅 마감 캘린더 뷰(월별 그리드 + 날짜별 마감 목록). 상단 내비는 항상 **한 곳만** 켜집니다(캘린더를 열면 `전체`·`내 찜`·`지원완료`는 꺼짐) |
+| **캘린더 [전체 / 내 일정만]** | 캘린더 안쪽 세그먼트로 범위를 고릅니다. `내 일정만`은 **찜(리본)·지원 완료(체크)** 공모전만 날짜별 개수로 보여주고, `전체`에서는 내 일정이 있는 날짜에 **파란 점**이 붙습니다 (상단 내비 4개는 그대로). 그 달에 내 일정이 없으면 안내 문구의 `🎯`·`✅` 대신 카드와 같은 **리본·체크 인라인 SVG**(문장 속 13px, `inline-flex` 정렬)가 들어갑니다 |
+| **📅 D-1 알림** | 카드 상세와 캘린더 목록의 **D-1 알림** 버튼(📅 이모지 대신 다른 아이콘과 같은 결의 **종 SVG 14×14**) → 마감일 09:00(KST) 일정 + **하루 전 09:00 알림**이 담긴 `.ics` 를 그 자리에서 내려받아 아이폰·안드로이드·맥 기본 캘린더로 가져옵니다. 찜한 공모전이 **오늘·내일 마감**이면 상단에 `⏰ 내일 마감되는 찜한 공모전 N건이 있어요` 배너가 뜨고, 누르면 그 공모전으로, ✕ 면 오늘 하루 숨깁니다 |
+| **개인 기록** | 찜(★) · 지원 완료(☑) · 공모전별 메모 — **이 브라우저에만** 저장(localStorage) |
+| **💬 이용자 솔직 리뷰** | 목록·캘린더 아래 큰 섹션 대신 **오른쪽 아래 조그만 플로팅 알약 버튼(`💬 리뷰`, 리뷰가 있으면 개수 배지)** → Apple 시트 결의 `#reviewModal` 이 열립니다. 1~5 별점(기본 5점, 버튼 `aria-pressed`) + 닉네임(선택, 비우면 익명) + 200자 후기 → `리뷰 남기기`. 리뷰 카드에는 별점·닉네임·날짜·본문이 렌더되고(XSS `esc()` 처리), 내가 쓴 리뷰만 `삭제`할 수 있습니다. 모달이 열려 있는 동안에는 토스트가 백드롭에 가려지므로 빈 내용·등록 완료 안내를 모달 안(`#reviewMsg`)에도 같은 문구로 보여 줍니다. 저장은 `gongmoZip:v1:reviews`(localStorage)이며, 배포 시 `window.GONGMOZIP_REVIEW_ENDPOINT` 만 지정하면 같은 UI 그대로 공유 저장소(GET/POST/DELETE)에 연결됩니다. 시드·가짜 리뷰는 넣지 않았고, 리뷰가 없으면 `첫 리뷰를 기다리고 있어요`가 표시됩니다 |
+| **🔗 공유** | ① 카드를 펼친 상세 액션 줄에서 `D-1 알림` 옆 **공유** — 공모전 제목·마감일과 주최 측 공고 링크(없으면 공모집 주소)를 `navigator.share`(아이폰·안드로이드 공유 시트 → 카톡·인스타·메시지)로 보내고, 공유 시트가 없는 화면에서는 링크를 복사해 `링크를 복사했어요` 토스트를 띄웁니다(미니앱 샌드박스에서 클립보드가 막혀도 화면은 깨지지 않습니다). ② footer 의 **공모집 공유** 버튼은 지금 보고 있는 공모집 주소를 같은 방식으로 공유합니다. 두 버튼 모두 SF Symbols `square.and.arrow.up` 결의 인라인 SVG |
+| **SEO·구조화 데이터** | `robots`(max-image-preview:large·max-snippet:-1) · `application-name` · `og:locale:alternate en_US` · JSON-LD `@graph`(WebSite + WebApplication: `UtilitiesApplication`, 무료 `Offer`, `featureList` + FAQPage 3문항) · `<noscript>` 요약(10개 분야 + 기능 + FAQ)으로 JS 실행 전에도 크롤러가 핵심 키워드를 읽습니다. 도메인은 `https://YOUR-DOMAIN/` 플레이스홀더 하나만 바꾸면 전체 적용 |
+| **AI 적합도** | 공모전별 0~100점 미터와 한 줄 코멘트(예: “AI 생성 이미지 부문 있음”, “AI 사용 금지”) |
+| **다크 모드** | 헤더의 **해/달 버튼**으로 라이트 ↔ 다크 전환. 처음에는 기기 설정을 따르고 선택은 localStorage에 저장 |
+| **한/영 전환** | 헤더의 `KO · EN` 토글. 탭·필터·배지·캘린더·모달·토스트까지 전부 번역되고 선택이 저장됩니다 |
+| **PWA** | manifest + 서비스 워커, 홈 화면 설치, 오프라인 셸 캐시 |
+
+---
+
+## 📁 폴더 구조
+
+```
+contest-hunter-web/
+├─ index.html          # 화면 (헤더·필터·카드·캘린더 · 후원/리뷰 모달 · 플로팅 리뷰 버튼)
+├─ styles.css          # 디자인 시스템 (라이트/다크, 모바일 우선)
+├─ app.js              # 데이터 로드·필터·정렬·캘린더·공유·localStorage
+├─ manifest.json       # PWA 매니페스트 (name: 공모집 (GongmoZip), short_name: 공모집)
+├─ sw.js               # 서비스 워커 (셸 cache-first, 데이터 stale-while-revalidate)
+├─ brand-logo.png      # 브랜드 로고 (내비바 24px · 파비콘)
+├─ icon.svg            # (예전) 벡터 아이콘 — 지금 아이콘은 icons/*.png
+├─ icons/
+│  ├─ icon-192.png
+│  ├─ icon-512.png
+│  └─ icon-512-maskable.png
+├─ data/
+│  ├─ contests.json    # 공모전 데이터 (227건, 2026-12-12 확인)
+│  └─ spotlight.json   # 이번 주 추천 (주간 큐레이션, 선택)
+├─ robots.txt          # 크롤러 허용 + sitemap 위치 (배포 후 도메인 교체)
+├─ sitemap.xml         # 사이트맵 템플릿 (배포 후 도메인 교체)
+└─ README.md
+```
+
+빌드 도구가 없습니다. 정적 파일 그대로 배포하면 끝입니다.
+
+---
+
+## 🚀 배포 (1-click)
+
+### 1) Vercel (가장 간단)
+
+**A. 웹에서 (클릭 몇 번)**
+1. 이 폴더를 GitHub 저장소에 올립니다.
+2. <https://vercel.com/new> → **Import Git Repository** → 저장소 선택
+3. **Root Directory** 를 `contest-hunter-web` 로 지정 (저장소 루트에 이 폴더가 들어 있는 경우)
+4. Framework Preset: **Other**, Build Command: *(비움)*, Output Directory: *(비움)*
+5. **Deploy** → `https://<project>.vercel.app` 완성
+
+**B. 터미널에서 (폴더에서 한 줄)**
+```bash
+cd contest-hunter-web
+npx vercel --prod
+```
+질문에는 모두 Enter(기본값)로 답하면 됩니다. 빌드 단계가 없어 그대로 올라갑니다.
+
+### 2) Netlify
+
+**A. 드래그 & 드롭:** <https://app.netlify.com/drop> 에 `contest-hunter-web` 폴더를 끌어다 놓으면 즉시 배포됩니다.
+
+**B. 터미널에서**
+```bash
+cd contest-hunter-web
+npx netlify deploy --prod --dir .
+```
+
+### 3) GitHub Pages
+
+> `contest-hunter-web` 폴더 **자체를 저장소 루트로** 올리는 방법입니다. 상위 저장소에 넣었다면 Settings → Pages 에서 폴더를 `/docs` 로 옮기거나 `/docs` 를 출력 폴더로 지정하세요.
+
+```bash
+cd contest-hunter-web
+git init && git add . && git commit -m "공모집 (GongmoZip) PWA"
+git branch -M main
+git remote add origin https://github.com/<아이디>/<저장소>.git
+git push -u origin main
+```
+저장소 → **Settings → Pages → Build and deployment**
+- Source: **Deploy from a branch**
+- Branch: **main** / **/(root)** → **Save**
+- 1~2분 뒤 `https://<아이디>.github.io/<저장소>/` 에서 열립니다.
+
+> PWA 서비스 워커는 **https**(또는 localhost)에서만 동작합니다. 위 세 곳 모두 https라 바로 설치됩니다.
+> 하위 경로에 배포해도 되도록 모든 경로를 상대 경로(`./`)로 작성했습니다.
+
+### 4) 그 외
+Cloudflare Pages(빌드 명령 없음, 루트 디렉터리 `/`), Firebase Hosting, S3+CloudFront 등 정적 호스팅이면 모두 동일합니다.
+
+---
+
+## 🔎 검색 노출 (SEO)
+
+`index.html` 에 기본 SEO 세팅이 들어 있습니다 — 검색용 `<title>`·`description`·`keywords`, `robots`(index·follow·max-image-preview:large·max-snippet:-1·max-video-preview:-1), `application-name`, Open Graph(카카오톡·X·Threads 링크 미리보기, `og:locale:alternate en_US`), `twitter:card`, 그리고 Google 구조화 검색용 JSON-LD `@graph`(**WebSite** + **WebApplication**(`applicationCategory: UtilitiesApplication`, 무료 `offers`, `featureList`) + **FAQPage** 3문항(무료 여부·일반인 공모전 필터·D-1 알림 방식)). `JS를 켜지 않은 크롤러`를 위해 `<main>` 안에 `<noscript>` 요약(10개 분야 + 기능 + FAQ)도 넣었습니다.
+
+**배포 후 반드시 할 일: `YOUR-DOMAIN` 을 실제 도메인으로 교체하세요.**
+
+| 파일 | 바꿀 곳 |
+| --- | --- |
+| `index.html` | `og:image`·`twitter:image`, JSON-LD `@graph` 의 `@id`·`url`(WebSite/WebApplication)·`image`, 주석 처리된 `canonical` (주석을 풀고 도메인 입력) |
+| `robots.txt` | `Sitemap:` 한 줄 |
+| `sitemap.xml` | `<loc>` |
+
+예) GitHub Pages `https://아이디.github.io/저장소명/`, Vercel `https://공모집.vercel.app/`. 밑줄 없는 도메인을 쓰면 카카오톡 미리보기 이미지가 더 안정적으로 뜹니다.
+
+* 링크 미리보기는 처음 긁어간 뒤 캐시됩니다. 이미지를 바꿨어도 예전 이미지가 보이면 각 플랫폼의 캐시 초기화 도구를 쓰세요.
+* 탭 제목은 화면에서 언어를 바꿀 때도 바뀝니다(`app.js` 의 `I18N.*['doc.title']`) — 검색용 제목을 고칠 때는 `index.html` 의 `<title>` 과 두 언어 `doc.title` 을 같이 맞춰 주세요.
+* 미니앱 빌드(`scratch/sync_preview.py`)는 네트워크가 막혀 있어 OG·Twitter 이미지(외부 주소)와 JSON-LD 를 빼고, 탭 이름용 짧은 `<title>` 을 넣습니다(`<noscript>` 요약과 플로팅 리뷰 버튼·모달은 그대로 포함). 검색 노출은 `contest-hunter-web/` 배포본 기준입니다.
+* FAQ 구조화 데이터는 Google 가이드상 **페이지에 보이는 FAQ 내용**과 짝을 이루어야 리치 결과가 안정적입니다. 지금은 `<noscript>` 와 JSON-LD 에만 있으니, 노출을 더 늘리려면 같은 3문항을 본문의 접이식 FAQ 로도 두는 것을 권합니다.
+* 배포 후 Google Search Console / 네이버 서치어드바이저에 사이트를 등록하고 `sitemap.xml` 을 제출하면 색인이 빨라집니다.
+
+---
+
+## 💻 로컬에서 실행
+
+`data/contests.json` 을 `fetch` 로 읽기 때문에 **파일을 더블클릭(file://)하면 목록이 비어 보입니다.**
+아래처럼 간단한 서버로 열어 주세요.
+
+```bash
+cd contest-hunter-web
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000
+```
+
+또는 VS Code **Live Server** 확장 → `index.html` 우클릭 → *Open with Live Server*.
+
+---
+
+## 🗂 데이터 구조 (`data/contests.json`)
+
+```jsonc
+{
+  "id": 23,                                  // 고유 번호(문자열로 변환해 사용)
+  "title": "한중일 사진 공모전 (2027)",
+  "title_en": "Korea–China–Japan Photo Contest (2027)",
+  "organizer": "주최: 한중일3국협력사무국(TCS)",
+  "organizer_en": "Host: Trilateral Cooperation Secretariat (TCS)",
+  "category": "사진",                        // 위 10개 분야 중 하나
+  "category_en": "Photography",             // (선택) 영어 배지 직접 지정
+  "eligibility": "한국·중국·일본 3국 국민 14세 이상 개인 …",
+  "eligibility_group": "public",             // public(누구나) | student(대학생·청소년) | restricted(자격 제한)
+  "deadline": "2027-01-04",                  // YYYY-MM-DD (필수, 캘린더·D-day 계산 기준)
+  "deadline_time": "2027-01-04 23:59 (한국시간)",
+  "prize": "일반 사진 부문 대상 USD 500 …",   // 화면에 그대로 노출
+  "prize_en": "Photo track: Grand USD 500 …",
+  "prize_max": 680000,                       // 정렬용 숫자(원화 환산, 모르면 0)
+  "prize_tier": "coupon",                    // coupon | mid | high
+  "effort": "short",                         // instant | short | long
+  "ai_score": 90,                            // 0~100 (85 이상이면 "AI 제작 최적")
+  "ai_fit": "AI 생성 이미지 부문이 따로 있어 …",
+  "submission": "제출물·접수 방법 상세",
+  "official_url": "https://…",               // 주최사 공식 공고·공식 페이지 (아직 확인되지 않았으면 "")
+  "source": "TCS 공식 포스터 직접 확인(2026-12-12) …",
+  "note": "발표일·유의사항",
+  "tags": ["AI최적", "누구나", "팀가능", "AI사용제한"]   // AI사용제한 = 공고에서 AI 생성물을 제외
+}
+```
+
+### 영어 표기 규칙
+
+* `title_en` · `organizer_en` · `prize_en` 이 있으면 EN 모드에서 그 값을, 없으면 한국어 원문을 그대로 보여줍니다.
+* `category` 가 위 10개 분야에 없으면(해외 공모전 등) EN 모드에서는 `category_en`, KO 모드에서는 원문을 그대로 노출합니다. 새 분야를 위해 코드를 고칠 필요가 없습니다.
+* `eligibility` · `submission` · `ai_fit` · `note` 는 한국어 원문만 있으며, EN 모드에서는 섹션 제목 옆에 `KO` 태그를 붙여 원문임을 명시합니다.
+
+### 새 공모전 추가하기
+1. `data/contests.json` 배열 끝에 항목을 추가합니다(`id`는 기존 최대값 + 1).
+2. `category` 는 `index.html`/`app.js` 의 `CATEGORIES` 목록 중 하나와 정확히 일치해야 칩에 잡힙니다.
+3. 저장 후 새로고침. (서비스 워커가 데이터를 네트워크 우선으로 갱신합니다.)
+
+### 마감 지난 공모전
+`deadline` 이 오늘보다 이전이면 목록·캘린더에서 **자동으로 숨겨집니다.** 데이터를 지울 필요는 없습니다.
+
+### 이번 주 추천 (`data/spotlight.json`)
+메인 상단 스포트라이트 카드 4장은 기본으로 **추천순 상위 4건**이 자동으로 들어갑니다. `data/spotlight.json` 이 있으면 그 안의 `ids` 를 위에서부터 그대로 쓰고, 제목·설명 문구도 이 파일 값으로 바뀝니다.
+
+```jsonc
+{
+  "updated": "2026-12-13",              // 큐레이션 기준일
+  "title_ko": "이번 주 추천",
+  "title_en": "This Week's Picks",
+  "sub_ko": "AI로 만들기 좋고 상금도 괜찮은 공모전",
+  "sub_en": "Great for AI creation with solid prizes",
+  "ids": ["88", "63", "95", "64"]      // contests.json 의 id (문자열), 앞에서부터 4장
+}
+```
+
+* 고른 id 가 이미 마감됐거나 `contests.json` 에 없으면 **그 자리만** 추천순 상위 항목으로 자동으로 채웁니다(4장은 항상 유지).
+* 파일이 없거나 JSON 이 깨져도 화면은 자동 추천으로 정상 동작합니다.
+* 문구를 비우면(`title_ko` 등 제거) 기본 문구(`이번 주 추천` / `AI로 만들기 좋고 상금도 괜찮은 공모전`)가 쓰입니다.
+* 주간으로 갱신할 때: `data/spotlight.json` 수정 → `python3 scratch/sync_preview.py` → 미니앱 `mini-app update`.
+
+---
+
+## 🔐 저장되는 것 / 저장되지 않는 것
+
+- **저장됨(이 브라우저만):** 찜 목록, 지원 완료 표시, 공모전별 메모, 테마 선택
+  - 키: `gongmoZip:v1:target`, `gongmoZip:v1:done`, `gongmoZip:v1:notes`, `gongmoZip:v1:theme`, `gongmoZip:v1:lang`
+- **저장 안 됨:** 계정, 이름, 연락처, 방문 기록. 서버도 없습니다(정적 호스팅).
+- 브라우저 데이터를 지우면 찜·메모도 함께 사라집니다. 기기 간 동기화는 없습니다.
+
+---
+
+## 💸 “개발자 서버비 내주기” 버튼
+
+헤더의 `💸` 버튼(데스크톱에서는 “서버비” 문구 포함)을 누르면 후원 모달이 열리고, 계좌번호를 복사할 수 있습니다.
+
+* 지금은 계좌가 **`계좌 등록 예정 (관리자 설정)`** 플레이스홀더로 들어가 있습니다. EN 모드에서는 `Account coming soon (set by admin)` 으로 표시됩니다.
+  (이 상태에서 복사 버튼을 누르면 “계좌가 아직 등록되지 않았어요” 안내만 뜹니다.)
+* 실제 계좌를 넣으려면 `index.html` 에서 아래 한 곳만 고치면 됩니다.
+
+```html
+<p id="accountNumber" class="account__number is-placeholder" data-placeholder="true">계좌 등록 예정 (관리자 설정)</p>
+```
+
+```html
+<!-- 예시 -->
+<p id="accountNumber" class="account__number">카카오뱅크 3333-01-1234567 (예금주: 홍길동)</p>
+```
+`data-placeholder="true"` 와 `is-placeholder` 클래스를 지우면 복사 버튼이 실제 계좌번호를 복사합니다.
+
+---
+
+## ✅ 확인한 것
+
+**분야별 수록 현황 (227건, 2026-12-12 기준 접수 중)**
+
+| 분야 | 건수 | 분야 | 건수 |
+| --- | ---: | --- | ---: |
+| 문학·글쓰기 | 63 | 영상·숏폼 | 43 |
+| 기획·아이디어 | 29 | 미술·디자인 | 26 |
+| IT·AI·개발 | 21 | 음악·작곡 | 13 |
+| 사진 | 11 | 캐릭터·웹툰 | 8 |
+| 네이밍·슬로건 | 7 | 건축·공간 | 6 |
+
+**응모 자격별** — 누구나 166건 · 대학생·청소년 45건 · 자격 제한(특정 대상·전공자 등) 16건
+
+- 227건 모두 **마감일 ≥ 2026-12-12**(접수 중), 접수기간을 직접 확인
+- `official_url` 은 주최 측 공고·공식 페이지만 담았습니다(213건). 공식 링크를 확인하지 못한 14건은 `""` 로 두어 화면에 `공식링크 미공개`로 표시되고, 주최사 공식 채널에서 확인하도록 안내합니다
+- 상금·제출물 원문이 공고에 없는 항목은 그 사실을 `prize`·`submission`에 명시했습니다(추정으로 채우지 않음)
+- 제출물·접수 방법은 공고 내용을 사실만 남겨 1~2줄로 요약했습니다(원문 전재 없음)
+- 응모 전에는 반드시 주최 측 공고의 **마감 시각·자격·제출 형식**을 다시 확인하세요.
+  (주최 측 사정으로 일정·상금이 바뀔 수 있고, 안내가 원문보다 늦게 갱신되는 경우가 있습니다.)
+
+**자체 점검 방법** — 빌드 도구 없이 실제 코드를 검증했습니다.
+
+* `app.js` / `sw.js` 문법 검사(esprima), `manifest.json`·`contests.json` JSON 파싱 검사
+* `.test/harness.js` — 최소 DOM 셰임 위에서 **실제 app.js 를 그대로 실행**해 카드/캘린더 렌더, 카테고리·상태·난이도·상금·**응모 자격** 필터, 검색, **6가지 정렬(추천·인기·최신·마감임박·상금·AI)**, **최신순 id 내림차순·`added_at` 우선**, **필터 칩 인라인 SVG 6개(13×13 · currentColor · 이모지 0)**·**KO↔EN 전환 뒤에도 SVG 유지**, **캘린더 빈 달 안내의 리본·체크 인라인 SVG(KO/EN)**, **찜·완료 토스트 아이콘 삽입**, 찜·지원완료·메모 localStorage 저장, 테마 전환, **KO↔EN 전환(영문 검색 포함)**, 후원 모달, **카드 하단 공고·공식링크 미공개 상태**, **자격 배지**, **데이터 무결성(필수 필드)**, **포털 링크·표기 0건**, **상단 내비 하이라이트 독점**, **캘린더 [내 일정만] 필터·파란 점**, **.ics 생성기 유효성**, **D-1 버튼·배너**, **찜·완료 SVG 아이콘**, **플로팅 리뷰 버튼→모달 열기/닫기·모달 안 안내·FAB 개수**, **카드/공모집 공유(share·clipboard·막힌 환경)**, **D-1 종 아이콘(📅 제거)** 까지 **103개 점검 통과(오류 0, 미리보기 74개 통과)**
+* `.ics` 는 Python `icalendar` 파서로도 교차 검증 — 12개 표본 모두 `DTSTART`=마감일 09:00 KST, `VALARM TRIGGER:-P1D`=하루 전 09:00 KST, SUMMARY·DESCRIPTION·URL 일치
+* i18n 키 커버리지 검사 — `index.html` 의 `data-i18n*` 키가 KO/EN 사전에 모두 존재하는지 대조(누락 0)
+* `python3 -m http.server` 로 모든 자산(HTML·CSS·JS·JSON·아이콘) 200 응답 확인
+
+배포 폴더에는 영향이 없습니다. 지우고 배포해도 됩니다.
+
+## 📜 출처
+
+공모전 정보: 각 주최사의 공고문·공식 페이지(접수기간·자격·제출물·상금을 직접 확인).
+각 항목의 `source` 필드에 확인 날짜와 확인 상태를 적어 두었습니다.
+
+앱 코드: 이 프로젝트에서 새로 작성. 외부 라이브러리·폰트 CDN 없음(시스템 폰트 사용).
