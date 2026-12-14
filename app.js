@@ -164,6 +164,12 @@
 
       'hero.line1': '공모집.',
       'hero.line2': '지금 도전할 <b>{n}</b>개의 기회.',
+      'hero.day.sun': '지금 도전할 <b>{n}</b>개의 기회.',
+      'hero.day.tue': 'AI로 바로 도전할 <b>{ai}</b>개의 기회.',
+      'hero.day.wed': '상금 1,000만+만 모아도 <b>{high}</b>개.',
+      'hero.day.thu': '5분 컴부터 큰 상금까지, <b>{n}</b>개.',
+      'hero.day.fri': '이번 주 마감 임박 <b>{u}</b>개.',
+      'hero.day.sat': '주말에 도전할 <b>{n}</b>개의 기회.',
       'hero.hint': '찜하고 캘린더로 마감을 놓치지 마세요',
       'hero.meta': '<b>{n}</b>건 접수 중 · 10일 안에 <b>{u}</b>건 마감 · 찜 <b>{t}</b> · 완료 <b>{d}</b>',
       'hero.perchHop': '톡 — 아기 공이 통통 튀었어요',
@@ -186,10 +192,11 @@
       'tab.ai': 'AI 제작 최적',
       'tab.target': '내 찜 목록',
       'tab.done': '지원 완료',
-      'filter.effort': '참여 난이도',
+      'filter.effort': '소요시간',
       'filter.prize': '상금',
       'filter.elig': '응모 자격',
       'filter.sort': '정렬',
+      'filter.aiNote': 'AI 라벨은 공고문 기준 판단이며, 최종 허용 여부는 주최 공고에서 확인하세요.',
       'chip.all': '전체',
       'chip.instant': '5분~1일컷',
       'chip.short': '단기(2~5일)',
@@ -245,7 +252,7 @@
       'toast.installed': '공모집을 설치했어요',
       'toast.langKo': '한국어로 표시합니다',
       'toast.langEn': 'Showing in English',
-      'toast.ics': '📅 캘린더 파일(.ics)을 만들었어요 · 열어서 저장하세요',
+      'toast.ics': '캘린더 파일을 저장했어요 — 파일을 열어서 캘린더에 추가하면 마감 전날 오전 9시에 알림이 와요',
       'toast.icsFail': '캘린더 파일을 만들지 못했어요',
 
       'tier.coupon': '🎁 소액·쿠폰',
@@ -281,7 +288,7 @@
       'card.shareAria': '{title} 공유하기',
       'share.site': '공모집 공유',
       'share.siteAria': '공모집 링크 공유하기',
-      'share.contestText': '공모집에서 찾은 공모전 · {title} (마감 {deadline})',
+      'share.contestText': '공모집에서 찾은 공모전 · {title} (상금 {prize} · 마감 {deadline} · {ai})',
       'share.siteText': '공모집 — 마감 놓치기 쉬운 공모전만 모아 보는 공모전 트래커',
       'toast.shared': '링크를 복사했어요',
       'review.fab': '리뷰',
@@ -361,6 +368,12 @@
 
       'hero.line1': 'GongmoZip.',
       'hero.line2': '<b>{n}</b> open contests, right now.',
+      'hero.day.sun': '<b>{n}</b> open contests, right now.',
+      'hero.day.tue': '<b>{ai}</b> AI-ready contests right now.',
+      'hero.day.wed': '<b>{high}</b> contests with ₩10M+ prizes.',
+      'hero.day.thu': 'From quick wins to major prizes — <b>{n}</b> open.',
+      'hero.day.fri': '<b>{u}</b> deadlines closing soon.',
+      'hero.day.sat': '<b>{n}</b> open contests for the weekend.',
       'hero.hint': 'Save the ones you like and track deadlines on the calendar',
       'hero.meta': '<b>{n}</b> open · <b>{u}</b> due within 10 days · saved <b>{t}</b> · done <b>{d}</b>',
       'hero.perchHop': 'Boing — the baby balls hopped',
@@ -383,10 +396,11 @@
       'tab.ai': 'AI-ready',
       'tab.target': 'Bookmarked',
       'tab.done': 'Submitted',
-      'filter.effort': 'Effort',
+      'filter.effort': 'Time',
       'filter.prize': 'Prize',
       'filter.elig': 'Who can enter',
       'filter.sort': 'Sort',
+      'filter.aiNote': 'AI labels reflect our reading of the notice; check the official notice for final rules.',
       'chip.all': 'All',
       'chip.instant': '5 min–1 day',
       'chip.short': 'Short (2–5 days)',
@@ -442,7 +456,7 @@
       'toast.installed': 'GongmoZip installed',
       'toast.langKo': '한국어로 표시합니다',
       'toast.langEn': 'Showing in English',
-      'toast.ics': '📅 Calendar file (.ics) ready — open it to add the reminder',
+      'toast.ics': 'Calendar file saved — open it to add to your calendar for a 9:00 AM D-1 reminder',
       'toast.icsFail': 'Could not create the calendar file',
 
       'tier.coupon': '🎁 Small',
@@ -478,7 +492,7 @@
       'card.shareAria': 'Share {title}',
       'share.site': 'Share GongmoZip',
       'share.siteAria': 'Share the GongmoZip link',
-      'share.contestText': 'Found on GongmoZip · {title} (closes {deadline})',
+      'share.contestText': 'Found on GongmoZip · {title} (prize {prize} · deadline {deadline} · {ai})',
       'share.siteText': 'GongmoZip — a tracker for contests worth entering before the deadline',
       'toast.shared': 'Link copied',
       'review.fab': 'Reviews',
@@ -1001,6 +1015,13 @@
     if (d === 0) return t('dday.today');
     return 'D-' + d;
   }
+  /* 카드 눈썹의 날짜 — 해가 바뀌는 마감은 '27.01-18' 처럼 연도를 붙인다 */
+  function deadlineShort(deadline) {
+    var d = parseDate(deadline);
+    var mmdd = String(deadline).slice(5);
+    if (d.getFullYear() !== today.getFullYear()) return String(d.getFullYear()).slice(2) + '.' + mmdd;
+    return mmdd;
+  }
   function aiLabel(score) {
     if (score >= AI_GATE) return t('ai.optimal');
     if (score >= 60) return t('ai.assist');
@@ -1297,6 +1318,9 @@
       } else if (state.sort === 'newest') {
         var nd = newestDiff(a, b);
         if (nd !== 0) return nd;
+      } else if (state.sort === 'deadline') {
+        var dd = parseDate(a.deadline) - parseDate(b.deadline);
+        if (dd !== 0) return dd;
       }
       // 동점이면 상금이 큰 쪽, 그다음 마감이 이른 쪽
       var byPrize = (Number(b.prize_max) || 0) - (Number(a.prize_max) || 0);
@@ -1386,12 +1410,27 @@
     if (el) el.textContent = String(text);
   }
 
+  var HERO_DAY_KEYS = ['hero.day.sun', 'hero.day.sun', 'hero.day.tue', 'hero.day.wed',
+                       'hero.day.thu', 'hero.day.fri', 'hero.day.sat'];   // today.getDay(): 0=일, 1=월 … 6=토
+
   function renderStats() {
     var open = openContests();
     var urgent = open.filter(function (c) { var d = ddayOf(c.deadline); return d >= 0 && d <= 10; });
+    var aiReady = 0, highPrize = 0;
+    open.forEach(function (c) {
+      if (Number(c.ai_score) >= AI_GATE) aiReady++;
+      if ((Number(c.prize_max) || 0) >= 10000000) highPrize++;
+    });
 
     var line = document.getElementById('heroLine');
-    if (line) line.innerHTML = t('hero.line2', { n: open.length });
+    if (line) {
+      var curated = isEn() ? HERO_COPY.en : HERO_COPY.ko;
+      line.innerHTML = curated
+        ? esc(curated)                                   // 큐레이션 문구 (spotlight.json)
+        : t(HERO_DAY_KEYS[today.getDay()], {              // 없으면 요일별 로테이션
+            n: open.length, ai: aiReady, high: highPrize, u: urgent.length
+          });
+    }
 
     var meta = document.getElementById('heroMeta');
     if (meta) {
@@ -1407,37 +1446,90 @@
     return isEn() ? ' <span class="orig-tag">KO</span>' : '';
   }
 
-  function prizeShort(c) {
-    var p = String(pick(c, 'prize') || '')
-      .replace(/\s*·\s*/g, ' · ')
-      .replace(/(^|·\s*)\d+\.\s*/g, '$1')
-      .replace(/[☞※]/g, '')
+  /* 카드 앞면 상금 한 줄 — 절(·, /, —, , . ;) 단위로 나눠 금액이 있는 절을 먼저 쓰고,
+     길면 괄호·절 경계에서만 줄인다. 상세의 전체 내역은 '상세' 안에 그대로 둔다. */
+  var PRIZE_AMOUNT_RE = /[$₩€¥]|(?:USD|EUR|JPY|CNY)|(?:\d[\d,.]*\s*(?:만|억|천|백)?\s*(?:원|달러|엔|유로|위안|불))/i;
+
+  function prizeClauses(raw) {
+    var s = String(raw || '')
+      .replace(/[☞※■□○●▶*]/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
-    if (!p) return t('card.prizeCheck');
-    // 카드 앞면은 첫 절만 — 상세 브레이크다운은 '상세' 안에 그대로 둠
-    var head = p.split(/\s+[—–]\s+/)[0];
-    var cut = head.split(/ (?:\/|·) /);
-    var out = cut[0];
-    if (out.length < 18 && cut[1]) {
-      var two = out + ' · ' + cut[1];
-      if (two.length <= 30) out = two;
+    if (!s) return [];
+    var parts = s.split(/\s+(?:—|–)\s+|\s+\/\s+|\s+·\s+|,\s+|\.\s+|;\s+|\|\s*/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var cl = parts[i]
+        .replace(/^[\s:·,;|\-–—]+/, '')
+        .replace(/^\(?\d{1,2}[).]\s*/, '')
+        .replace(/[\s:·,;|\-–—]+$/, '')
+        .trim();
+      if (cl) out.push(cl);
     }
-    // 숫자가 중간에서 잘리지 않도록 절 경계에서 줄임
-    var MAX = 32;
+    return out;
+  }
+
+  function prizeFit(s, MAX) {
+    var out = String(s || '').replace(/\s+/g, ' ').trim();
     if (out.length > MAX) {
-      var win = out.slice(0, MAX + 1);
-      var at = Math.max(win.lastIndexOf(' · '), win.lastIndexOf(', '));
-      if (at >= 14) {
-        out = out.slice(0, at);
-      } else {
-        out = out.slice(0, MAX);
-        if (isEn()) out = out.replace(/\s+\S*$/, '');
+      // 부연 괄호는 빼되, 괄호 안에만 금액이 있으면 그대로 둔다
+      var stripped = out.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      if (stripped && PRIZE_AMOUNT_RE.test(stripped)) out = stripped;
+    }
+    if (out.length > MAX) {
+      var head = out.slice(0, MAX + 8);
+      var at = Math.max(head.lastIndexOf(' · '), head.lastIndexOf(', '),
+                        head.lastIndexOf(' / '), head.lastIndexOf(' — '));
+      if (at >= 10) out = out.slice(0, at);
+    }
+    if (out.length > MAX) {
+      var cut = out.slice(0, MAX + 1);
+      var sp = cut.lastIndexOf(' ');
+      out = (sp >= 10) ? out.slice(0, sp) : out.slice(0, MAX);
+    }
+    out = out.replace(/[\s,·:;/\-–—]+$/, '');
+    if (isEn()) out = out.replace(/\s+(?:in|and|for|with|per|to|of|on|the|a|an|each|at)$/i, '');
+    if (/\([^)]*$/.test(out)) {
+      var beforeParen = out.replace(/\s*\([^()]*$/, '');
+      out = (beforeParen && PRIZE_AMOUNT_RE.test(beforeParen)) ? beforeParen : out + ')';
+    }
+    out = out.trim();
+    // 줄인 결과에 금액이 없으면 원문에서 금액 앞쪽으로 짧은 창을 잡는다
+    if (out && !PRIZE_AMOUNT_RE.test(out)) {
+      var m = String(s).match(PRIZE_AMOUNT_RE);
+      if (m) {
+        var end = m.index + m[0].length;
+        if (String(s).charAt(end) === ')') end += 1;    // 금액을 감싼 괄호는 닫아서
+        var win = String(s).slice(Math.max(0, end - MAX), end);
+        var sp2 = win.indexOf(' ');
+        if (sp2 > 0) win = win.slice(sp2 + 1);
+        win = win.replace(/^[\s,·:;/\-–—]+/, '').trim();
+        if (win) out = win;
       }
     }
-    out = out.replace(/[\s,·\-–—]+$/, '');
-    // 잘린 괄호는 닫아서 남기지 않음
-    if (/\([^)]*$/.test(out)) out = out.replace(/\s*\([^()]*$/, '');
-    return out;
+    return out || t('card.prizeCheck');
+  }
+
+  function prizeShort(c) {
+    var clauses = prizeClauses(pick(c, 'prize'));
+    if (!clauses.length) return t('card.prizeCheck');
+    var MAX = 26;
+    var idx = -1, i;
+    for (i = 0; i < clauses.length; i++) {
+      if (PRIZE_AMOUNT_RE.test(clauses[i])) { idx = i; break; }
+    }
+    var out = idx === -1 ? clauses[0] : clauses[idx];
+    // '총 21명(팀), 6,500만 원' 처럼 총계가 앞 절에 걸쳐 있으면 붙여 둔다
+    if (idx > 0 && /^총/.test(clauses[idx - 1])) {
+      var merged = clauses[idx - 1] + ' · ' + out;
+      if (merged.length <= MAX + 4) out = merged;
+    }
+    // 너무 짧으면 다음 금액 절 하나까지 붙인다
+    if (out.length < 12 && idx > -1 && idx + 1 < clauses.length && PRIZE_AMOUNT_RE.test(clauses[idx + 1])) {
+      var two = out + ' · ' + clauses[idx + 1];
+      if (two.length <= MAX) out = two;
+    }
+    return prizeFit(out, MAX);
   }
 
   function aiTagClass(score) {
@@ -1474,7 +1566,7 @@
         '<div class="card-eyebrow">' +
           '<span class="eyebrow-meta">' +
             '<span class="dday' + (dd <= 3 ? ' is-urgent' : '') + '">' + esc(ddayLabel(c.deadline)) + '</span>' +
-            '<span class="dot" aria-hidden="true">·</span>' + esc(String(c.deadline).slice(5)) +
+            '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) +
             '<span class="dot" aria-hidden="true">·</span>' +
             '<span class="cat-tag"><span class="tint-dot" aria-hidden="true"></span>' + esc(catLabelFor(c)) + '</span>' +
             '<span class="dot" aria-hidden="true">·</span>' + eligBadge(c) +
@@ -1522,6 +1614,7 @@
           (officialUrl
             ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.open')) + '</a>'
             : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</button>') +
+          '<button type="button" class="btn btn-share" data-act="share" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.shareAria', { title: pick(c, 'title') })) + '" title="' + esc(t('card.share')) + '"><span class="btn__ico" aria-hidden="true">' + ICON_SHARE + '</span></button>' +
           '<button type="button" class="btn btn-expand" data-act="more" data-id="' + esc(c.id) + '" aria-expanded="' + expanded + '">' + esc(expanded ? t('card.collapse') : t('card.expand')) + '</button>' +
         '</div>' +
         '</div>' +
@@ -1593,7 +1686,16 @@
 
   /* ---------------- weekly curation (data/spotlight.json) ----------------
      choi 가 고른 이번 주 추천 id + 문구. 파일이 없으면 자동 추천으로 그대로 동작. */
+  var HERO_COPY = { ko: '', en: '' };   // 이번 주 큐레이션 헤드라인 (spotlight.json hero_ko / hero_en)
+
   function applySpotlight(cfg) {
+    if (cfg && (cfg.hero_ko || cfg.hero_en)) {
+      HERO_COPY.ko = String(cfg.hero_ko || cfg.hero_en || '');
+      HERO_COPY.en = String(cfg.hero_en || cfg.hero_ko || '');
+    } else if (cfg) {
+      HERO_COPY.ko = '';
+      HERO_COPY.en = '';
+    }
     if (!cfg || !Array.isArray(cfg.ids) || !cfg.ids.length) { SPOTLIGHT = null; return; }
     var copy = {};
     if (cfg.title_ko || cfg.title_en) {
@@ -2180,6 +2282,27 @@
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  /* ?contest=39 로 들어오면 필터를 초기화하고 그 카드를 펼쳐 화면 안으로 데려온다 (공유 링크 착지점) */
+  function openSharedContest() {
+    var id = contestIdFromUrl();
+    if (!id) return false;
+    if (!contestById(id)) return false;
+    state.status = 'all';
+    state.view = 'cards';
+    state.cat = '전체';
+    state.effort = 'all';
+    state.prize = 'all';
+    state.elig = 'all';
+    state.sort = 'deadline';
+    state.q = '';
+    var search = document.getElementById('search');
+    if (search) search.value = '';
+    var clear = document.getElementById('searchClear');
+    if (clear) clear.hidden = true;
+    revealCard(id);
+    return true;
+  }
+
   function handleAct(act, id) {
     if (act === 'nolink') { toast(t('toast.noLink')); return; }
     if (!id) return;
@@ -2346,6 +2469,22 @@
     }
   }
 
+  /* 공모전 하나로 바로 들어오는 딥링크 — 항상 공모집 화면(?contest=id)으로 돌아온다 */
+  function contestUrl(id) {
+    var base = siteUrl().split('#')[0].split('?')[0];
+    return base + '?contest=' + encodeURIComponent(String(id));
+  }
+
+  function contestIdFromUrl() {
+    try {
+      var q = String((typeof location !== 'undefined' && location && location.search) || '');
+      var m = q.match(/[?&]contest=([^&#]+)/);
+      if (!m) return '';
+      var id = decodeURIComponent(m[1]);
+      return /^[A-Za-z0-9_-]+$/.test(id) ? id : '';
+    } catch (e) { return ''; }
+  }
+
   function shareCopy(text) {
     var done = function () { toast(t('toast.shared')); };
     if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && navigator.clipboard.writeText) {
@@ -2360,7 +2499,8 @@
   function doShare(payload) {
     var text = String(payload.text || '');
     if (payload.url) text += (text ? '\n' : '') + payload.url;
-    lastShare = { kind: payload.kind || '', title: payload.title, text: payload.text, url: payload.url, method: 'copy' };
+    lastShare = { kind: payload.kind || '', id: payload.id == null ? '' : String(payload.id),
+                  title: payload.title, text: payload.text, url: payload.url, method: 'copy' };
     trackEvent('share_click', (payload.kind || '') + (payload.id ? ':' + payload.id : ''));
 
     if (canShareNatively()) {
@@ -2391,8 +2531,13 @@
       kind: 'contest',
       id: id,
       title: title,
-      text: t('share.contestText', { title: title, deadline: c.deadline }),
-      url: validUrl(c.official_url) || siteUrl()
+      text: t('share.contestText', {
+        title: title,
+        prize: prizeShort(c),
+        deadline: c.deadline,
+        ai: aiLabel(Number(c.ai_score) || 0)
+      }),
+      url: contestUrl(id)
     });
   }
 
@@ -3054,6 +3199,13 @@
       reviewOpen: isReviewOpen,
       shareContest: shareContest,
       shareSite: shareSite,
+      contestUrl: contestUrl,
+      openSharedContest: openSharedContest,
+      prizeShort: prizeShort,
+      deadlineShort: deadlineShort,
+      applySpotlight: applySpotlight,
+      heroCopy: function () { return { ko: HERO_COPY.ko, en: HERO_COPY.en }; },
+      aiGate: function () { return AI_GATE; },
       lastShare: function () { return lastShare; },
       bannerText: bannerText,
       perchBalls: function () { return document.querySelectorAll('#gmzPerch .gmzball').length; },
@@ -3070,6 +3222,7 @@
     loadData().then(function () {
       state.month = new Date(today.getFullYear(), today.getMonth(), 1);
       render();
+      openSharedContest();          // ?contest=39 공유 링크로 들어온 경우
     }).catch(function (err) {
       var host = document.getElementById('cardsView');
       if (host) {
