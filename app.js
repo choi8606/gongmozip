@@ -2267,7 +2267,8 @@
 
   /* 스포트라이트 카드 → 본문 그리드의 해당 카드로 이동해 상세를 연다
      (목록에 아직 안 보이는 카드라면 페이지를 그만큼 펼침) */
-  function revealCard(id) {
+  function revealCard(id, opts) {
+    var block = (opts && opts.block) || 'center';
     var list = filtered();
     var idx = -1;
     for (var i = 0; i < list.length; i++) {
@@ -2279,7 +2280,7 @@
     trackEvent('detail_open', id);
     render();
     var card = document.querySelector('[data-card="' + id + '"]');
-    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: block });
   }
 
   /* ?contest=39 로 들어오면 필터를 초기화하고 그 카드를 펼쳐 화면 안으로 데려온다 (공유 링크 착지점) */
@@ -2299,7 +2300,7 @@
     if (search) search.value = '';
     var clear = document.getElementById('searchClear');
     if (clear) clear.hidden = true;
-    revealCard(id);
+    revealCard(id, { block: 'start' });   // 펼친 카드 제목이 상단바에 가리지 않게
     return true;
   }
 
