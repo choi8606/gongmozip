@@ -2601,6 +2601,33 @@
       });
     }
 
+    /* 상단 로고(공모집) 클릭 시 처음 화면(전체·카드 뷰·필터 초기화·최상단 스크롤)으로 복귀 */
+    var brand = document.querySelector('.nav__brand');
+    if (brand) {
+      brand.addEventListener('click', function (e) {
+        e.preventDefault();
+        state.view = 'cards';
+        state.status = 'all';
+        state.cat = '전체';
+        state.effort = 'all';
+        state.prize = 'all';
+        state.elig = 'all';
+        state.sort = 'deadline';
+        state.q = '';
+        state.selectedDay = null;
+        var searchInput = document.getElementById('search');
+        if (searchInput) searchInput.value = '';
+        closePops();
+        if (searchPanel && !searchPanel.hidden && typeof setSearchOpen === 'function') {
+          setSearchOpen(false);
+        }
+        if (typeof closeReview === 'function') closeReview();
+        if (typeof closeTip === 'function') closeTip();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
     var tabs = document.getElementById('statusTabs');
     if (tabs) {
       tabs.addEventListener('click', function (e) {
