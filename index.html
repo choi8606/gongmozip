@@ -142,6 +142,10 @@
       <span class="nav__view" id="viewToggle">
         <button type="button" data-view="calendar" aria-pressed="false" data-i18n="nav.calendar">캘린더</button>
       </span>
+      <button type="button" id="boardBtn" class="nav__board" aria-pressed="false" aria-controls="boardView" aria-label="내 현황판 열기" data-i18n-aria="board.openAria">
+        <span data-i18n="nav.board">내 현황</span>
+        <span class="nav__board-n" id="boardNavCount" hidden>0</span>
+      </button>
     </nav>
 
     <div class="nav__tools">
@@ -226,7 +230,7 @@
       <p>공모전 정보는 주최 측 공고·공식 페이지에서 직접 확인해 담았습니다. JavaScript를 켜면 목록·필터·캘린더를 바로 쓸 수 있습니다.</p>
     </section>
   </noscript>
-  <section class="hero">
+  <section class="hero" id="hero">
     <!-- 아기 공: 공모집 글자 바로 위에 툭툭 떨어져 얹히는 히어로 마스코트 -->
     <svg class="gmz-sprite" aria-hidden="true" focusable="false">
       <!-- 1) 얌전히 앉은 공 (공 위) — 짧은 두 발을 앞으로 내밀고 손은 몸 옆에 가지런히 -->
@@ -288,7 +292,7 @@
 
   <section class="cats" id="catChips" role="group" aria-label="분야" data-i18n-aria="chips.category"></section>
 
-  <section class="bar" aria-label="검색과 필터" data-i18n-aria="toolbar.aria">
+  <section class="bar" id="toolbar" aria-label="검색과 필터" data-i18n-aria="toolbar.aria">
     <p class="bar__count result" id="resultCount" aria-live="polite"></p>
 
     <div class="bar__right">
@@ -373,6 +377,50 @@
     <div class="cal__grid" id="calGrid"></div>
     <p class="cal__summary" id="calSummary"></p>
     <div class="agenda" id="calAgenda"></div>
+  </section>
+
+  <section id="boardView" class="board board--page" aria-labelledby="boardTitle" hidden>
+    <div class="board__card">
+      <header class="board__head">
+        <div class="board__headtext">
+          <h2 class="board__title" id="boardTitle"><span data-i18n="board.title">내 현황판</span></h2>
+          <p class="board__sub" data-i18n="board.sub">찜 · 지원완료 · 수상까지, 내 공모전 기록</p>
+        </div>
+        <button id="boardBack" class="board__back" type="button" data-i18n="board.back">전체 목록</button>
+      </header>
+
+      <div class="board__stats" id="boardStats"></div>
+
+      <div class="board__tabs" id="boardTabs" role="tablist" aria-label="현황판 보기" data-i18n-aria="board.tabsAria">
+        <button type="button" role="tab" data-btab="target" aria-selected="false" aria-controls="boardList">
+          <span data-i18n="board.tab.target">찜</span><span class="board__tabn" data-n="target">0</span>
+        </button>
+        <button type="button" role="tab" data-btab="done" aria-selected="false" aria-controls="boardList">
+          <span data-i18n="board.tab.done">지원완료</span><span class="board__tabn" data-n="done">0</span>
+        </button>
+        <button type="button" role="tab" data-btab="award" aria-selected="false" aria-controls="boardList">
+          <span class="board__tabico" aria-hidden="true">🏆</span><span data-i18n="board.tab.award">수상·성과</span><span class="board__tabn" data-n="award">0</span>
+        </button>
+      </div>
+
+      <div class="board__panel" id="boardList" role="tabpanel" tabindex="0"></div>
+
+      <footer class="board__foot">
+        <p class="board__msg" id="boardMsg" role="status" hidden></p>
+        <p class="board__note" data-i18n="board.note">이 기록은 현재 브라우저에만 저장돼요</p>
+        <div class="board__backup">
+          <button type="button" id="boardBackup" class="board__backupbtn">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2v7.4M5.3 6.9L8 9.6l2.7-2.7"/><path d="M3 11.4v1.4a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.4"/></svg>
+            <span data-i18n="board.backup">내 기록 백업(.json)</span>
+          </button>
+          <button type="button" id="boardRestore" class="board__backupbtn">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9.6V2.2M5.3 4.9L8 2.2l2.7 2.7"/><path d="M3 11.4v1.4a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.4"/></svg>
+            <span data-i18n="board.restore">불러오기</span>
+          </button>
+          <input type="file" id="boardRestoreInput" accept="application/json,.json" hidden aria-hidden="true" tabindex="-1">
+        </div>
+      </footer>
+    </div>
   </section>
 
   <section id="emptyState" class="empty" hidden>
@@ -465,6 +513,45 @@
       <button id="tipLater" class="primarybtn" type="button" data-i18n="modal.later">공모전 계속 보기</button>
     </div>
   </div>
+</dialog>
+
+<dialog id="awardModal" class="modal award" aria-labelledby="awardTitle">
+  <form class="modal__card award__card" id="awardForm" novalidate>
+    <button id="awardClose" class="modal__close" type="button" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
+    <p class="award__kicker"><span aria-hidden="true">🏆</span> <span data-i18n="award.kicker">수상 기록</span></p>
+    <h2 id="awardTitle" class="award__title">—</h2>
+    <p class="award__sub" id="awardSub">—</p>
+
+    <div class="award__field">
+      <label class="award__label" for="awardRank" data-i18n="award.rank">상명</label>
+      <div class="award__chips" id="awardChips" role="group" aria-label="빠른 선택" data-i18n-aria="award.chipsAria"></div>
+      <input id="awardRank" class="award__input" type="text" maxlength="24" autocomplete="off"
+             placeholder="직접 입력 (예: 금상)" data-i18n-placeholder="award.rankPlaceholder">
+    </div>
+
+    <div class="award__field">
+      <label class="award__label" for="awardPrize" data-i18n="award.prize">상금</label>
+      <div class="award__money">
+        <input id="awardPrize" class="award__input award__input--num" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="0" data-i18n-placeholder="award.prizePlaceholder" aria-describedby="awardPrizeHint">
+        <span class="award__won" data-i18n="award.won">원</span>
+      </div>
+      <p class="award__hint" id="awardPrizeHint" data-i18n="award.prizeHint">모르거나 상금이 없으면 비워 두세요</p>
+    </div>
+
+    <div class="award__field">
+      <label class="award__label" for="awardMemo"><span data-i18n="award.memo">한 줄 메모</span> <span class="award__opt" data-i18n="award.optional">(선택)</span></label>
+      <input id="awardMemo" class="award__input" type="text" maxlength="60" autocomplete="off"
+             placeholder="예: 시상식 12/20 · 상금 입금 완료" data-i18n-placeholder="award.memoPlaceholder">
+    </div>
+
+    <p class="award__msg" id="awardMsg" role="status" hidden></p>
+
+    <div class="award__actions">
+      <button type="button" id="awardDelete" class="award__del" hidden data-i18n="award.delete">기록 삭제</button>
+      <button type="submit" id="awardSave" class="primarybtn award__save" data-i18n="award.save">저장</button>
+    </div>
+  </form>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

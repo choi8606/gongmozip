@@ -26,6 +26,9 @@
 
   --warm: #8a5300;
   --warm-soft: #fff4e5;
+  /* 수상(🏆) 강조 — 파스텔 카드 톤을 해치지 않는 은은한 금색 */
+  --gold: #8a5a00;
+  --gold-soft: #fdf1d8;
   --danger: #d70015;
   --danger-soft: rgba(215, 0, 21, .08);
   --ok: #0a7d43;
@@ -70,6 +73,8 @@ html[data-theme="dark"] {
 
   --warm: #ffc86b;
   --warm-soft: rgba(255, 200, 107, .16);
+  --gold: #ffd07a;
+  --gold-soft: rgba(255, 208, 122, .16);
   --danger: #ff7a72;
   --danger-soft: rgba(255, 122, 114, .18);
   --ok: #5be37e;
@@ -928,19 +933,19 @@ html[data-theme="dark"] .cal__cell:hover { background: var(--surface-3); }
 .cal__summary b { color: var(--text); font-weight: 600; }
 .cal__none { padding: 20px 6px; text-align: center; color: var(--muted); font-size: 12.5px; }
 
-.agenda { margin-top: 16px; display: grid; gap: 18px; }
-.agenda__day { display: grid; gap: 4px; scroll-margin-top: 90px; }
+.agenda { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.agenda__day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; scroll-margin-top: 90px; }
 .agenda__date { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .agenda__date span { font-variant-numeric: tabular-nums; }
 .agenda__date em { font-style: normal; color: var(--danger); font-weight: 600; }
 .agenda__item {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px; min-width: 0;
   border-radius: var(--r-md); padding: 8px 6px 8px 8px;
   transition: background .14s ease;
 }
 .agenda__item:hover { background: var(--surface-2); }
 html[data-theme="dark"] .agenda__item:hover { background: var(--surface-3); }
-.agenda__main { min-width: 0; flex: 1; }
+.agenda__main { min-width: 0; flex: 1 1 0; }
 .agenda__title {
   display: block; font-size: 13.5px; font-weight: 500; color: var(--text);
   text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -951,8 +956,8 @@ html[data-theme="dark"] .agenda__item:hover { background: var(--surface-3); }
   font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default;
 }
-.agenda__sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.agenda__acts { display: flex; gap: 2px; }
+.agenda__sub { min-width: 0; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda__acts { flex: 0 0 auto; display: flex; gap: 2px; }
 .minibtn {
   width: 30px; height: 30px; border-radius: 50%; border: 0;
   background: transparent; color: var(--muted); font-size: 13px; line-height: 1;
@@ -1319,8 +1324,7 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
 }
 
 @media (max-width: 520px) {
-  /* iOS 는 16px 미만 입력창에서 자동 확대되므로 모바일에서만 키움 */
-  .search input, .memo textarea, .reviewform__nick, .reviewform__text { font-size: 16px; }
+  /* iOS 는 16px 미만 입력창에서 자동 확대되므로 모바일에서만 키움 */  .search input, .memo textarea, .reviewform__nick, .reviewform__text { font-size: 16px; }
   .hero { padding: 32px 0 28px; }
   .nav__links { order: 3; flex: 1 0 100%; margin: 0 -6px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
   .nav__links::-webkit-scrollbar { display: none; }
@@ -1360,4 +1364,280 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
     animation-duration: .001ms !important;
     transition-duration: .001ms !important;
   }
+}
+
+/* =========================================================
+   내 현황판 · 수상 기록 (personal board & awards)
+   ========================================================= */
+
+/* --- 상단 내비 진입 버튼 — 전체와 캘린더 사이 --- */
+.nav__links .nav__board {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--text-2);
+}
+.nav__links .nav__board:hover { color: var(--text); background: rgba(0, 0, 0, .04); }
+html[data-theme="dark"] .nav__links .nav__board:hover { background: rgba(255, 255, 255, .08); }
+.nav__board-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px;
+  background: var(--gold-soft); color: var(--gold);
+  font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.nav__board-n[hidden] { display: none; }
+
+/* --- 카드 위 수상 배지 (절제된 금색 알약) --- */
+.card-award { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+.award-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 21px; padding: 0 8px; border-radius: var(--r-pill);
+  background: var(--gold-soft); color: var(--gold);
+  border: 1px solid rgba(138, 90, 0, .14);
+  font-size: 11px; font-weight: 700; letter-spacing: -0.01em;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[data-theme="dark"] .award-badge { border-color: rgba(255, 208, 122, .22); }
+.award-badge__prize {
+  font-size: 11px; font-weight: 600; color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 카드 액션·상세의 🏆 수상 버튼 --- */
+.btn-award .btn__ico { font-size: 11px; }
+.btn-award.is-on { color: var(--gold); background: var(--gold-soft); }
+.btn-award.is-on:hover { background: var(--gold-soft); }
+.detail__award {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 13px; border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--hair); font-size: 12.5px; font-weight: 500;
+  transition: background .16s ease, transform .12s ease;
+}
+.detail__award:hover { background: var(--surface-3); }
+.detail__award:active { transform: scale(.97); }
+.detail__award.is-on { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.detail__award .detail__ico { font-size: 12px; }
+html[data-theme="dark"] .detail__award { background: var(--surface-3); border-color: var(--border); }
+html[data-theme="dark"] .detail__award.is-on { background: var(--gold-soft); border-color: transparent; }
+
+/* --- 내 현황판 페이지 (#boardView, view === 'board') ---
+   모달·시트가 아니라 본문 영역을 그대로 쓰는 독립 페이지.
+   카드 하나(최대 760px)가 페이지 가운데에 놓이고, 바깥은 페이지 배경이 보인다. */
+.board--page { margin: 16px 0 0; color: var(--text); }
+.board--page[hidden] { display: none; }
+.board__card {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 760px; margin: 0 auto;
+  background: var(--surface); border: 1px solid var(--card-bd);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.board__head { display: flex; align-items: flex-start; gap: 12px; padding: 26px 26px 16px; }
+.board__headtext { flex: 1; min-width: 0; }
+.board__title {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 21px; font-weight: 700; letter-spacing: -0.03em;
+}
+.board__sub { margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+.board__back {
+  flex: 0 0 auto; height: 30px; padding: 0 12px; border-radius: var(--r-pill);
+  border: 1px solid var(--hair); background: transparent;
+  color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap;
+  transition: background .14s ease, color .14s ease;
+}
+.board__back:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme="dark"] .board__back { border-color: var(--border); }
+html[data-theme="dark"] .board__back:hover { background: var(--surface-3); }
+
+.board__stats {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; padding: 0 26px 18px;
+}
+.bstat {
+  display: grid; gap: 1px; text-align: left;
+  padding: 11px 13px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid transparent;
+  transition: background .16s ease, border-color .16s ease;
+}
+html[data-theme="dark"] .bstat { background: var(--surface-3); }
+.bstat:hover { border-color: var(--hair-strong); }
+.bstat__n {
+  font-size: 22px; font-weight: 700; line-height: 1.15;
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+}
+.bstat__k { font-size: 11.5px; font-weight: 600; color: var(--text-soft); }
+.bstat__sub { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bstat.is-on { background: var(--accent-soft); }
+.bstat--award .bstat__n { color: var(--gold); }
+.bstat--award.is-on { background: var(--gold-soft); }
+
+.board__tabs {
+  display: flex; gap: 2px; padding: 0 26px;
+  border-bottom: 1px solid var(--hair);
+  overflow-x: auto; scrollbar-width: none;
+}
+.board__tabs::-webkit-scrollbar { display: none; }
+.board__tabs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 38px; padding: 0 11px; margin-bottom: -1px;
+  border: 0; border-bottom: 2px solid transparent; background: transparent;
+  color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  transition: color .16s ease, border-color .16s ease;
+}
+.board__tabs button:hover { color: var(--text); }
+.board__tabs button.is-on { color: var(--text); border-bottom-color: var(--text); }
+.board__tabico { font-size: 11px; line-height: 1; }
+.board__tabn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px;
+  background: var(--surface-3); color: var(--text-soft);
+  font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.board__tabs button.is-on .board__tabn { color: var(--text); }
+
+.board__panel {
+  flex: 0 0 auto; min-height: 150px;
+  padding: 10px 18px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.board__sum {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px 10px; font-size: 12px; font-weight: 700; color: var(--gold);
+}
+
+.brow { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+.brow + .brow { box-shadow: inset 0 1px 0 var(--hair); }
+.brow__open {
+  flex: 1 1 auto; min-width: 0; display: grid; gap: 2px;
+  padding: 10px 6px; border: 0; border-radius: 10px;
+  background: transparent; color: inherit; text-align: left;
+}
+.brow__open:hover { background: var(--surface-2); }
+html[data-theme="dark"] .brow__open:hover { background: var(--surface-3); }
+.brow__title {
+  font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.brow__meta { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.brow__dd { font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.brow__dd.is-urgent { color: var(--danger); }
+.brow__award { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; min-width: 0; }
+.brow__rank {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 8px; border-radius: var(--r-pill);
+  background: var(--gold-soft); color: var(--gold);
+  font-size: 11.5px; font-weight: 700;
+}
+.brow__prize { font-size: 11.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.brow__memo {
+  font-size: 11px; color: var(--muted); min-width: 0; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.brow__acts { flex: 0 0 auto; display: flex; gap: 4px; }
+.brow__btn {
+  height: 28px; padding: 0 10px; border-radius: var(--r-pill);
+  border: 1px solid var(--hair); background: transparent;
+  color: var(--text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  transition: background .14s ease, color .14s ease;
+}
+.brow__btn:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme="dark"] .brow__btn:hover { background: var(--surface-3); }
+.brow__btn--award { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
+.brow__btn--award:hover { background: var(--gold-soft); color: var(--gold); filter: brightness(.98); }
+
+.bempty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 46px 16px 42px; }
+.bempty__ico { font-size: 26px; opacity: .5; }
+.bempty__t { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.bempty__h { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+.board__foot { padding: 16px 26px 22px; border-top: 1px solid var(--hair); }
+.board__msg { margin-bottom: 7px; font-size: 11.5px; font-weight: 600; color: var(--ok); }
+.board__msg[hidden] { display: none; }
+.board__note { font-size: 11px; color: var(--muted); }
+.board__backup { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.board__backupbtn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--surface-2); border: 1px solid var(--hair);
+  color: var(--text-2); font-size: 11.5px; font-weight: 600;
+  transition: background .14s ease, color .14s ease;
+}
+.board__backupbtn:hover { background: var(--surface-3); color: var(--text); }
+html[data-theme="dark"] .board__backupbtn { background: var(--surface-3); border-color: var(--border); }
+
+/* --- 수상 기록 시트 --- */
+.award { max-width: 420px; }
+.award__card { gap: 14px; padding-top: 24px; }
+.award__kicker {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--gold);
+}
+.award__title {
+  font-size: 17px; font-weight: 700; line-height: 1.35;
+  letter-spacing: -0.03em; padding-right: 24px;
+}
+.award__sub { margin-top: -9px; font-size: 11.5px; color: var(--muted); }
+.award__field { display: grid; gap: 6px; }
+.award__label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.award__opt { font-weight: 500; }
+.award__chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.achip {
+  height: 30px; padding: 0 11px; border-radius: var(--r-pill);
+  border: 1px solid var(--hair); background: var(--surface-2);
+  color: var(--text-2); font-size: 12px; font-weight: 600;
+  transition: background .14s ease, color .14s ease, border-color .14s ease, transform .1s ease;
+}
+.achip:hover { border-color: var(--hair-strong); color: var(--text); }
+.achip:active { transform: scale(.96); }
+.achip[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+html[data-theme="dark"] .achip { background: var(--surface-3); border-color: var(--border); }
+.award__input {
+  width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
+  background: var(--field); border: 1px solid transparent;
+  color: var(--text); font-size: 13.5px;
+}
+.award__input::placeholder { color: var(--muted); }
+.award__input:focus { outline: none; border-color: var(--gold); background: var(--surface); }
+.award__money { display: flex; align-items: center; gap: 7px; }
+.award__input--num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.award__won { flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.award__hint { font-size: 10.5px; color: var(--muted); }
+.award__msg { font-size: 11.5px; font-weight: 600; color: var(--danger); }
+.award__msg[hidden] { display: none; }
+.award__actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.award__del {
+  height: 40px; padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--hair); background: transparent;
+  color: var(--danger); font-size: 12.5px; font-weight: 600;
+}
+.award__del:hover { background: var(--danger-soft); }
+.award__del[hidden] { display: none; }
+.award__save { flex: 1; height: 40px; margin-top: 0; }
+
+/* --- 모바일: 현황판은 페이지 폭을 꽉 쓰고, 수상 시트는 아래에서 올라오는 시트로 --- */
+@media (max-width: 520px) {
+  .board--page { margin-top: 12px; }
+  .board__card { max-width: 100%; border-radius: 20px; }
+  .board__head { padding: 20px 18px 12px; gap: 8px; }
+  .board__title { font-size: 19px; }
+  .board__back { height: 28px; padding: 0 10px; font-size: 11.5px; }
+  .board__stats { padding: 0 18px 14px; gap: 7px; }
+  .bstat { padding: 11px 12px; }
+  .board__tabs { padding: 0 12px; }
+  .board__tabs button { flex: 1 1 0; padding: 0 4px; }
+  .board__panel { padding: 8px 12px 6px; }
+  .board__foot { padding: 14px 18px 18px; }
+  .brow__open { padding: 9px 4px; }
+  .award { width: 100%; max-width: 100%; margin: auto auto 0; }
+  .award .modal__card {
+    border-radius: 24px 24px 0 0;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .award__input { font-size: 16px; }      /* iOS 입력창 자동 확대 방지 */
+}
+
+/* --- 아주 좁은 폰(≤360px): 전체·내 찜·지원완료·캘린더·내 현황 5개가
+       한 줄에 들어오도록 내비 버튼 좌우 여백만 살짝 좁힌다 (가로 스크롤 없이) --- */
+@media (max-width: 360px) {
+  .nav__links button { padding: 0 8px; }
 }

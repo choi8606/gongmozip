@@ -299,6 +299,63 @@
       'card.koreanOriginal': '원문 한국어',
       'card.kst': '모든 시각은 한국시간(KST) 기준입니다.',
 
+      /* 내 현황판 · 수상 기록 */
+      'nav.board': '내 현황',
+      'board.openAria': '내 현황판 열기',
+      'board.title': '내 현황판',
+      'board.sub': '찜 · 지원완료 · 수상까지, 내 공모전 기록',
+      'board.back': '전체 목록',
+      'board.tabsAria': '현황판 보기',
+      'board.tab.target': '찜',
+      'board.tab.done': '지원완료',
+      'board.tab.award': '수상·성과',
+      'board.stat.target': '찜',
+      'board.stat.done': '지원완료',
+      'board.stat.urgent': '7일 내 마감',
+      'board.stat.award': '🏆 수상',
+      'board.stat.urgentSub': 'D-7 이내',
+      'board.stat.awardSub': '누적 {prize}',
+      'board.stat.awardNone': '아직 없음',
+      'board.empty.target': '아직 찜한 공모전이 없어요',
+      'board.empty.targetHint': '카드에서 찜을 누르면 여기에 모여요.',
+      'board.empty.done': '지원완료로 표시한 공모전이 없어요',
+      'board.empty.doneHint': '카드에서 완료를 누르면 여기에 모여요.',
+      'board.empty.award': '아직 수상 기록이 없어요',
+      'board.empty.awardHint': '지원완료한 카드에서 🏆 를 누르면 5초 만에 기록할 수 있어요.',
+      'board.summary': '수상 {n}건 · 누적 상금 {prize}',
+      'board.summaryNone': '수상 {n}건',
+      'board.rowAria': '{title} 상세 열기',
+      'board.rowEdit': '수상 수정',
+      'board.rowAward': '수상',
+      'board.note': '이 기록은 현재 브라우저에만 저장돼요',
+      'board.backup': '내 기록 백업(.json)',
+      'board.restore': '불러오기',
+      'board.msgBackup': '백업 파일을 저장했어요',
+      'board.msgRestored': '불러왔어요 · 찜 {t} · 완료 {d} · 수상 {a}',
+      'board.msgRestoreFail': '공모집 백업(.json) 파일이 아니에요',
+      'award.kicker': '수상 기록',
+      'award.editKicker': '수상 기록 수정',
+      'award.rank': '상명',
+      'award.rankPlaceholder': '직접 입력 (예: 금상)',
+      'award.chipsAria': '상명 빠른 선택',
+      'award.prize': '상금',
+      'award.prizePlaceholder': '0',
+      'award.won': '원',
+      'award.prizeHint': '모르거나 상금이 없으면 비워 두세요',
+      'award.memo': '한 줄 메모',
+      'award.optional': '(선택)',
+      'award.memoPlaceholder': '예: 시상식 12/20 · 상금 입금 완료',
+      'award.save': '저장',
+      'award.delete': '기록 삭제',
+      'award.needRank': '상명을 선택하거나 직접 입력해 주세요',
+      'award.sub': '마감 {deadline} · {cat}',
+      'card.awardAdd': '수상 기록',
+      'card.awardEdit': '수상 수정',
+      'card.awardShort': '수상',
+      'card.awardBadgeAria': '수상 기록 · {rank}',
+      'toast.awardSaved': '🏆 {rank} 수상 기록을 저장했어요',
+      'toast.awardDeleted': '수상 기록을 지웠어요',
+
       'spot.aria': '이번 주 추천',
       'spot.title': '이번 주 추천',
       'spot.sub': 'AI로 만들기 좋고 상금도 괜찮은 공모전',
@@ -503,6 +560,63 @@
       'card.koreanOriginal': 'Korean original',
       'card.kst': 'All times are Korea Standard Time (KST).',
 
+      /* personal board · awards */
+      'nav.board': 'My board',
+      'board.openAria': 'Open my board',
+      'board.title': 'My board',
+      'board.sub': 'Saved, entered and won — all in one place',
+      'board.back': 'All contests',
+      'board.tabsAria': 'Board views',
+      'board.tab.target': 'Saved',
+      'board.tab.done': 'Entered',
+      'board.tab.award': 'Awards',
+      'board.stat.target': 'Saved',
+      'board.stat.done': 'Entered',
+      'board.stat.urgent': 'Due in 7 days',
+      'board.stat.award': '🏆 Awards',
+      'board.stat.urgentSub': 'D-7 or less',
+      'board.stat.awardSub': 'Total {prize}',
+      'board.stat.awardNone': 'None yet',
+      'board.empty.target': 'Nothing saved yet',
+      'board.empty.targetHint': 'Tap Save on a card and it shows up here.',
+      'board.empty.done': 'Nothing marked as entered yet',
+      'board.empty.doneHint': 'Tap Done on a card and it shows up here.',
+      'board.empty.award': 'No awards recorded yet',
+      'board.empty.awardHint': 'Tap 🏆 on a card you entered — it takes about five seconds.',
+      'board.summary': '{n} awards · {prize} total',
+      'board.summaryNone': '{n} awards',
+      'board.rowAria': 'Open {title}',
+      'board.rowEdit': 'Edit award',
+      'board.rowAward': 'Award',
+      'board.note': 'This is stored in this browser only',
+      'board.backup': 'Back up (.json)',
+      'board.restore': 'Restore',
+      'board.msgBackup': 'Backup file saved',
+      'board.msgRestored': 'Restored · saved {t} · entered {d} · awards {a}',
+      'board.msgRestoreFail': 'That is not a GongmoZip backup (.json)',
+      'award.kicker': 'Award',
+      'award.editKicker': 'Edit award',
+      'award.rank': 'Award name',
+      'award.rankPlaceholder': 'Type your own (e.g. Gold)',
+      'award.chipsAria': 'Quick award names',
+      'award.prize': 'Prize money',
+      'award.prizePlaceholder': '0',
+      'award.won': 'KRW',
+      'award.prizeHint': 'Leave empty if unknown or no cash prize',
+      'award.memo': 'One-line note',
+      'award.optional': '(optional)',
+      'award.memoPlaceholder': 'e.g. Ceremony 12/20 · prize paid',
+      'award.save': 'Save',
+      'award.delete': 'Delete record',
+      'award.needRank': 'Pick an award name or type one',
+      'award.sub': 'Deadline {deadline} · {cat}',
+      'card.awardAdd': 'Add award',
+      'card.awardEdit': 'Edit award',
+      'card.awardShort': 'Award',
+      'card.awardBadgeAria': 'Award · {rank}',
+      'toast.awardSaved': '🏆 Saved your {rank} award',
+      'toast.awardDeleted': 'Award record deleted',
+
       'spot.aria': "This week's picks",
       'spot.title': "This week's picks",
       'spot.sub': 'Good to make with AI, with a prize worth it',
@@ -642,6 +756,83 @@
   function saveTargets() { writeStore('target', Array.from(targets)); }
   function saveDones() { writeStore('done', Array.from(dones)); }
   function saveNotes() { writeStore('notes', notes); }
+
+  /* ---------------- 수상 기록 (awards) ----------------
+     localStorage 'gongmoZip:v1:awards' =
+       { [contestId]: { rank, prizeWon, memo, recordedAt } }
+     찜·완료·메모와 똑같이 이 브라우저에만 남는다. 서버로 나가는 값이 없다. */
+  function normalizeAwards(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Object.prototype.toString.call(raw) === '[object Array]') return out;
+    Object.keys(raw).forEach(function (k) {
+      var v = raw[k];
+      if (!v || typeof v !== 'object') return;
+      var rank = String(v.rank === undefined || v.rank === null ? '' : v.rank).replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!rank) return;
+      var prize = Math.round(Number(v.prizeWon) || 0);
+      out[String(k)] = {
+        rank: rank,
+        prizeWon: prize > 0 ? prize : 0,
+        memo: String(v.memo === undefined || v.memo === null ? '' : v.memo).replace(/\s+/g, ' ').trim().slice(0, 60),
+        recordedAt: String(v.recordedAt || '')
+      };
+    });
+    return out;
+  }
+
+  var awards = normalizeAwards(readStore('awards', {}));
+
+  function saveAwards() { return writeStore('awards', awards); }
+  function awardOf(id) { return awards[String(id)] || null; }
+
+  /* 수상 기록이 있는 id (데이터에서 사라진 공모전은 제외하고 목록을 만든다) */
+  function awardEntries() {
+    var out = [];
+    Object.keys(awards).forEach(function (id) {
+      var c = contestById(id);
+      if (c) out.push({ contest: c, award: awards[id] });
+    });
+    out.sort(function (a, b) {
+      var da = parseDate(a.contest.deadline), db = parseDate(b.contest.deadline);
+      if (da !== db) return db - da;                       // 최근 마감이 위로
+      return (b.award.prizeWon || 0) - (a.award.prizeWon || 0);
+    });
+    return out;
+  }
+
+  function awardTotals() {
+    var entries = awardEntries();
+    var prize = 0;
+    entries.forEach(function (e) { prize += Number(e.award.prizeWon) || 0; });
+    return { count: entries.length, prize: prize };
+  }
+
+  /* 7일 안에 마감하는 찜 (오늘 포함 D-7) */
+  function targetsDueSoon() {
+    return CONTESTS.filter(function (c) {
+      if (!targets.has(c.id)) return false;
+      var d = ddayOf(c.deadline);
+      return d >= 0 && d <= 7;
+    }).sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+  }
+
+  function comma(n) {
+    var v = Math.max(0, Math.round(Number(n) || 0));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n) { return '₩' + comma(n); }
+
+  /* 현황판 4칸 요약 */
+  function boardStats() {
+    var aw = awardTotals();
+    return {
+      target: targets.size,
+      done: dones.size,
+      urgent: targetsDueSoon().length,
+      awards: aw.count,
+      prize: aw.prize
+    };
+  }
 
   /* ---------------- reviews (이용자 솔직 리뷰) ----------------
      이 브라우저(localStorage 'gongmoZip:v1:reviews')에 항상 저장하고,
@@ -1162,6 +1353,16 @@
     if (copy && !copy.classList.contains('is-copied')) copy.textContent = t('modal.copy');
 
     renderReviews();
+    if (isBoardOpen()) renderBoard();
+    if (isAwardOpen()) {
+      renderAwardChips();
+      setAwardKicker(!!awardOf(awardTarget));
+      var subEl = document.getElementById('awardSub');
+      var cNow = awardTarget ? contestById(awardTarget) : null;
+      if (subEl && cNow) {
+        subEl.textContent = t('award.sub', { deadline: deadlineShort(cNow.deadline), cat: catLabelFor(cNow) });
+      }
+    }
 
     applyTheme(currentTheme());
     updateInstallLabels();
@@ -1553,6 +1754,7 @@
   function cardHTML(c) {
     var isTarget = targets.has(c.id);
     var isDone = dones.has(c.id);
+    var aw = awardOf(c.id);
     var hasNote = !!(notes[c.id] && String(notes[c.id]).trim());
     var score = Number(c.ai_score) || 0;
     var expanded = !!openCards[c.id];
@@ -1576,6 +1778,12 @@
 
         '<h3 class="card-title" data-act="more" data-id="' + esc(c.id) + '">' + esc(pick(c, 'title')) + '</h3>' +
         '<p class="card-org">' + esc(pick(c, 'organizer')) + '</p>' +
+        (aw
+          ? '<p class="card-award"><span class="award-badge" aria-label="' + esc(t('card.awardBadgeAria', { rank: aw.rank })) + '">' +
+              '🏆 ' + esc(aw.rank) + '</span>' +
+              (aw.prizeWon ? '<span class="award-badge__prize">' + esc(won(aw.prizeWon)) + '</span>' : '') +
+            '</p>'
+          : '') +
 
         '<div class="prize-row"><span class="prize-row__ico" aria-hidden="true">💰</span><span>' + esc(prizeShort(c)) + '</span></div>' +
         '<p class="submit-preview">' + esc(pick(c, 'submission')) + '</p>' +
@@ -1599,6 +1807,7 @@
               ? '<a href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.official')) + '</a>'
               : '<span class="detail__nolink" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</span>' +
                 '<span class="detail__nohint">' + esc(t('card.noLinkHint')) + '</span>') +
+            '<button type="button" class="detail__award' + (aw ? ' is-on' : '') + '" data-act="award" data-id="' + esc(c.id) + '" aria-label="' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '"><span class="detail__ico" aria-hidden="true">🏆</span><span>' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '</span></button>' +
             '<button type="button" class="detail__ics" data-act="ics" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.icsAria')) + '" title="' + esc(t('card.icsAria')) + '"><span class="detail__ico" aria-hidden="true">' + ICON_BELL + '</span><span>' + esc(t('card.ics')) + '</span></button>' +
             '<button type="button" class="detail__share" data-act="share" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.shareAria', { title: pick(c, 'title') })) + '" title="' + esc(t('card.share')) + '"><span class="detail__ico" aria-hidden="true">' + ICON_SHARE + '</span><span>' + esc(t('card.share')) + '</span></button>' +
           '</div>' +
@@ -1611,6 +1820,11 @@
           '<button type="button" class="btn btn-done" data-act="done" data-id="' + esc(c.id) + '" aria-pressed="' + isDone + '">' +
             '<span class="btn__ico" aria-hidden="true">' + ICON_CHECK + '</span><span class="btn__label">' + esc(isDone ? t('card.done') : t('card.doneShort')) + '</span>' +
           '</button>' +
+          (isDone || aw
+            ? '<button type="button" class="btn btn-award' + (aw ? ' is-on' : '') + '" data-act="award" data-id="' + esc(c.id) + '" aria-label="' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '">' +
+                '<span class="btn__ico" aria-hidden="true">🏆</span><span class="btn__label">' + esc(t('card.awardShort')) + '</span>' +
+              '</button>'
+            : '') +
           (officialUrl
             ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.open')) + '</a>'
             : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</button>') +
@@ -1949,22 +2163,17 @@
   }
 
   /* 배너 탭 → 필터를 풀고 내 찜 목록에서 가장 급한 카드를 연다 */
+  /* 찜한 공모전은 이제 현황판의 '찜' 탭에서 본다 — 배너는 그 탭을 연다 */
   function goToUrgent() {
-    state.status = 'target';
-    state.view = 'cards';
-    state.cat = '전체';
-    state.effort = 'all';
-    state.prize = 'all';
-    state.elig = 'all';
-    state.sort = 'deadline';
-    state.q = '';
-    var search = document.getElementById('search');
-    if (search) search.value = '';
-    var clear = document.getElementById('searchClear');
-    if (clear) clear.hidden = true;
-    render();
+    openBoard('target');
     var items = urgentMine();
-    if (items.length) revealCard(items[0].id);
+    if (items.length) {
+      var list = document.getElementById('boardList');
+      if (list && list.querySelector) {
+        var row = list.querySelector('[data-bopen="' + items[0].id + '"]');
+        if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+      }
+    }
   }
 
   function dismissDdayBanner() {
@@ -2136,8 +2345,8 @@
     renderStats();
     renderCategoryChips();
     renderFilterChips();
-    /* 상단 내비 하이라이트는 항상 하나만: 캘린더일 때는 상태 탭(전체·내 찜·지원완료)을 모두 끈다 */
-    if (state.view === 'calendar') {
+    /* 상단 내비 하이라이트는 항상 하나만: 캘린더·내 현황일 때는 상태 탭(전체)을 끈다 */
+    if (state.view === 'calendar' || state.view === 'board') {
       document.querySelectorAll('#statusTabs button').forEach(function (btn) {
         btn.setAttribute('aria-pressed', 'false');
       });
@@ -2167,6 +2376,7 @@
 
     var cardsView = document.getElementById('cardsView');
     var calView = document.getElementById('calendarView');
+    var boardView = document.getElementById('boardView');
     var empty = document.getElementById('emptyState');
     var resultEl = document.getElementById('resultCount');
     if (resultEl) {
@@ -2178,7 +2388,25 @@
     var resetBtn = document.getElementById('resetBtn');
     if (resetBtn) resetBtn.hidden = !hasActiveFilters();
 
-    if (state.view === 'cards') {
+    syncBoardNav();      // 내 현황 배지(수상 건수)·눌림 표시
+
+    /* 목록·캘린더 화면 전용 UI(히어로·아기 공·분야 칩·검색/필터 툴바·AI 안내·D-1 배너)는
+       내 현황 페이지에서 감춰 현황판이 본문을 다 쓴다 */
+    var onBoard = state.view === 'board';
+    setListChrome(!onBoard);
+
+    if (onBoard) {
+      if (cardsView) cardsView.hidden = true;
+      if (calView) calView.hidden = true;
+      var moreBoxB = document.getElementById('gridMore');
+      if (moreBoxB) moreBoxB.hidden = true;
+      var spotB = document.getElementById('spotlight');
+      if (spotB) spotB.hidden = true;
+      if (empty) empty.hidden = true;
+      if (boardView) boardView.hidden = false;
+      renderBoard();
+    } else if (state.view === 'cards') {
+      if (boardView) boardView.hidden = true;
       if (cardsView) cardsView.hidden = false;
       if (calView) calView.hidden = true;
       renderSpotlight();
@@ -2191,6 +2419,7 @@
         if (empty) empty.hidden = false;
       }
     } else {
+      if (boardView) boardView.hidden = true;
       if (cardsView) cardsView.hidden = true;
       var moreBox = document.getElementById('gridMore');
       if (moreBox) moreBox.hidden = true;
@@ -2200,6 +2429,18 @@
       if (empty) empty.hidden = true;
       renderCalendar(calList);
     }
+  }
+
+  /* 히어로·분야 칩·검색/필터 툴바·AI 안내·D-1 배너 = 목록·캘린더 화면에서만 보이는 UI */
+  var LIST_CHROME_IDS = ['hero', 'catChips', 'toolbar', 'aiNote'];
+  function setListChrome(show) {
+    for (var i = 0; i < LIST_CHROME_IDS.length; i++) {
+      var n = document.getElementById(LIST_CHROME_IDS[i]);
+      if (n) n.hidden = !show;
+    }
+    var banner = document.getElementById('ddayBanner');
+    /* 배너는 renderDdayBanner() 가 정한 값을 존중한다 — 현황 페이지에서만 덜어낸다 */
+    if (banner && !show) banner.hidden = true;
   }
 
   /* ---------------- actions ---------------- */
@@ -2309,6 +2550,7 @@
     if (!id) return;
     if (act === 'official') { trackEvent('official_click', id); return; }   // 링크 이동은 그대로
     if (act === 'ics') { downloadICS(id); return; }
+    if (act === 'award') { openAward(id); return; }
     if (act === 'share') { shareContest(id); return; }
     if (act === 'target') { toggleTarget(id); refreshInPlace(id); return; }
     if (act === 'done') { toggleDone(id); refreshInPlace(id); return; }
@@ -2551,6 +2793,412 @@
     });
   }
 
+  /* ---------------- 내 현황판 (personal board) ----------------
+     찜 · 지원완료 · 7일 내 마감 · 수상(건수·누적 상금)을 한 화면에서 보고,
+     찜 / 지원완료 / 수상·성과 3개 탭으로 목록을 넘겨 봅니다.
+     모달이 아니라 본문 전체를 쓰는 페이지 뷰(#boardView, view === 'board')입니다.
+     저장은 localStorage 뿐 — 서버로 나가는 값이 없습니다. */
+  var boardTab = 'target';                 // target | done | award
+
+  function boardEl() { return document.getElementById('boardView'); }
+  function isBoardOpen() { return state.view === 'board'; }
+
+  function boardMsg(text) {
+    var el = document.getElementById('boardMsg');
+    if (!el) return;
+    if (text) { el.textContent = text; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
+  }
+
+  function syncBoardNav() {
+    var n = Object.keys(awards).length;
+    var badge = document.getElementById('boardNavCount');
+    if (badge) { badge.textContent = String(n); badge.hidden = n === 0; }
+    var btn = document.getElementById('boardBtn');
+    if (btn && typeof btn.setAttribute === 'function') {
+      btn.setAttribute('aria-pressed', isBoardOpen() ? 'true' : 'false');
+    }
+  }
+
+  function bstatHTML(kind, value, label, sub, on) {
+    return '<button type="button" class="bstat bstat--' + kind + (on ? ' is-on' : '') + '" data-bstat="' + kind + '">' +
+      '<span class="bstat__n">' + esc(value) + '</span>' +
+      '<span class="bstat__k">' + esc(label) + '</span>' +
+      (sub ? '<span class="bstat__sub">' + esc(sub) + '</span>' : '') +
+    '</button>';
+  }
+
+  function bRowHTML(c, award) {
+    var dd = ddayOf(c.deadline);
+    var meta = '<span class="brow__dd' + (dd >= 0 && dd <= 3 ? ' is-urgent' : '') + '">' +
+      esc(dd >= 0 ? ddayLabel(c.deadline) : t('dday.closed')) + '</span>' +
+      '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) +
+      '<span class="dot" aria-hidden="true">·</span>' + esc(catLabelFor(c));
+
+    var awardBlock = '';
+    if (award) {
+      awardBlock = '<span class="brow__award">' +
+        '<span class="brow__rank"><span aria-hidden="true">🏆</span> ' + esc(award.rank) + '</span>' +
+        (award.prizeWon ? '<span class="brow__prize">' + esc(won(award.prizeWon)) + '</span>' : '') +
+        (award.memo ? '<span class="brow__memo">' + esc(award.memo) + '</span>' : '') +
+      '</span>';
+    }
+
+    var acts = '';
+    if (award) {
+      acts += '<button type="button" class="brow__btn" data-baward="' + esc(c.id) + '">' + esc(t('board.rowEdit')) + '</button>';
+    } else if (boardTab === 'done') {
+      acts += '<button type="button" class="brow__btn brow__btn--award" data-baward="' + esc(c.id) + '">' +
+        '<span aria-hidden="true">🏆</span> ' + esc(t('board.rowAward')) + '</button>';
+    }
+
+    return '<div class="brow' + (award ? ' has-award' : '') + '">' +
+      '<button type="button" class="brow__open" data-bopen="' + esc(c.id) + '" aria-label="' +
+        esc(t('board.rowAria', { title: pick(c, 'title') })) + '">' +
+        '<span class="brow__title">' + esc(pick(c, 'title')) + '</span>' +
+        '<span class="brow__meta">' + meta + '</span>' +
+        awardBlock +
+      '</button>' +
+      (acts ? '<span class="brow__acts">' + acts + '</span>' : '') +
+    '</div>';
+  }
+
+  function bEmptyHTML(tab) {
+    return '<div class="bempty">' +
+      (tab === 'award' ? '<p class="bempty__ico" aria-hidden="true">🏆</p>' : '') +
+      '<p class="bempty__t">' + esc(t('board.empty.' + tab)) + '</p>' +
+      '<p class="bempty__h">' + esc(t('board.empty.' + tab + 'Hint')) + '</p>' +
+    '</div>';
+  }
+
+  function boardRows() {
+    if (boardTab === 'target') {
+      return CONTESTS.filter(function (c) { return targets.has(c.id); })
+        .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+    }
+    if (boardTab === 'done') {
+      return CONTESTS.filter(function (c) { return dones.has(c.id); })
+        .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+    }
+    return awardEntries().map(function (e) { return e.contest; });
+  }
+
+  function boardListHTML() {
+    var list = boardRows();
+    if (!list.length) return bEmptyHTML(boardTab);
+    var sum = '';
+    if (boardTab === 'award') {
+      var aw = awardTotals();
+      sum = '<p class="board__sum"><span aria-hidden="true">🏆</span> ' +
+        esc(aw.prize ? t('board.summary', { n: aw.count, prize: won(aw.prize) })
+                     : t('board.summaryNone', { n: aw.count })) + '</p>';
+    }
+    return sum + list.map(function (c) { return bRowHTML(c, awardOf(c.id)); }).join('');
+  }
+
+  function renderBoard() {
+    var stats = boardStats();
+    var host = document.getElementById('boardStats');
+    if (host) {
+      host.innerHTML =
+        bstatHTML('target', stats.target, t('board.stat.target'), '', boardTab === 'target') +
+        bstatHTML('done', stats.done, t('board.stat.done'), '', boardTab === 'done') +
+        bstatHTML('urgent', stats.urgent, t('board.stat.urgent'), t('board.stat.urgentSub'), false) +
+        bstatHTML('award', stats.awards, t('board.stat.award'),
+          stats.awards ? t('board.stat.awardSub', { prize: won(stats.prize) }) : t('board.stat.awardNone'),
+          boardTab === 'award');
+    }
+
+    document.querySelectorAll('#boardTabs [data-btab]').forEach(function (b) {
+      var on = b.getAttribute('data-btab') === boardTab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+      if (b.classList && b.classList.toggle) b.classList.toggle('is-on', on);
+    });
+    document.querySelectorAll('#boardTabs [data-n]').forEach(function (s) {
+      var k = s.getAttribute('data-n');
+      s.textContent = String(k === 'target' ? stats.target : (k === 'done' ? stats.done : stats.awards));
+    });
+
+    var list = document.getElementById('boardList');
+    if (list) list.innerHTML = boardListHTML();
+    syncBoardNav();
+  }
+
+  function setBoardTab(tab) {
+    boardTab = (tab === 'done' || tab === 'award') ? tab : 'target';
+    boardMsg('');
+    renderBoard();
+    var list = document.getElementById('boardList');
+    if (list && typeof list.scrollTop === 'number') list.scrollTop = 0;
+  }
+
+  function openBoard(tab) {
+    if (tab) boardTab = (tab === 'done' || tab === 'award') ? tab : 'target';
+    boardMsg('');
+    state.view = 'board';
+    render();               // render() 가 #boardView 를 켜고 renderBoard() 까지 한다
+    syncBoardNav();
+    if (typeof window.scrollTo === 'function') {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+  }
+
+  /* 전체 목록(카드) 화면으로 돌아간다 — 캘린더로 갈 때는 viewToggle 이 직접 view 를 바꾼다 */
+  function closeBoard() {
+    boardMsg('');
+    if (state.view !== 'board') { syncBoardNav(); return; }
+    state.view = 'cards';
+    render();
+  }
+
+  /* 현황판의 행을 누르면 그 공모전 카드로 — 필터를 풀고 카드를 펼친다 */
+  function jumpToContest(id) {
+    if (!contestById(id)) return false;
+    state.status = 'all';
+    state.view = 'cards';
+    state.cat = '전체';
+    state.effort = 'all';
+    state.prize = 'all';
+    state.elig = 'all';
+    state.sort = 'deadline';
+    state.q = '';
+    var search = document.getElementById('search');
+    if (search) search.value = '';
+    var clear = document.getElementById('searchClear');
+    if (clear) clear.hidden = true;
+    closeBoard();
+    revealCard(id, { block: 'center' });
+    return true;
+  }
+
+  /* ---------------- 수상 기록 (award sheet) ---------------- */
+  var AWARD_RANKS = [
+    { ko: '대상', en: 'Grand Prize' },
+    { ko: '최우수상', en: 'Top Excellence' },
+    { ko: '우수상', en: 'Excellence' },
+    { ko: '장려상', en: 'Encouragement' },
+    { ko: '입선', en: 'Honorable Mention' }
+  ];
+  var awardTarget = '';                    // 지금 기록 중인 공모전 id
+
+  function awardEl() { return document.getElementById('awardModal'); }
+  function isAwardOpen() {
+    var d = awardEl();
+    if (!d) return false;
+    return !!d.open || (typeof d.hasAttribute === 'function' && d.hasAttribute('open'));
+  }
+  function awardRankLabel(r) { return isEn() ? r.en : r.ko; }
+
+  function awardMsg(text) {
+    var el = document.getElementById('awardMsg');
+    if (!el) return;
+    if (text) { el.textContent = text; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
+  }
+
+  function renderAwardChips() {
+    var host = document.getElementById('awardChips');
+    if (!host) return;
+    host.innerHTML = AWARD_RANKS.map(function (r) {
+      return '<button type="button" class="achip" data-rank-ko="' + esc(r.ko) + '" data-rank-en="' + esc(r.en) +
+        '" aria-pressed="false">' + esc(awardRankLabel(r)) + '</button>';
+    }).join('');
+    syncAwardChips();
+  }
+
+  function syncAwardChips() {
+    var input = document.getElementById('awardRank');
+    var val = input ? String(input.value || '').replace(/\s+/g, ' ').trim().toLowerCase() : '';
+    document.querySelectorAll('#awardChips .achip').forEach(function (b) {
+      var ko = String(b.getAttribute('data-rank-ko') || '').toLowerCase();
+      var en = String(b.getAttribute('data-rank-en') || '').toLowerCase();
+      b.setAttribute('aria-pressed', val && (val === ko || val === en) ? 'true' : 'false');
+    });
+  }
+
+  function setAwardKicker(editing) {
+    var el = document.getElementById('awardKicker');
+    if (el) el.textContent = t(editing ? 'award.editKicker' : 'award.kicker');
+  }
+
+  function openAward(id) {
+    var c = contestById(id);
+    var d = awardEl();
+    if (!c || !d) return false;
+    awardTarget = String(id);
+    var ex = awardOf(awardTarget);
+
+    var titleEl = document.getElementById('awardTitle');
+    if (titleEl) titleEl.textContent = pick(c, 'title');
+    var subEl = document.getElementById('awardSub');
+    if (subEl) subEl.textContent = t('award.sub', { deadline: deadlineShort(c.deadline), cat: catLabelFor(c) });
+    setAwardKicker(!!ex);
+
+    var rankIn = document.getElementById('awardRank');
+    var prizeIn = document.getElementById('awardPrize');
+    var memoIn = document.getElementById('awardMemo');
+    if (rankIn) rankIn.value = ex ? ex.rank : '';
+    if (prizeIn) prizeIn.value = ex && ex.prizeWon ? comma(ex.prizeWon) : '';
+    if (memoIn) memoIn.value = ex ? ex.memo : '';
+    var del = document.getElementById('awardDelete');
+    if (del) del.hidden = !ex;
+    awardMsg('');
+    renderAwardChips();
+
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+    else d.setAttribute('open', '');
+    return true;
+  }
+
+  function closeAward() {
+    var d = awardEl();
+    if (!d) return;
+    if (typeof d.close === 'function') { if (d.open) d.close(); }
+    else d.removeAttribute('open');
+    awardMsg('');
+    awardTarget = '';
+  }
+
+  function submitAward(ev) {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    var id = awardTarget;
+    if (!id) return false;
+    var rankIn = document.getElementById('awardRank');
+    var rank = rankIn ? String(rankIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+    if (!rank) {
+      awardMsg(t('award.needRank'));
+      if (rankIn && typeof rankIn.focus === 'function') rankIn.focus();
+      return false;
+    }
+    var prizeIn = document.getElementById('awardPrize');
+    var prize = prizeIn ? Math.max(0, parseInt(String(prizeIn.value || '').replace(/[^0-9]/g, ''), 10) || 0) : 0;
+    var memoIn = document.getElementById('awardMemo');
+    var memo = memoIn ? String(memoIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    var ex = awardOf(id);
+
+    awards[id] = {
+      rank: rank,
+      prizeWon: prize,
+      memo: memo,
+      recordedAt: ex && ex.recordedAt ? ex.recordedAt : new Date().toISOString()
+    };
+    saveAwards();
+    closeAward();
+    render();
+    if (isBoardOpen()) renderBoard();
+    toast(t('toast.awardSaved', { rank: rank }));
+    return true;
+  }
+
+  function deleteAwardRecord(id) {
+    var key = String(id || awardTarget || '');
+    if (!key || !awards[key]) { closeAward(); return false; }
+    delete awards[key];
+    saveAwards();
+    closeAward();
+    render();
+    if (isBoardOpen()) renderBoard();
+    toast(t('toast.awardDeleted'));
+    return true;
+  }
+
+  /* ---------------- 내 기록 백업 / 복원 (.json) ----------------
+     찜·지원완료·메모·수상을 한 파일로 내려받고 다시 불러옵니다.
+     서버가 없으니 기기 변경 때 이 파일이 유일한 이동 수단입니다. */
+  var lastBackup = '';                     // 점검용: 마지막으로 내려받은 파일 이름
+
+  function backupPayload() {
+    return {
+      app: 'gongmozip',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      target: Array.from(targets),
+      done: Array.from(dones),
+      notes: notes,
+      awards: awards
+    };
+  }
+
+  function backupFileName() { return 'gongmozip-backup-' + dayKey(today) + '.json'; }
+
+  function downloadText(text, name, mime) {
+    try {
+      var a = document.createElement('a');
+      var url = '';
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL && URL.createObjectURL) {
+        url = URL.createObjectURL(new Blob([text], { type: mime }));
+      } else {
+        url = 'data:' + mime + ',' + encodeURIComponent(text);
+      }
+      a.href = url;
+      a.download = name;
+      if (a.setAttribute) a.setAttribute('download', name);
+      if (a.style) a.style.display = 'none';
+      if (document.body && document.body.appendChild) document.body.appendChild(a);
+      if (typeof a.click === 'function') a.click();
+      if (document.body && document.body.removeChild) document.body.removeChild(a);
+      if (typeof setTimeout === 'function') {
+        setTimeout(function () {
+          if (url.indexOf('blob:') === 0 && typeof URL !== 'undefined' && URL && URL.revokeObjectURL) {
+            URL.revokeObjectURL(url);
+          }
+        }, 10000);
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function exportBackup() {
+    var name = backupFileName();
+    var ok = downloadText(JSON.stringify(backupPayload(), null, 2), name, 'application/json;charset=utf-8');
+    if (ok) lastBackup = name;
+    boardMsg(ok ? t('board.msgBackup') : t('board.msgRestoreFail'));
+    return ok;
+  }
+
+  function importBackupText(text) {
+    var data = null;
+    try { data = JSON.parse(String(text === undefined || text === null ? '' : text)); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]') {
+      boardMsg(t('board.msgRestoreFail'));
+      return false;
+    }
+    var rawT = Array.isArray(data.target) ? data.target : data.targets;
+    var rawD = Array.isArray(data.done) ? data.done : data.dones;
+    if (!Array.isArray(rawT) && !Array.isArray(rawD) && !data.awards) {
+      boardMsg(t('board.msgRestoreFail'));
+      return false;
+    }
+    targets = new Set((Array.isArray(rawT) ? rawT : []).map(String));
+    dones = new Set((Array.isArray(rawD) ? rawD : []).map(String));
+    notes = (data.notes && typeof data.notes === 'object' && Object.prototype.toString.call(data.notes) !== '[object Array]')
+      ? data.notes : {};
+    awards = normalizeAwards(data.awards || {});
+    saveTargets(); saveDones(); saveNotes(); saveAwards();
+    render();
+    if (isBoardOpen()) renderBoard();
+    boardMsg(t('board.msgRestored', { t: targets.size, d: dones.size, a: awardTotals().count }));
+    return true;
+  }
+
+  function readBackupFile(file) {
+    if (!file) return false;
+    if (typeof FileReader === 'undefined') { boardMsg(t('board.msgRestoreFail')); return false; }
+    try {
+      var fr = new FileReader();
+      fr.onload = function () { importBackupText(fr.result); };
+      fr.onerror = function () { boardMsg(t('board.msgRestoreFail')); };
+      fr.readAsText(file);
+      return true;
+    } catch (e) {
+      boardMsg(t('board.msgRestoreFail'));
+      return false;
+    }
+  }
+
   /* ---------------- calendar nav ---------------- */
   function moveMonth(delta) {
     state.month = new Date(state.month.getFullYear(), state.month.getMonth() + delta, 1);
@@ -2592,6 +3240,91 @@
     /* 공모집 자체 공유 (footer) */
     var siteShareBtn = document.getElementById('siteShare');
     if (siteShareBtn) siteShareBtn.addEventListener('click', shareSite);
+
+    /* 내 현황판 — 상단 내비 '내 현황' 진입 (모달 대신 본문 페이지 전환) */
+    var boardBtn = document.getElementById('boardBtn');
+    if (boardBtn) boardBtn.addEventListener('click', function () {
+      if (state.view !== 'board') openBoard();
+    });
+    var boardBack = document.getElementById('boardBack');
+    if (boardBack) boardBack.addEventListener('click', closeBoard);
+    var boardTabsEl = document.getElementById('boardTabs');
+    if (boardTabsEl) {
+      boardTabsEl.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-btab]') : null;
+        if (!btn) return;
+        setBoardTab(btn.getAttribute('data-btab'));
+      });
+    }
+    var boardStatsEl = document.getElementById('boardStats');
+    if (boardStatsEl) {
+      boardStatsEl.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-bstat]') : null;
+        if (!btn) return;
+        var k = btn.getAttribute('data-bstat');
+        setBoardTab(k === 'done' ? 'done' : (k === 'award' ? 'award' : 'target'));
+      });
+    }
+    var boardListEl = document.getElementById('boardList');
+    if (boardListEl) {
+      boardListEl.addEventListener('click', function (e) {
+        var edit = e.target && e.target.closest ? e.target.closest('[data-baward]') : null;
+        if (edit) { openAward(edit.getAttribute('data-baward')); return; }
+        var open = e.target && e.target.closest ? e.target.closest('[data-bopen]') : null;
+        if (open) jumpToContest(open.getAttribute('data-bopen'));
+      });
+    }
+    var boardBackupBtn = document.getElementById('boardBackup');
+    if (boardBackupBtn) boardBackupBtn.addEventListener('click', exportBackup);
+    var boardRestoreBtn = document.getElementById('boardRestore');
+    var restoreInput = document.getElementById('boardRestoreInput');
+    if (boardRestoreBtn && restoreInput) {
+      boardRestoreBtn.addEventListener('click', function () { if (restoreInput.click) restoreInput.click(); });
+    }
+    if (restoreInput) {
+      restoreInput.addEventListener('change', function () {
+        var f = restoreInput.files && restoreInput.files[0];
+        readBackupFile(f);
+        restoreInput.value = '';
+      });
+    }
+
+    /* 수상 기록 시트 */
+    var awardForm = document.getElementById('awardForm');
+    if (awardForm) awardForm.addEventListener('submit', submitAward);
+    var awardCloseBtn = document.getElementById('awardClose');
+    if (awardCloseBtn) awardCloseBtn.addEventListener('click', closeAward);
+    var awardDeleteBtn = document.getElementById('awardDelete');
+    if (awardDeleteBtn) {
+      awardDeleteBtn.addEventListener('click', function () { deleteAwardRecord(awardTarget); });
+    }
+    var awardChipsEl = document.getElementById('awardChips');
+    if (awardChipsEl) {
+      awardChipsEl.addEventListener('click', function (e) {
+        var chip = e.target && e.target.closest ? e.target.closest('[data-rank-ko]') : null;
+        if (!chip) return;
+        var input = document.getElementById('awardRank');
+        var label = isEn() ? chip.getAttribute('data-rank-en') : chip.getAttribute('data-rank-ko');
+        if (input) {
+          var same = String(input.value || '').toLowerCase() === String(label || '').toLowerCase();
+          input.value = same ? '' : label;          // 같은 칩을 한 번 더 누르면 해제
+        }
+        syncAwardChips();
+        awardMsg('');
+      });
+    }
+    var awardRankIn = document.getElementById('awardRank');
+    if (awardRankIn) {
+      awardRankIn.addEventListener('input', function () { syncAwardChips(); awardMsg(''); });
+    }
+    var awardPrizeIn = document.getElementById('awardPrize');
+    if (awardPrizeIn) {
+      awardPrizeIn.addEventListener('input', function () { awardMsg(''); });
+      awardPrizeIn.addEventListener('blur', function () {
+        var n = parseInt(String(awardPrizeIn.value || '').replace(/[^0-9]/g, ''), 10);
+        awardPrizeIn.value = n ? comma(n) : '';
+      });
+    }
 
     var reviewStars = document.getElementById('reviewStars');
     if (reviewStars) {
@@ -2803,6 +3536,7 @@
         var v = search.value;
         if (searchClear) searchClear.hidden = !v;
         state.q = v.trim();
+        if (v.trim() && state.view === 'board') state.view = 'cards';   // 결과는 목록 화면에
         render(); // 28건 규모: 즉시 반영
       });
       search.addEventListener('keydown', function (e) {
@@ -2835,6 +3569,8 @@
     }
     if (searchBtn) {
       searchBtn.addEventListener('click', function () {
+        /* 현황판에서는 검색 결과가 목록 화면에 나오므로 먼저 카드 뷰로 돌아간다 */
+        if (state.view === 'board') { state.view = 'cards'; render(); }
         setSearchOpen(!!(searchPanel && searchPanel.hidden));
       });
     }
@@ -2914,6 +3650,8 @@
       closePops();
       if (isReviewOpen()) closeReview();
       if (searchPanel && !searchPanel.hidden) setSearchOpen(false);
+      /* 수상 시트·리뷰 팝오버가 열려 있으면 그쪽 Esc 가 먼저 — 페이지는 그대로 */
+      if (state.view === 'board' && !isAwardOpen() && !isReviewOpen()) closeBoard();
     });
 
     // "/" 키로 검색창 바로 가기
@@ -2923,6 +3661,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
       if (!search) return;
       e.preventDefault();
+      if (state.view === 'board') { state.view = 'cards'; render(); }   // 현황판에서는 결과가 목록 화면에
       setSearchOpen(true);
       search.focus();
       search.select();
@@ -3178,6 +3917,32 @@
       spotlightConfig: function () { return SPOTLIGHT; },
       calendarList: function () { return calendarScopeList(); },
       saved: function () { return { targets: Array.from(targets), dones: Array.from(dones) }; },
+      awards: function () { return awards; },
+      awardOf: awardOf,
+      normalizeAwards: normalizeAwards,
+      awardTotals: awardTotals,
+      openAward: openAward,
+      closeAward: closeAward,
+      submitAward: submitAward,
+      deleteAwardRecord: deleteAwardRecord,
+      boardStats: boardStats,
+      boardListHTML: boardListHTML,
+      boardTab: function () { return boardTab; },
+      setBoardTab: setBoardTab,
+      openBoard: openBoard,
+      closeBoard: closeBoard,
+      boardOpen: isBoardOpen,
+      renderBoard: renderBoard,
+      targetsDueSoon: function () { return targetsDueSoon().map(function (c) { return c.id; }); },
+      jumpToContest: jumpToContest,
+      backupPayload: backupPayload,
+      backupName: backupFileName,
+      lastBackup: function () { return lastBackup; },
+      exportBackup: exportBackup,
+      importBackupText: importBackupText,
+      cardHTML: cardHTML,
+      comma: comma,
+      won: won,
       urgent: function () { return urgentMine().map(function (c) { return c.id; }); },
       dday: function (c) { return ddayOf(c.deadline); },
       ics: function (c) { return buildICS(c); },
