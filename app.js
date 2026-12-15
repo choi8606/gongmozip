@@ -328,11 +328,6 @@
       'board.rowEdit': '수상 수정',
       'board.rowAward': '수상',
       'board.note': '이 기록은 현재 브라우저에만 저장돼요',
-      'board.backup': '내 기록 백업(.json)',
-      'board.restore': '불러오기',
-      'board.msgBackup': '백업 파일을 저장했어요',
-      'board.msgRestored': '불러왔어요 · 찜 {t} · 완료 {d} · 수상 {a}',
-      'board.msgRestoreFail': '공모집 백업(.json) 파일이 아니에요',
       'award.kicker': '수상 기록',
       'award.editKicker': '수상 기록 수정',
       'award.rank': '상명',
@@ -589,11 +584,6 @@
       'board.rowEdit': 'Edit award',
       'board.rowAward': 'Award',
       'board.note': 'This is stored in this browser only',
-      'board.backup': 'Back up (.json)',
-      'board.restore': 'Restore',
-      'board.msgBackup': 'Backup file saved',
-      'board.msgRestored': 'Restored · saved {t} · entered {d} · awards {a}',
-      'board.msgRestoreFail': 'That is not a GongmoZip backup (.json)',
       'award.kicker': 'Award',
       'award.editKicker': 'Edit award',
       'award.rank': 'Award name',
@@ -710,6 +700,7 @@
     lang: 'ko',
     cat: '전체',
     status: 'all',
+    ai: false,               // AI 최적 게이트 — 지금 보는 상태(내 찜·지원완료·캘린더) 위에 겸쳐 건다
     effort: 'all',
     prize: 'all',
     elig: 'all',
@@ -1478,8 +1469,11 @@
     return CONTESTS.filter(function (c) { return ddayOf(c.deadline) >= 0; });
   }
 
+  /* AI 최적 게이트가 켜졌는지 — 예전 상태 탭(status='ai')과 겸침 필터(state.ai) 둘 다 */
+  function aiOn() { return state.ai === true || state.status === 'ai'; }
+
   function hasActiveFilters() {
-    return state.cat !== '전체' || state.status !== 'all' || state.effort !== 'all' ||
+    return state.cat !== '전체' || state.status !== 'all' || aiOn() || state.effort !== 'all' ||
       state.prize !== 'all' || state.elig !== 'all' || state.sort !== 'deadline' || !!state.q;
   }
 
@@ -1490,12 +1484,13 @@
     var q = norm(state.q);
 
     list = list.filter(function (c) {
+      /* AI 최적은 상태 탭이 아니라 필터 — 전체·내 찜·지원완료·캘린더 어디서든 그대로 걸린다 */
+      if (aiOn() && Number(c.ai_score) < AI_GATE) return false;
       if (state.cat !== '전체' && c.category !== state.cat) return false;
       if (state.effort !== 'all' && c.effort !== state.effort) return false;
       if (state.prize !== 'all' && c.prize_tier !== state.prize) return false;
       if (state.elig !== 'all' && (c.eligibility_group || 'public') !== state.elig) return false;
       if (byStatus) {
-        if (state.status === 'ai' && Number(c.ai_score) < AI_GATE) return false;
         if (state.status === 'target' && !targets.has(c.id)) return false;
         if (state.status === 'done' && !dones.has(c.id)) return false;
       }
@@ -1820,14 +1815,11 @@
           '<button type="button" class="btn btn-done" data-act="done" data-id="' + esc(c.id) + '" aria-pressed="' + isDone + '">' +
             '<span class="btn__ico" aria-hidden="true">' + ICON_CHECK + '</span><span class="btn__label">' + esc(isDone ? t('card.done') : t('card.doneShort')) + '</span>' +
           '</button>' +
-          (isDone || aw
-            ? '<button type="button" class="btn btn-award' + (aw ? ' is-on' : '') + '" data-act="award" data-id="' + esc(c.id) + '" aria-label="' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '">' +
-                '<span class="btn__ico" aria-hidden="true">🏆</span><span class="btn__label">' + esc(t('card.awardShort')) + '</span>' +
-              '</button>'
-            : '') +
+          // 🏆 수상 기록 버튼은 액션 줄에 두지 않는다 — 줄 높이가 흔들리는 원인이라
+          // 카드 상세(.detail__award)와 내 현황판에서만 연다. 수상 배지는 제목 아래에 남는다.
           (officialUrl
-            ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('card.open')) + '</a>'
-            : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '">' + esc(t('card.noLink')) + '</button>') +
+            ? '<a class="btn btn-link" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '"><span class="btn__label">' + esc(t('card.open')) + '</span></a>'
+            : '<button type="button" class="btn btn-link is-off" data-act="nolink" data-id="' + esc(c.id) + '" aria-disabled="true" title="' + esc(t('card.noLinkHint')) + '"><span class="btn__label">' + esc(t('card.noLink')) + '</span></button>') +
           '<button type="button" class="btn btn-share" data-act="share" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.shareAria', { title: pick(c, 'title') })) + '" title="' + esc(t('card.share')) + '"><span class="btn__ico" aria-hidden="true">' + ICON_SHARE + '</span></button>' +
           '<button type="button" class="btn btn-expand" data-act="more" data-id="' + esc(c.id) + '" aria-expanded="' + expanded + '">' + esc(expanded ? t('card.collapse') : t('card.expand')) + '</button>' +
         '</div>' +
@@ -2339,7 +2331,7 @@
   }
 
   function render() {
-    var sig = [state.cat, state.status, state.effort, state.prize, state.elig, state.sort, state.q].join('|');
+    var sig = [state.cat, state.status, aiOn() ? 'ai' : '', state.effort, state.prize, state.elig, state.sort, state.q].join('|');
     if (sig !== pagingSig) { pagingSig = sig; state.shown = PAGE_SIZE; }
 
     renderStats();
@@ -2358,7 +2350,7 @@
     renderDdayBanner();
 
     var aiQuick = document.getElementById('aiQuick');
-    if (aiQuick) aiQuick.setAttribute('aria-pressed', state.status === 'ai' ? 'true' : 'false');
+    if (aiQuick) aiQuick.setAttribute('aria-pressed', aiOn() ? 'true' : 'false');
 
     var badge = document.getElementById('filterCount');
     if (badge) {
@@ -2530,6 +2522,7 @@
     if (!id) return false;
     if (!contestById(id)) return false;
     state.status = 'all';
+    state.ai = false;
     state.view = 'cards';
     state.cat = '전체';
     state.effort = 'all';
@@ -2956,6 +2949,7 @@
   function jumpToContest(id) {
     if (!contestById(id)) return false;
     state.status = 'all';
+    state.ai = false;
     state.view = 'cards';
     state.cat = '전체';
     state.effort = 'all';
@@ -3103,75 +3097,18 @@
     return true;
   }
 
-  /* ---------------- 내 기록 백업 / 복원 (.json) ----------------
-     찜·지원완료·메모·수상을 한 파일로 내려받고 다시 불러옵니다.
-     서버가 없으니 기기 변경 때 이 파일이 유일한 이동 수단입니다. */
-  var lastBackup = '';                     // 점검용: 마지막으로 내려받은 파일 이름
-
-  function backupPayload() {
-    return {
-      app: 'gongmozip',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      target: Array.from(targets),
-      done: Array.from(dones),
-      notes: notes,
-      awards: awards
-    };
-  }
-
-  function backupFileName() { return 'gongmozip-backup-' + dayKey(today) + '.json'; }
-
-  function downloadText(text, name, mime) {
-    try {
-      var a = document.createElement('a');
-      var url = '';
-      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL && URL.createObjectURL) {
-        url = URL.createObjectURL(new Blob([text], { type: mime }));
-      } else {
-        url = 'data:' + mime + ',' + encodeURIComponent(text);
-      }
-      a.href = url;
-      a.download = name;
-      if (a.setAttribute) a.setAttribute('download', name);
-      if (a.style) a.style.display = 'none';
-      if (document.body && document.body.appendChild) document.body.appendChild(a);
-      if (typeof a.click === 'function') a.click();
-      if (document.body && document.body.removeChild) document.body.removeChild(a);
-      if (typeof setTimeout === 'function') {
-        setTimeout(function () {
-          if (url.indexOf('blob:') === 0 && typeof URL !== 'undefined' && URL && URL.revokeObjectURL) {
-            URL.revokeObjectURL(url);
-          }
-        }, 10000);
-      }
-      return true;
-    } catch (e) {
-      return false;
+  /* ---------------- 기록 되돌리기 (테스트 시드용) ----------------
+     화면에는 백업/불러오기 버튼을 두지 않는다. 저장소 값을 한 번에 세팅해야 하는
+     자동 검사(check_board·harness)만 이 함수를 쓴다. */
+  function applyRecords(input) {
+    var data = input;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (e) { return false; }
     }
-  }
-
-  function exportBackup() {
-    var name = backupFileName();
-    var ok = downloadText(JSON.stringify(backupPayload(), null, 2), name, 'application/json;charset=utf-8');
-    if (ok) lastBackup = name;
-    boardMsg(ok ? t('board.msgBackup') : t('board.msgRestoreFail'));
-    return ok;
-  }
-
-  function importBackupText(text) {
-    var data = null;
-    try { data = JSON.parse(String(text === undefined || text === null ? '' : text)); } catch (e) { data = null; }
-    if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]') {
-      boardMsg(t('board.msgRestoreFail'));
-      return false;
-    }
+    if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]') return false;
     var rawT = Array.isArray(data.target) ? data.target : data.targets;
     var rawD = Array.isArray(data.done) ? data.done : data.dones;
-    if (!Array.isArray(rawT) && !Array.isArray(rawD) && !data.awards) {
-      boardMsg(t('board.msgRestoreFail'));
-      return false;
-    }
+    if (!Array.isArray(rawT) && !Array.isArray(rawD) && !data.awards) return false;
     targets = new Set((Array.isArray(rawT) ? rawT : []).map(String));
     dones = new Set((Array.isArray(rawD) ? rawD : []).map(String));
     notes = (data.notes && typeof data.notes === 'object' && Object.prototype.toString.call(data.notes) !== '[object Array]')
@@ -3180,23 +3117,7 @@
     saveTargets(); saveDones(); saveNotes(); saveAwards();
     render();
     if (isBoardOpen()) renderBoard();
-    boardMsg(t('board.msgRestored', { t: targets.size, d: dones.size, a: awardTotals().count }));
     return true;
-  }
-
-  function readBackupFile(file) {
-    if (!file) return false;
-    if (typeof FileReader === 'undefined') { boardMsg(t('board.msgRestoreFail')); return false; }
-    try {
-      var fr = new FileReader();
-      fr.onload = function () { importBackupText(fr.result); };
-      fr.onerror = function () { boardMsg(t('board.msgRestoreFail')); };
-      fr.readAsText(file);
-      return true;
-    } catch (e) {
-      boardMsg(t('board.msgRestoreFail'));
-      return false;
-    }
   }
 
   /* ---------------- calendar nav ---------------- */
@@ -3274,21 +3195,6 @@
         if (open) jumpToContest(open.getAttribute('data-bopen'));
       });
     }
-    var boardBackupBtn = document.getElementById('boardBackup');
-    if (boardBackupBtn) boardBackupBtn.addEventListener('click', exportBackup);
-    var boardRestoreBtn = document.getElementById('boardRestore');
-    var restoreInput = document.getElementById('boardRestoreInput');
-    if (boardRestoreBtn && restoreInput) {
-      boardRestoreBtn.addEventListener('click', function () { if (restoreInput.click) restoreInput.click(); });
-    }
-    if (restoreInput) {
-      restoreInput.addEventListener('change', function () {
-        var f = restoreInput.files && restoreInput.files[0];
-        readBackupFile(f);
-        restoreInput.value = '';
-      });
-    }
-
     /* 수상 기록 시트 */
     var awardForm = document.getElementById('awardForm');
     if (awardForm) awardForm.addEventListener('submit', submitAward);
@@ -3487,6 +3393,7 @@
         e.preventDefault();
         state.view = 'cards';
         state.status = 'all';
+        state.ai = false;
         state.cat = '전체';
         state.effort = 'all';
         state.prize = 'all';
@@ -3612,8 +3519,16 @@
     var aiQuick = document.getElementById('aiQuick');
     if (aiQuick) {
       aiQuick.addEventListener('click', function () {
-        state.status = state.status === 'ai' ? 'all' : 'ai';
-        state.view = 'cards';
+        /* 지금 보는 화면을 그대로 두고 AI 최적만 겸쳐 건다.
+           내 찜·지원완료는 그 상태 안에서, 캘린더는 캘린더 안에서 AI 최적만 남는다. */
+        var on = aiOn();
+        if (state.view === 'calendar' || state.status === 'target' || state.status === 'done') {
+          state.ai = !on;
+          if (state.status === 'ai') state.status = 'all';
+        } else {
+          state.ai = false;
+          state.status = on ? 'all' : 'ai';
+        }
         render();
       });
     }
@@ -3670,6 +3585,7 @@
     function resetAll() {
       state.cat = '전체';
       state.status = 'all';
+      state.ai = false;
       state.effort = 'all';
       state.prize = 'all';
       state.elig = 'all';
@@ -3935,11 +3851,7 @@
       renderBoard: renderBoard,
       targetsDueSoon: function () { return targetsDueSoon().map(function (c) { return c.id; }); },
       jumpToContest: jumpToContest,
-      backupPayload: backupPayload,
-      backupName: backupFileName,
-      lastBackup: function () { return lastBackup; },
-      exportBackup: exportBackup,
-      importBackupText: importBackupText,
+      applyRecords: applyRecords,
       cardHTML: cardHTML,
       comma: comma,
       won: won,

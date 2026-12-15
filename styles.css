@@ -681,14 +681,21 @@ html[data-theme="dark"] .memo textarea { background: #2c2c2e; }
 html[data-theme="dark"] .detail__ics,
 html[data-theme="dark"] .detail__share { background: var(--surface-3); border-color: var(--border); }
 
-/* action row — 상금·요약 아래 조용한 글자 버튼 한 줄, '상세'는 오른쪽 끝 */
+/* action row — 상금·요약 아래 조용한 글자 버튼 한 줄, '상세'는 오른쪽 끝
+   어떤 상태(찜 · 완료 · 둘 다 · 공식링크 미공개 · 수상 기록)에서도 두 줄로 접히지 않는다.
+   한 줄이 안 되면 '공고/공식링크 미공개' 글자만 말줄임되고 버튼 높이는 그대로다. */
 .card-actions {
-  display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
-  margin-top: auto; padding-top: 10px;
+  display: flex; align-items: center; gap: 0; flex-wrap: nowrap;
+  margin-top: auto; padding-top: 10px; min-width: 0; overflow: hidden;
+}
+.card-actions > .btn { flex: 0 0 auto; }
+.card-actions > .btn-link { flex: 0 1 auto; min-width: 0; }
+.card-actions > .btn-link .btn__label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  height: 30px; padding: 0 7px; border-radius: 8px;
+  height: 30px; padding: 0 6px; border-radius: 8px;
   background: transparent; border: 0;
   color: var(--text-2); font-size: 12.5px; font-weight: 600;
   white-space: nowrap; text-decoration: none;
@@ -713,6 +720,7 @@ html[data-theme="dark"] .btn:hover { background: rgba(255, 255, 255, .07); }
 .btn-done[aria-pressed="true"] { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .btn-done[aria-pressed="true"]:hover { background: var(--ok-soft); }
 .btn-link { color: var(--text); }
+.btn__label { min-width: 0; }
 .btn-link:hover { color: var(--text); }
 .btn-link.is-off { color: var(--muted); font-weight: 400; cursor: default; }
 .btn-link.is-off:hover { background: transparent; color: var(--muted); }
@@ -723,7 +731,7 @@ html[data-theme="dark"] .btn:hover { background: rgba(255, 255, 255, .07); }
 .btn-expand:hover { background: transparent; color: var(--text); }
 /* 카드 앞면 공유 — 아이콘만, 줄바꿈 없이 한 줄에 다 들어가는 크기 */
 .btn-share {
-  width: 28px; padding: 0; flex: 0 0 auto;
+  width: 26px; padding: 0; flex: 0 0 auto;
   color: var(--text-2);
 }
 .btn-share .btn__ico svg { width: 12px; height: 12px; }
@@ -1350,9 +1358,17 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
   }
   .fab__ico { font-size: 13px; }
   /* 카드 액션 줄: 버튼 간격만 살짝 조여 한 줄 유지 */
-  .card-actions { gap: 1px; }
+  .card-actions { gap: 0; }
   .btn { padding: 0 6px; }
   .btn-share { width: 26px; padding: 0; }
+}
+
+@media (max-width: 380px) {
+  /* 아주 좁은 폰(320)에서도 액션 줄이 한 줄 — 카드 여백과 버튼 간격을 조금 줄여 자리를 만든다 */
+  .card { padding: 18px 14px 12px; }
+  .card-actions { gap: 0; }
+  .btn { padding: 0 4px; font-size: 12px; }
+  .btn-share { width: 24px; padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1553,16 +1569,6 @@ html[data-theme="dark"] .brow__btn:hover { background: var(--surface-3); }
 .board__msg { margin-bottom: 7px; font-size: 11.5px; font-weight: 600; color: var(--ok); }
 .board__msg[hidden] { display: none; }
 .board__note { font-size: 11px; color: var(--muted); }
-.board__backup { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.board__backupbtn {
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 32px; padding: 0 12px; border-radius: var(--r-pill);
-  background: var(--surface-2); border: 1px solid var(--hair);
-  color: var(--text-2); font-size: 11.5px; font-weight: 600;
-  transition: background .14s ease, color .14s ease;
-}
-.board__backupbtn:hover { background: var(--surface-3); color: var(--text); }
-html[data-theme="dark"] .board__backupbtn { background: var(--surface-3); border-color: var(--border); }
 
 /* --- 수상 기록 시트 --- */
 .award { max-width: 420px; }
