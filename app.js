@@ -321,13 +321,21 @@
       'board.empty.done': '지원완료로 표시한 공모전이 없어요',
       'board.empty.doneHint': '카드에서 완료를 누르면 여기에 모여요.',
       'board.empty.award': '아직 수상 기록이 없어요',
-      'board.empty.awardHint': '지원완료 탭이나 카드 상세에서 수상 기록을 남길 수 있어요.',
+      'board.empty.awardHint': '위의 「＋ 수상 기록하기」나 카드 상세에서 남길 수 있어요.',
       'board.awardCta': '수상 기록하기',
       'board.awardCtaHint': '지원완료한 공모전에 수상 기록을 남겨보세요.',
-      'board.needDone': '먼저 지원완료한 공모전이 있어야 수상을 기록할 수 있어요',
-      'board.goAll': '전체 목록으로 가기',
+      'board.needDone': '지원완료한 공모전이 없어도 검색하거나 직접 입력해 기록할 수 있어요',
       'board.pickTitle': '어떤 공모전의 수상을 기록할까요?',
-      'board.pickSub': '지원완료한 공모전만 보여요',
+      'board.pickSub': '지원완료한 공모전을 먼저 보여드려요 · 검색하면 전체에서 찾아요',
+      'pick.searchLabel': '공모전 이름 검색',
+      'pick.searchPlaceholder': '공모전 이름 검색...',
+      'pick.hintDone': '지원완료 {n}건 · 검색하면 공모집 전체에서 찾아요',
+      'pick.hintNone': '지원완료한 공모전이 아직 없어요 · 검색하거나 직접 입력해 보세요',
+      'pick.hintSearch': '전체 {total}건 중 {n}건',
+      'pick.noResult': '검색 결과가 없어요',
+      'pick.noResultHint': '목록에 없는 공모전이면 아래에서 직접 입력해 기록할 수 있어요.',
+      'pick.custom': '목록에 없는 공모전 직접 입력',
+      'pick.listAria': '공모전 목록',
       'board.summary': '수상 {n}건 · 누적 상금 {prize}',
       'board.summaryNone': '수상 {n}건',
       'board.rowAria': '{title} 상세 열기',
@@ -350,6 +358,14 @@
       'award.delete': '기록 삭제',
       'award.needRank': '상명을 선택하거나 직접 입력해 주세요',
       'award.sub': '마감 {deadline} · {cat}',
+      'award.customHeading': '목록에 없는 공모전',
+      'award.customSub': '우리 목록에 없어도 수상 기록을 남길 수 있어요',
+      'award.customTitle': '공모전 제목',
+      'award.customTitlePlaceholder': '예: 전국 대학생 아이디어 공모전',
+      'award.customHost': '주최 / 분야',
+      'award.customHostPlaceholder': '예: 한국콘텐츠진흥원 · 기획·아이디어',
+      'award.needTitle': '공모전 제목을 입력해 주세요',
+      'award.customTag': '직접 입력',
       'card.awardAdd': '수상 기록',
       'card.awardEdit': '수상 수정',
       'card.awardShort': '수상',
@@ -583,13 +599,21 @@
       'board.empty.done': 'Nothing marked as entered yet',
       'board.empty.doneHint': 'Tap Done on a card and it shows up here.',
       'board.empty.award': 'No awards recorded yet',
-      'board.empty.awardHint': 'Record awards from the Entered tab or a contest card.',
+      'board.empty.awardHint': 'Use “＋ Record an award” above, or a contest card.',
       'board.awardCta': 'Record an award',
       'board.awardCtaHint': 'Add an award to a contest you entered.',
-      'board.needDone': 'Mark a contest as entered before you can record an award.',
-      'board.goAll': 'Browse all contests',
+      'board.needDone': 'No entered contest needed — search or add your own.',
       'board.pickTitle': 'Which contest won?',
-      'board.pickSub': 'Only contests you marked as entered',
+      'board.pickSub': 'Contests you entered show first · search finds any contest',
+      'pick.searchLabel': 'Search contests',
+      'pick.searchPlaceholder': 'Search contest name...',
+      'pick.hintDone': '{n} entered · search all of GongmoZip',
+      'pick.hintNone': 'Nothing entered yet · search or add your own',
+      'pick.hintSearch': '{n} of {total}',
+      'pick.noResult': 'No contests found',
+      'pick.noResultHint': 'If it is not in the list, add it yourself below.',
+      'pick.custom': 'Add a contest not listed',
+      'pick.listAria': 'Contest list',
       'board.summary': '{n} awards · {prize} total',
       'board.summaryNone': '{n} awards',
       'board.rowAria': 'Open {title}',
@@ -612,6 +636,14 @@
       'award.delete': 'Delete record',
       'award.needRank': 'Pick an award name or type one',
       'award.sub': 'Deadline {deadline} · {cat}',
+      'award.customHeading': 'Contest not listed',
+      'award.customSub': 'Record an award for a contest we do not list',
+      'award.customTitle': 'Contest title',
+      'award.customTitlePlaceholder': 'e.g. National student idea contest',
+      'award.customHost': 'Host / field',
+      'award.customHostPlaceholder': 'e.g. KOCCA · Ideas',
+      'award.needTitle': 'Enter the contest title',
+      'award.customTag': 'Custom',
       'card.awardAdd': 'Add award',
       'card.awardEdit': 'Edit award',
       'card.awardShort': 'Award',
@@ -763,22 +795,35 @@
   /* ---------------- 수상 기록 (awards) ----------------
      localStorage 'gongmoZip:v1:awards' =
        { [contestId]: { rank, prizeWon, memo, recordedAt } }
+     목록에 없는 공모전(외부·과거 공모전)은 같은 저장소에 custom: true 항목으로 들어간다:
+       { ['custom_' + timestamp]: { custom: true, title, host, rank, prizeWon, memo, recordedAt } }
      찜·완료·메모와 똑같이 이 브라우저에만 남는다. 서버로 나가는 값이 없다. */
+  var CUSTOM_PREFIX = 'custom_';
+  function squeeze(v) { return String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
   function normalizeAwards(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Object.prototype.toString.call(raw) === '[object Array]') return out;
     Object.keys(raw).forEach(function (k) {
       var v = raw[k];
       if (!v || typeof v !== 'object') return;
-      var rank = String(v.rank === undefined || v.rank === null ? '' : v.rank).replace(/\s+/g, ' ').trim().slice(0, 24);
+      var rank = squeeze(v.rank).slice(0, 24);
       if (!rank) return;
       var prize = Math.round(Number(v.prizeWon) || 0);
-      out[String(k)] = {
+      var entry = {
         rank: rank,
         prizeWon: prize > 0 ? prize : 0,
-        memo: String(v.memo === undefined || v.memo === null ? '' : v.memo).replace(/\s+/g, ' ').trim().slice(0, 60),
+        memo: squeeze(v.memo).slice(0, 60),
         recordedAt: String(v.recordedAt || '')
       };
+      if (v.custom === true || String(k).indexOf(CUSTOM_PREFIX) === 0) {
+        var title = squeeze(v.title).slice(0, 80);
+        if (!title) return;                 // 제목 없는 직접 입력 기록은 버린다
+        entry.custom = true;
+        entry.title = title;
+        entry.host = squeeze(v.host).slice(0, 40);
+      }
+      out[String(k)] = entry;
     });
     return out;
   }
@@ -787,17 +832,32 @@
 
   function saveAwards() { return writeStore('awards', awards); }
   function awardOf(id) { return awards[String(id)] || null; }
+  function isCustomAward(id) { var a = awards[String(id)]; return !!(a && a.custom); }
 
-  /* 수상 기록이 있는 id (데이터에서 사라진 공모전은 제외하고 목록을 만든다) */
+  /* 직접 입력한 수상 기록을 목록·카드와 같은 모양으로 다루기 위한 가짜 공모전 객체 */
+  function customContest(id, aw) {
+    return {
+      id: String(id), custom: true,
+      title: aw.title, title_en: aw.title,
+      organizer: aw.host || '', organizer_en: aw.host || '',
+      deadline: '', category: ''
+    };
+  }
+
+  /* 수상 기록이 있는 id (데이터에서 사라진 공모전은 제외하고 목록을 만든다)
+     직접 입력한 기록은 마감일이 없으니 기록한 날짜로 자리를 잡는다. */
   function awardEntries() {
     var out = [];
     Object.keys(awards).forEach(function (id) {
+      var aw = awards[id];
+      if (aw.custom) { out.push({ contest: customContest(id, aw), award: aw, custom: true }); return; }
       var c = contestById(id);
-      if (c) out.push({ contest: c, award: awards[id] });
+      if (c) out.push({ contest: c, award: aw, custom: false });
     });
     out.sort(function (a, b) {
-      var da = parseDate(a.contest.deadline), db = parseDate(b.contest.deadline);
-      if (da !== db) return db - da;                       // 최근 마감이 위로
+      var da = a.custom ? Math.round(Date.parse(a.award.recordedAt) || 0) : parseDate(a.contest.deadline).getTime();
+      var db = b.custom ? Math.round(Date.parse(b.award.recordedAt) || 0) : parseDate(b.contest.deadline).getTime();
+      if (da !== db) return db - da;                       // 최근 마감·최근 기록이 위로
       return (b.award.prizeWon || 0) - (a.award.prizeWon || 0);
     });
     return out;
@@ -1357,14 +1417,11 @@
 
     renderReviews();
     if (isBoardOpen()) renderBoard();
+    if (isAwardPickOpen()) renderAwardPickList();
     if (isAwardOpen()) {
       renderAwardChips();
       setAwardKicker(!!awardOf(awardTarget));
-      var subEl = document.getElementById('awardSub');
-      var cNow = awardTarget ? contestById(awardTarget) : null;
-      if (subEl && cNow) {
-        subEl.textContent = t('award.sub', { deadline: deadlineShort(cNow.deadline), cat: catLabelFor(cNow) });
-      }
+      syncAwardSub();
     }
 
     applyTheme(currentTheme());
@@ -2834,11 +2891,19 @@
   }
 
   function bRowHTML(c, award) {
-    var dd = ddayOf(c.deadline);
-    var meta = '<span class="brow__dd' + (dd >= 0 && dd <= 3 ? ' is-urgent' : '') + '">' +
-      esc(dd >= 0 ? ddayLabel(c.deadline) : t('dday.closed')) + '</span>' +
-      '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) +
-      '<span class="dot" aria-hidden="true">·</span>' + esc(catLabelFor(c));
+    var custom = !!(award && award.custom);
+    var dd = custom ? -1 : ddayOf(c.deadline);
+    var meta;
+    if (custom) {
+      meta = '<span class="brow__tag">' + esc(t('award.customTag')) + '</span>' +
+        (c.organizer ? '<span class="dot" aria-hidden="true">·</span>' +
+          '<span class="brow__host">' + esc(c.organizer) + '</span>' : '');
+    } else {
+      meta = '<span class="brow__dd' + (dd >= 0 && dd <= 3 ? ' is-urgent' : '') + '">' +
+        esc(dd >= 0 ? ddayLabel(c.deadline) : t('dday.closed')) + '</span>' +
+        '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) +
+        '<span class="dot" aria-hidden="true">·</span>' + esc(catLabelFor(c));
+    }
 
     var awardBlock = '';
     if (award) {
@@ -2902,19 +2967,39 @@
   }
 
   /* ---------------- 수상 기록 바로가기 (수상·성과 탭) ----------------
-     지원완료한 공모전이 있으면 수상·성과 탭 위에 「＋ 수상 기록하기」를 둔다.
-     누르면 아직 수상 기록이 없는 지원완료 공모전을 먼저 보여 주고,
-     1건이면 수상 시트를 바로, 여러 건이면 고르는 시트를 연다.
-     지원완료가 0건이면 대신 안내 문구와 「전체 목록으로 가기」를 보여 준다. */
+     수상·성과 탭 위의 「＋ 수상 기록하기」는 지원완료가 0건이어도 항상 열린다.
+     고르는 시트에는 ① 검색창(공모집 전체 200여 건을 제목·주최로 실시간 검색)
+     ② 검색어가 비어 있을 때는 내가 지원완료한 공모전 목록
+     ③ 하단에 「＋ 목록에 없는 공모전 직접 입력」이 있다. */
+  var awardPickQuery = '';
+
   function doneList() {
     return CONTESTS.filter(function (c) { return dones.has(c.id); })
       .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
   }
 
+  /* 지원완료한 공모전(기록 여부와 상관없이) — 고르는 시트의 기본 목록 */
   function awardCandidates() {
-    var list = doneList();
-    var fresh = list.filter(function (c) { return !awardOf(c.id); });
-    return fresh.length ? fresh : list;      // 모두 기록됐으면 전체 완료 목록에서 골라 수정
+    return doneList();
+  }
+
+  /* 검색 — 제목이 먼저, 그다음 주최. 해가 바뀌는 마감이 위로 오게 정렬 */
+  function awardSearchResults(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var out = [];
+    for (var i = 0; i < CONTESTS.length; i++) {
+      var c = CONTESTS[i];
+      var title = norm([c.title, c.title_en].join(' '));
+      var org = norm([c.organizer, c.organizer_en].join(' '));
+      var rank = title.indexOf(nq) === 0 ? 0 : (title.indexOf(nq) !== -1 ? 1 : (org.indexOf(nq) !== -1 ? 2 : -1));
+      if (rank !== -1) out.push({ c: c, rank: rank });
+    }
+    out.sort(function (a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return parseDate(a.c.deadline) - parseDate(b.c.deadline);
+    });
+    return out.map(function (x) { return x.c; });
   }
 
   function awardPickEl() { return document.getElementById('awardPickModal'); }
@@ -2933,16 +3018,34 @@
     var n = doneList().length;
     var cue = document.getElementById('boardAwardBarText');
     var cta = document.getElementById('boardAwardCta');
-    var all = document.getElementById('boardAwardAll');
     if (cue) cue.textContent = t(n ? 'board.awardCtaHint' : 'board.needDone');
-    if (cta) cta.hidden = n === 0;
-    if (all) all.hidden = n !== 0;
+    if (cta) cta.hidden = false;            // 지원완료 0건이어도 항상 열린다
+  }
+
+  function setAwardPickQuery(q) {
+    awardPickQuery = String(q === undefined || q === null ? '' : q);
+    var input = document.getElementById('awardPickSearch');
+    if (input && input.value !== awardPickQuery) input.value = awardPickQuery;
+    renderAwardPickList();
+    return awardPickQuery;
   }
 
   function renderAwardPickList() {
     var host = document.getElementById('awardPickList');
     if (!host) return;
-    host.innerHTML = awardCandidates().map(function (c) {
+    var q = String(awardPickQuery || '').trim();
+    var all = q ? awardSearchResults(q) : awardCandidates();
+    var list = all.slice(0, 40);            // 200+ 건을 한 번에 그리지 않는다
+    var hint = document.getElementById('awardPickHint');
+    var empty = document.getElementById('awardPickEmpty');
+    if (hint) {
+      hint.textContent = q
+        ? t('pick.hintSearch', { n: all.length, total: CONTESTS.length })
+        : t(doneList().length ? 'pick.hintDone' : 'pick.hintNone', { n: doneList().length });
+    }
+    if (empty) empty.hidden = !(q && !all.length);
+    host.hidden = !list.length;
+    host.innerHTML = list.map(function (c) {
       var ex = awardOf(c.id);
       return '<button type="button" class="pick__row" data-pick="' + esc(c.id) + '">' +
         '<span class="pick__title">' + esc(pick(c, 'title')) + '</span>' +
@@ -2951,16 +3054,19 @@
           '<span>' + esc(deadlineShort(c.deadline)) + '</span>' +
           '<span class="dot" aria-hidden="true">·</span>' +
           '<span>' + esc(catLabelFor(c)) + '</span>' +
+          (c.organizer ? '<span class="dot" aria-hidden="true">·</span>' +
+            '<span class="pick__org">' + esc(pick(c, 'organizer')) + '</span>' : '') +
         '</span>' +
       '</button>';
     }).join('');
   }
 
   function openAwardPick() {
-    var list = awardCandidates();
     var d = awardPickEl();
-    if (!list.length || !d) return false;
-    if (list.length === 1) return openAward(list[0].id);   // 1건이면 고르는 단계 없이 바로
+    if (!d) return false;
+    awardPickQuery = '';
+    var input = document.getElementById('awardPickSearch');
+    if (input) input.value = '';
     renderAwardPickList();
     if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
     else d.setAttribute('open', '');
@@ -2972,11 +3078,11 @@
     if (!d) return;
     if (typeof d.close === 'function') { if (d.open) d.close(); }
     else d.removeAttribute('open');
+    awardPickQuery = '';
   }
 
   function startAwardRecord() {
-    if (!doneList().length) { boardMsg(t('board.needDone')); return false; }
-    return openAwardPick();
+    return openAwardPick();          // 지원완료 0건이어도 검색·직접 입력으로 연다
   }
 
   function renderBoard() {
@@ -3107,18 +3213,40 @@
     if (el) el.textContent = t(editing ? 'award.editKicker' : 'award.kicker');
   }
 
-  function openAward(id) {
-    var c = contestById(id);
+  /* 지금 시트가 직접 입력(목록에 없는 공모전) 모드인가 */
+  function awardSheetCustom() {
+    if (!awardTarget) return false;
+    return isCustomAward(awardTarget) || String(awardTarget).indexOf(CUSTOM_PREFIX) === 0;
+  }
+
+  /* 직접 입력한 공모전의 제목·주최 줄 */
+  function syncAwardSub() {
+    var subEl = document.getElementById('awardSub');
+    if (!subEl) return;
+    if (awardSheetCustom()) { subEl.textContent = t('award.customSub'); return; }
+    var c = awardTarget ? contestById(awardTarget) : null;
+    if (!c) { subEl.textContent = ''; return; }
+    subEl.textContent = t('award.sub', { deadline: deadlineShort(c.deadline), cat: catLabelFor(c) });
+  }
+
+  /* 수상 시트의 입력칸을 채운다 — custom=true 면 제목·주최 칸도 보인다 */
+  function fillAwardSheet(custom) {
     var d = awardEl();
-    if (!c || !d) return false;
-    awardTarget = String(id);
-    var ex = awardOf(awardTarget);
+    if (!d) return false;
+    var ex = awardTarget ? awardOf(awardTarget) : null;
+    var c = custom ? null : (awardTarget ? contestById(awardTarget) : null);
 
     var titleEl = document.getElementById('awardTitle');
-    if (titleEl) titleEl.textContent = pick(c, 'title');
-    var subEl = document.getElementById('awardSub');
-    if (subEl) subEl.textContent = t('award.sub', { deadline: deadlineShort(c.deadline), cat: catLabelFor(c) });
+    if (titleEl) titleEl.textContent = custom ? t('award.customHeading') : pick(c, 'title');
+    syncAwardSub();
     setAwardKicker(!!ex);
+
+    var customBox = document.getElementById('awardCustomFields');
+    if (customBox) customBox.hidden = !custom;
+    var titleIn = document.getElementById('awardCustomTitle');
+    if (titleIn) titleIn.value = custom && ex ? ex.title : '';
+    var hostIn = document.getElementById('awardCustomHost');
+    if (hostIn) hostIn.value = custom && ex ? (ex.host || '') : '';
 
     var rankIn = document.getElementById('awardRank');
     var prizeIn = document.getElementById('awardPrize');
@@ -3136,6 +3264,28 @@
     return true;
   }
 
+  function openAward(id) {
+    var key = String(id === undefined || id === null ? '' : id);
+    var c = contestById(key);
+    var ex = awardOf(key);
+    if (!c && !(ex && ex.custom)) return false;     // 모르는 id — 빈 시트를 열지 않는다
+    awardTarget = key;
+    return fillAwardSheet(!c);                      // 목록에 없는 공모전 = 직접 입력 모드
+  }
+
+  /* 목록에 없는 공모전 — 새 기록의 id 는 저장할 때가 아니라 열 때 만들되 저장 전이면 사라진다 */
+  function nextCustomAwardId() {
+    var base = CUSTOM_PREFIX + Date.now();
+    var id = base, n = 1;
+    while (awards[id]) { n += 1; id = base + '_' + n; }
+    return id;
+  }
+
+  function openCustomAward() {
+    awardTarget = nextCustomAwardId();
+    return fillAwardSheet(true);
+  }
+
   function closeAward() {
     var d = awardEl();
     if (!d) return;
@@ -3149,8 +3299,24 @@
     if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
     var id = awardTarget;
     if (!id) return false;
+    var ex = awardOf(id);
+    var custom = !!(ex && ex.custom) || String(id).indexOf(CUSTOM_PREFIX) === 0;
+
+    var title = '', host = '';
+    if (custom) {
+      var titleIn = document.getElementById('awardCustomTitle');
+      title = squeeze(titleIn ? titleIn.value : '').slice(0, 80);
+      if (!title) {
+        awardMsg(t('award.needTitle'));
+        if (titleIn && typeof titleIn.focus === 'function') titleIn.focus();
+        return false;
+      }
+      var hostIn = document.getElementById('awardCustomHost');
+      host = squeeze(hostIn ? hostIn.value : '').slice(0, 40);
+    }
+
     var rankIn = document.getElementById('awardRank');
-    var rank = rankIn ? String(rankIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+    var rank = rankIn ? squeeze(rankIn.value).slice(0, 24) : '';
     if (!rank) {
       awardMsg(t('award.needRank'));
       if (rankIn && typeof rankIn.focus === 'function') rankIn.focus();
@@ -3159,15 +3325,20 @@
     var prizeIn = document.getElementById('awardPrize');
     var prize = prizeIn ? Math.max(0, parseInt(String(prizeIn.value || '').replace(/[^0-9]/g, ''), 10) || 0) : 0;
     var memoIn = document.getElementById('awardMemo');
-    var memo = memoIn ? String(memoIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
-    var ex = awardOf(id);
+    var memo = memoIn ? squeeze(memoIn.value).slice(0, 60) : '';
 
-    awards[id] = {
+    var entry = {
       rank: rank,
       prizeWon: prize,
       memo: memo,
       recordedAt: ex && ex.recordedAt ? ex.recordedAt : new Date().toISOString()
     };
+    if (custom) {
+      entry.custom = true;
+      entry.title = title;
+      entry.host = host;
+    }
+    awards[id] = entry;
     saveAwards();
     closeAward();
     render();
@@ -3283,19 +3454,29 @@
         var edit = e.target && e.target.closest ? e.target.closest('[data-baward]') : null;
         if (edit) { openAward(edit.getAttribute('data-baward')); return; }
         var open = e.target && e.target.closest ? e.target.closest('[data-bopen]') : null;
-        if (open) jumpToContest(open.getAttribute('data-bopen'));
+        if (!open) return;
+        var oid = open.getAttribute('data-bopen');
+        // 목록에 없는 직접 입력 수상은 갈 카드가 없다 → 행을 누르면 수상 수정이 열린다
+        if (!jumpToContest(oid)) openAward(oid);
       });
     }
-    /* 수상·성과 탭의 「＋ 수상 기록하기」 바 */
+    /* 수상·성과 탭의 「＋ 수상 기록하기」 바 — 지원완료 0건이어도 항상 열린다 */
     var boardAwardCta = document.getElementById('boardAwardCta');
     if (boardAwardCta) boardAwardCta.addEventListener('click', startAwardRecord);
-    var boardAwardAll = document.getElementById('boardAwardAll');
-    if (boardAwardAll) boardAwardAll.addEventListener('click', closeBoard);
     /* 어떤 공모전의 수상인지 고르는 시트 */
     var awardPickModal = document.getElementById('awardPickModal');
     if (awardPickModal) {
       var awardPickCloseBtn = document.getElementById('awardPickClose');
       if (awardPickCloseBtn) awardPickCloseBtn.addEventListener('click', closeAwardPick);
+      var awardPickSearchEl = document.getElementById('awardPickSearch');
+      if (awardPickSearchEl) {
+        awardPickSearchEl.addEventListener('input', function (e) {
+          setAwardPickQuery(e && e.target ? e.target.value : awardPickSearchEl.value);
+        });
+        awardPickSearchEl.addEventListener('search', function (e) {
+          setAwardPickQuery(e && e.target ? e.target.value : '');
+        });
+      }
       var awardPickListEl = document.getElementById('awardPickList');
       if (awardPickListEl) {
         awardPickListEl.addEventListener('click', function (e) {
@@ -3306,6 +3487,13 @@
           openAward(id);           // 고르면 바로 수상 시트로
         });
       }
+      // 「＋ 목록에 없는 공모전 직접 입력」 — 하단 버튼과 빈 검색 결과 안내 양쪽
+      awardPickModal.addEventListener('click', function (e) {
+        var custom = e.target && e.target.closest ? e.target.closest('[data-pick-custom]') : null;
+        if (!custom) return;
+        closeAwardPick();
+        openCustomAward();
+      });
     }
     /* 수상 기록 시트 */
     var awardForm = document.getElementById('awardForm');
@@ -3335,6 +3523,10 @@
     if (awardRankIn) {
       awardRankIn.addEventListener('input', function () { syncAwardChips(); awardMsg(''); });
     }
+    ['awardCustomTitle', 'awardCustomHost'].forEach(function (fid) {
+      var el = document.getElementById(fid);
+      if (el) el.addEventListener('input', function () { awardMsg(''); });
+    });
     var awardPrizeIn = document.getElementById('awardPrize');
     if (awardPrizeIn) {
       awardPrizeIn.addEventListener('input', function () { awardMsg(''); });
@@ -3950,6 +4142,10 @@
       normalizeAwards: normalizeAwards,
       awardTotals: awardTotals,
       openAward: openAward,
+      openCustomAward: openCustomAward,
+      awardTarget: function () { return awardTarget; },
+      isCustomAward: isCustomAward,
+      awardEntries: function () { return awardEntries().map(function (e) { return e.contest.id; }); },
       closeAward: closeAward,
       submitAward: submitAward,
       deleteAwardRecord: deleteAwardRecord,
@@ -3962,6 +4158,8 @@
       closeAwardPick: closeAwardPick,
       awardPickOpen: isAwardPickOpen,
       awardPickHTML: function () { renderAwardPickList(); var h = document.getElementById('awardPickList'); return h ? h.innerHTML : ''; },
+      setAwardPickQuery: setAwardPickQuery,
+      awardSearch: function (q) { return awardSearchResults(q).map(function (c) { return c.id; }); },
       renderAwardBar: renderAwardBar,
       boardTab: function () { return boardTab; },
       setBoardTab: setBoardTab,

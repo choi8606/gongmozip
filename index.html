@@ -408,7 +408,6 @@
         <button type="button" id="boardAwardCta" class="board__awardcta">
           <span class="board__awardctaPlus" aria-hidden="true">＋</span><span data-i18n="board.awardCta">수상 기록하기</span>
         </button>
-        <button type="button" id="boardAwardAll" class="board__allbtn" hidden data-i18n="board.goAll">전체 목록으로 가기</button>
       </div>
 
       <div class="board__panel" id="boardList" role="tabpanel" tabindex="0"></div>
@@ -519,6 +518,19 @@
     <h2 id="awardTitle" class="award__title">—</h2>
     <p class="award__sub" id="awardSub">—</p>
 
+    <div class="award__custom" id="awardCustomFields" hidden>
+      <div class="award__field">
+        <label class="award__label" for="awardCustomTitle" data-i18n="award.customTitle">공모전 제목</label>
+        <input id="awardCustomTitle" class="award__input" type="text" maxlength="80" autocomplete="off"
+               placeholder="예: 전국 대학생 아이디어 공모전" data-i18n-placeholder="award.customTitlePlaceholder">
+      </div>
+      <div class="award__field">
+        <label class="award__label" for="awardCustomHost"><span data-i18n="award.customHost">주최 / 분야</span> <span class="award__opt" data-i18n="award.optional">(선택)</span></label>
+        <input id="awardCustomHost" class="award__input" type="text" maxlength="40" autocomplete="off"
+               placeholder="예: 한국콘텐츠진흥원 · 기획·아이디어" data-i18n-placeholder="award.customHostPlaceholder">
+      </div>
+    </div>
+
     <div class="award__field">
       <label class="award__label" for="awardRank" data-i18n="award.rank">상명</label>
       <div class="award__chips" id="awardChips" role="group" aria-label="빠른 선택" data-i18n-aria="award.chipsAria"></div>
@@ -556,8 +568,21 @@
     <button id="awardPickClose" class="modal__close" type="button" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
     <p class="pick__kicker"><span aria-hidden="true">🏆</span> <span data-i18n="award.kicker">수상 기록</span></p>
     <h2 id="awardPickTitle" data-i18n="board.pickTitle">어떤 공모전의 수상을 기록할까요?</h2>
-    <p class="pick__sub" data-i18n="board.pickSub">지원완료한 공모전만 보여요</p>
-    <div class="pick__list" id="awardPickList"></div>
+    <p class="pick__sub" data-i18n="board.pickSub">지원완료한 공모전을 먼저 보여드려요 · 검색하면 전체에서 찾아요</p>
+    <div class="pick__search">
+      <input id="awardPickSearch" class="pick__searchinput" type="search" autocomplete="off"
+             aria-label="공모전 이름 검색" data-i18n-aria="pick.searchLabel"
+             placeholder="공모전 이름 검색..." data-i18n-placeholder="pick.searchPlaceholder">
+    </div>
+    <p class="pick__hint" id="awardPickHint" role="status" aria-live="polite"></p>
+    <div class="pick__list" id="awardPickList" role="group" aria-label="공모전 목록" data-i18n-aria="pick.listAria"></div>
+    <div class="pick__empty" id="awardPickEmpty" hidden>
+      <p class="pick__emptyT" data-i18n="pick.noResult">검색 결과가 없어요</p>
+      <p class="pick__emptyH" data-i18n="pick.noResultHint">목록에 없는 공모전이면 아래에서 직접 입력해 기록할 수 있어요.</p>
+    </div>
+    <button type="button" id="awardPickCustom" class="pick__custom" data-pick-custom>
+      <span aria-hidden="true">＋</span> <span data-i18n="pick.custom">목록에 없는 공모전 직접 입력</span>
+    </button>
   </div>
 </dialog>
 
