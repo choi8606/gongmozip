@@ -403,6 +403,14 @@
         </button>
       </div>
 
+      <div class="board__awardbar" id="boardAwardBar" hidden>
+        <p class="board__awardbarText" id="boardAwardBarText">지원완료한 공모전에 수상 기록을 남겨보세요.</p>
+        <button type="button" id="boardAwardCta" class="board__awardcta">
+          <span class="board__awardctaPlus" aria-hidden="true">＋</span><span data-i18n="board.awardCta">수상 기록하기</span>
+        </button>
+        <button type="button" id="boardAwardAll" class="board__allbtn" hidden data-i18n="board.goAll">전체 목록으로 가기</button>
+      </div>
+
       <div class="board__panel" id="boardList" role="tabpanel" tabindex="0"></div>
 
       <footer class="board__foot">
@@ -541,6 +549,16 @@
       <button type="submit" id="awardSave" class="primarybtn award__save" data-i18n="award.save">저장</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="awardPickModal" class="modal pick" aria-labelledby="awardPickTitle">
+  <div class="modal__card pick__card">
+    <button id="awardPickClose" class="modal__close" type="button" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
+    <p class="pick__kicker"><span aria-hidden="true">🏆</span> <span data-i18n="award.kicker">수상 기록</span></p>
+    <h2 id="awardPickTitle" data-i18n="board.pickTitle">어떤 공모전의 수상을 기록할까요?</h2>
+    <p class="pick__sub" data-i18n="board.pickSub">지원완료한 공모전만 보여요</p>
+    <div class="pick__list" id="awardPickList"></div>
+  </div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

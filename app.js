@@ -321,12 +321,18 @@
       'board.empty.done': '지원완료로 표시한 공모전이 없어요',
       'board.empty.doneHint': '카드에서 완료를 누르면 여기에 모여요.',
       'board.empty.award': '아직 수상 기록이 없어요',
-      'board.empty.awardHint': '지원완료한 카드에서 🏆 를 누르면 5초 만에 기록할 수 있어요.',
+      'board.empty.awardHint': '지원완료 탭이나 카드 상세에서 수상 기록을 남길 수 있어요.',
+      'board.awardCta': '수상 기록하기',
+      'board.awardCtaHint': '지원완료한 공모전에 수상 기록을 남겨보세요.',
+      'board.needDone': '먼저 지원완료한 공모전이 있어야 수상을 기록할 수 있어요',
+      'board.goAll': '전체 목록으로 가기',
+      'board.pickTitle': '어떤 공모전의 수상을 기록할까요?',
+      'board.pickSub': '지원완료한 공모전만 보여요',
       'board.summary': '수상 {n}건 · 누적 상금 {prize}',
       'board.summaryNone': '수상 {n}건',
       'board.rowAria': '{title} 상세 열기',
       'board.rowEdit': '수상 수정',
-      'board.rowAward': '수상',
+      'board.rowAward': '수상 기록',
       'board.note': '이 기록은 현재 브라우저에만 저장돼요',
       'award.kicker': '수상 기록',
       'award.editKicker': '수상 기록 수정',
@@ -577,12 +583,18 @@
       'board.empty.done': 'Nothing marked as entered yet',
       'board.empty.doneHint': 'Tap Done on a card and it shows up here.',
       'board.empty.award': 'No awards recorded yet',
-      'board.empty.awardHint': 'Tap 🏆 on a card you entered — it takes about five seconds.',
+      'board.empty.awardHint': 'Record awards from the Entered tab or a contest card.',
+      'board.awardCta': 'Record an award',
+      'board.awardCtaHint': 'Add an award to a contest you entered.',
+      'board.needDone': 'Mark a contest as entered before you can record an award.',
+      'board.goAll': 'Browse all contests',
+      'board.pickTitle': 'Which contest won?',
+      'board.pickSub': 'Only contests you marked as entered',
       'board.summary': '{n} awards · {prize} total',
       'board.summaryNone': '{n} awards',
       'board.rowAria': 'Open {title}',
       'board.rowEdit': 'Edit award',
-      'board.rowAward': 'Award',
+      'board.rowAward': 'Record award',
       'board.note': 'This is stored in this browser only',
       'award.kicker': 'Award',
       'award.editKicker': 'Edit award',
@@ -2889,6 +2901,84 @@
     return sum + list.map(function (c) { return bRowHTML(c, awardOf(c.id)); }).join('');
   }
 
+  /* ---------------- 수상 기록 바로가기 (수상·성과 탭) ----------------
+     지원완료한 공모전이 있으면 수상·성과 탭 위에 「＋ 수상 기록하기」를 둔다.
+     누르면 아직 수상 기록이 없는 지원완료 공모전을 먼저 보여 주고,
+     1건이면 수상 시트를 바로, 여러 건이면 고르는 시트를 연다.
+     지원완료가 0건이면 대신 안내 문구와 「전체 목록으로 가기」를 보여 준다. */
+  function doneList() {
+    return CONTESTS.filter(function (c) { return dones.has(c.id); })
+      .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+  }
+
+  function awardCandidates() {
+    var list = doneList();
+    var fresh = list.filter(function (c) { return !awardOf(c.id); });
+    return fresh.length ? fresh : list;      // 모두 기록됐으면 전체 완료 목록에서 골라 수정
+  }
+
+  function awardPickEl() { return document.getElementById('awardPickModal'); }
+  function isAwardPickOpen() {
+    var d = awardPickEl();
+    if (!d) return false;
+    return !!d.open || (typeof d.hasAttribute === 'function' && d.hasAttribute('open'));
+  }
+
+  function renderAwardBar() {
+    var bar = document.getElementById('boardAwardBar');
+    if (!bar) return;
+    var on = boardTab === 'award';
+    bar.hidden = !on;
+    if (!on) return;
+    var n = doneList().length;
+    var cue = document.getElementById('boardAwardBarText');
+    var cta = document.getElementById('boardAwardCta');
+    var all = document.getElementById('boardAwardAll');
+    if (cue) cue.textContent = t(n ? 'board.awardCtaHint' : 'board.needDone');
+    if (cta) cta.hidden = n === 0;
+    if (all) all.hidden = n !== 0;
+  }
+
+  function renderAwardPickList() {
+    var host = document.getElementById('awardPickList');
+    if (!host) return;
+    host.innerHTML = awardCandidates().map(function (c) {
+      var ex = awardOf(c.id);
+      return '<button type="button" class="pick__row" data-pick="' + esc(c.id) + '">' +
+        '<span class="pick__title">' + esc(pick(c, 'title')) + '</span>' +
+        '<span class="pick__meta">' +
+          (ex ? '<span class="pick__rank"><span aria-hidden="true">🏆</span> ' + esc(ex.rank) + '</span>' : '') +
+          '<span>' + esc(deadlineShort(c.deadline)) + '</span>' +
+          '<span class="dot" aria-hidden="true">·</span>' +
+          '<span>' + esc(catLabelFor(c)) + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function openAwardPick() {
+    var list = awardCandidates();
+    var d = awardPickEl();
+    if (!list.length || !d) return false;
+    if (list.length === 1) return openAward(list[0].id);   // 1건이면 고르는 단계 없이 바로
+    renderAwardPickList();
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); }
+    else d.setAttribute('open', '');
+    return true;
+  }
+
+  function closeAwardPick() {
+    var d = awardPickEl();
+    if (!d) return;
+    if (typeof d.close === 'function') { if (d.open) d.close(); }
+    else d.removeAttribute('open');
+  }
+
+  function startAwardRecord() {
+    if (!doneList().length) { boardMsg(t('board.needDone')); return false; }
+    return openAwardPick();
+  }
+
   function renderBoard() {
     var stats = boardStats();
     var host = document.getElementById('boardStats');
@@ -2915,6 +3005,7 @@
 
     var list = document.getElementById('boardList');
     if (list) list.innerHTML = boardListHTML();
+    renderAwardBar();
     syncBoardNav();
   }
 
@@ -3194,6 +3285,27 @@
         var open = e.target && e.target.closest ? e.target.closest('[data-bopen]') : null;
         if (open) jumpToContest(open.getAttribute('data-bopen'));
       });
+    }
+    /* 수상·성과 탭의 「＋ 수상 기록하기」 바 */
+    var boardAwardCta = document.getElementById('boardAwardCta');
+    if (boardAwardCta) boardAwardCta.addEventListener('click', startAwardRecord);
+    var boardAwardAll = document.getElementById('boardAwardAll');
+    if (boardAwardAll) boardAwardAll.addEventListener('click', closeBoard);
+    /* 어떤 공모전의 수상인지 고르는 시트 */
+    var awardPickModal = document.getElementById('awardPickModal');
+    if (awardPickModal) {
+      var awardPickCloseBtn = document.getElementById('awardPickClose');
+      if (awardPickCloseBtn) awardPickCloseBtn.addEventListener('click', closeAwardPick);
+      var awardPickListEl = document.getElementById('awardPickList');
+      if (awardPickListEl) {
+        awardPickListEl.addEventListener('click', function (e) {
+          var row = e.target && e.target.closest ? e.target.closest('[data-pick]') : null;
+          if (!row) return;
+          var id = row.getAttribute('data-pick');
+          closeAwardPick();
+          openAward(id);           // 고르면 바로 수상 시트로
+        });
+      }
     }
     /* 수상 기록 시트 */
     var awardForm = document.getElementById('awardForm');
@@ -3565,8 +3677,8 @@
       closePops();
       if (isReviewOpen()) closeReview();
       if (searchPanel && !searchPanel.hidden) setSearchOpen(false);
-      /* 수상 시트·리뷰 팝오버가 열려 있으면 그쪽 Esc 가 먼저 — 페이지는 그대로 */
-      if (state.view === 'board' && !isAwardOpen() && !isReviewOpen()) closeBoard();
+      /* 수상 시트·고르는 시트·리뷰 팝오버가 열려 있으면 그쪽 Esc 가 먼저 — 페이지는 그대로 */
+      if (state.view === 'board' && !isAwardOpen() && !isAwardPickOpen() && !isReviewOpen()) closeBoard();
     });
 
     // "/" 키로 검색창 바로 가기
@@ -3843,6 +3955,14 @@
       deleteAwardRecord: deleteAwardRecord,
       boardStats: boardStats,
       boardListHTML: boardListHTML,
+      doneList: function () { return doneList().map(function (c) { return c.id; }); },
+      awardCandidates: function () { return awardCandidates().map(function (c) { return c.id; }); },
+      startAwardRecord: startAwardRecord,
+      openAwardPick: openAwardPick,
+      closeAwardPick: closeAwardPick,
+      awardPickOpen: isAwardPickOpen,
+      awardPickHTML: function () { renderAwardPickList(); var h = document.getElementById('awardPickList'); return h ? h.innerHTML : ''; },
+      renderAwardBar: renderAwardBar,
       boardTab: function () { return boardTab; },
       setBoardTab: setBoardTab,
       openBoard: openBoard,
