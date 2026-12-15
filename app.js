@@ -3054,8 +3054,7 @@
           '<span>' + esc(deadlineShort(c.deadline)) + '</span>' +
           '<span class="dot" aria-hidden="true">·</span>' +
           '<span>' + esc(catLabelFor(c)) + '</span>' +
-          (c.organizer ? '<span class="dot" aria-hidden="true">·</span>' +
-            '<span class="pick__org">' + esc(pick(c, 'organizer')) + '</span>' : '') +
+          (c.organizer ? '<span class="pick__org">' + esc(pick(c, 'organizer')) + '</span>' : '') +
         '</span>' +
       '</button>';
     }).join('');
