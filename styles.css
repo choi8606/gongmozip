@@ -1364,11 +1364,12 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
 }
 
 @media (max-width: 380px) {
-  /* 아주 좁은 폰(320)에서도 액션 줄이 한 줄 — 카드 여백과 버튼 간격을 조금 줄여 자리를 만든다 */
+  /* 아주 좁은 폰(320)에서도 액션 줄이 한 줄 — 카드 여백과 버튼 간격을 조금 줄여 자리를 만든다
+     (EN 'No official link' 처럼 긴 라벨까지 말줄임 없이 들어가도록 패딩을 3px 까지 조인다) */
   .card { padding: 18px 14px 12px; }
   .card-actions { gap: 0; }
-  .btn { padding: 0 4px; font-size: 12px; }
-  .btn-share { width: 24px; padding: 0; }
+  .btn { padding: 0 3px; font-size: 12px; }
+  .btn-share { width: 22px; padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1417,10 +1418,7 @@ html[data-theme="dark"] .award-badge { border-color: rgba(255, 208, 122, .22); }
   font-variant-numeric: tabular-nums;
 }
 
-/* --- 카드 액션·상세의 🏆 수상 버튼 --- */
-.btn-award .btn__ico { font-size: 11px; }
-.btn-award.is-on { color: var(--gold); background: var(--gold-soft); }
-.btn-award.is-on:hover { background: var(--gold-soft); }
+/* --- 상세 안의 🏆 수상 버튼 (카드 액션 줄에는 두지 않는다) --- */
 .detail__award {
   display: inline-flex; align-items: center; gap: 5px;
   height: 34px; padding: 0 13px; border-radius: var(--r-pill);
