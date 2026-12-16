@@ -1334,6 +1334,20 @@
   }
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 
+  /* 히어로 헤드라인용 HTML: "1,000만" 처럼 천 단위 쉼표가 든 숫자 토큰은
+     줄바꿈 계산에서 "1," / "000만" 으로 갈라지지 않도록 통째로 nowrap 스팬에 담는다.
+     (사파리의 text-wrap: balance 가 쉼표 뒤에서 끊어 버리는 문제 방지) */
+  var HERO_NUM_RE = /\d[\d,]*(?:\.\d+)?(?:만|억|조|천|백|분|초|명|개|팀|회|차|위|%|M|K)?/g;
+  function heroCopyHTML(s) {
+    var src = String(s === undefined || s === null ? '' : s), out = '', last = 0, m;
+    HERO_NUM_RE.lastIndex = 0;
+    while ((m = HERO_NUM_RE.exec(src))) {
+      out += esc(src.slice(last, m.index)) + '<span class="hero__num">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last));
+  }
+
   function toast(msg, icon) {
     var el = document.getElementById('toast');
     if (!el) return;
@@ -1691,7 +1705,7 @@
     if (line) {
       var curated = isEn() ? HERO_COPY.en : HERO_COPY.ko;
       line.innerHTML = curated
-        ? esc(curated)                                   // 큐레이션 문구 (spotlight.json)
+        ? heroCopyHTML(curated)                          // 큐레이션 문구 (spotlight.json)
         : t(HERO_DAY_KEYS[today.getDay()], {              // 없으면 요일별 로테이션
             n: open.length, ai: aiReady, high: highPrize, u: urgent.length
           });

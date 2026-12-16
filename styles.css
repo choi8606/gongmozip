@@ -285,6 +285,8 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 20px 56px; }
 .hero__name { color: var(--text); }
 .hero__pitch { color: var(--muted); font-weight: 600; }
 .hero__pitch b { color: var(--text); font-weight: 700; }
+/* 숫자 토큰(1,000만 등)은 어떤 폭에서도 쪼개지지 않게 — 줄바꿈 계산에서 한 덩어리로 취급 */
+.hero__num { white-space: nowrap; }
 .hero__meta { margin-top: 16px; font-size: 13px; color: var(--muted); letter-spacing: -0.005em; }
 .hero__meta b { color: var(--text); font-weight: 600; }
 .hero__hint { margin-top: 6px; font-size: 12.5px; color: var(--muted); opacity: .9; }
@@ -1333,6 +1335,9 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
 
 @media (max-width: 520px) {
   /* iOS 는 16px 미만 입력창에서 자동 확대되므로 모바일에서만 키움 */  .search input, .memo textarea, .reviewform__nick, .reviewform__text { font-size: 16px; }
+  /* 좁은 화면에서는 큐레이션 문구의 \n 을 실제 줄바꿈으로 — "1,000만," 뒤에서 끊어
+     "슬로건은 5분." 이 둘째 줄에 오게 한다 (넓은 화면은 지금처럼 한 줄) */
+  .hero__pitch { white-space: pre-line; }
   .hero { padding: 32px 0 28px; }
   .nav__links { order: 3; flex: 1 0 100%; margin: 0 -6px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
   .nav__links::-webkit-scrollbar { display: none; }
