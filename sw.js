@@ -1,6 +1,6 @@
 /* 공모집 (GongmoZip) — service worker
    셸은 cache-first, 데이터는 stale-while-revalidate */
-var VERSION = 'gongmozip-v30';
+var VERSION = 'gongmozip-v31';
 var SHELL_CACHE = VERSION + '-shell';
 var DATA_CACHE = VERSION + '-data';
 

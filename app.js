@@ -1347,6 +1347,16 @@
     }
     return out + esc(src.slice(last));
   }
+  /* 이미 HTML 인 문구(요일 로테이션 <b> 등)에서 텍스트 구간의 숫자만 감싼다 */
+  function wrapHeroNums(html) {
+    return String(html === undefined || html === null ? '' : html)
+      .split(/(<[^>]+>)/).map(function (part) {
+        if (part.charAt(0) === '<') return part;
+        return part.replace(HERO_NUM_RE, function (m) {
+          return '<span class="hero__num">' + m + '</span>';
+        });
+      }).join('');
+  }
 
   function toast(msg, icon) {
     var el = document.getElementById('toast');
@@ -1706,9 +1716,9 @@
       var curated = isEn() ? HERO_COPY.en : HERO_COPY.ko;
       line.innerHTML = curated
         ? heroCopyHTML(curated)                          // 큐레이션 문구 (spotlight.json)
-        : t(HERO_DAY_KEYS[today.getDay()], {              // 없으면 요일별 로테이션
+        : wrapHeroNums(t(HERO_DAY_KEYS[today.getDay()], { // 없으면 요일별 로테이션
             n: open.length, ai: aiReady, high: highPrize, u: urgent.length
-          });
+          }));
     }
 
     var meta = document.getElementById('heroMeta');
