@@ -1927,6 +1927,45 @@
     var shown = Math.min(state.shown, total);
     host.innerHTML = list.slice(0, shown).map(cardHTML).join('');
     updateLoadMore(shown, total);
+    equalizeCardRows();
+  }
+
+  /* 같은 줄의 카드 높이 맞추기
+     CSS 그리드는 기본값(align-items: stretch)으로 아이템을 줄 높이만큼 늘리기 때문에,
+     한 카드의 '상세'를 펼치면 그 줄의 닫힌 카드 2장까지 같이 길어지며 아래가 텅 비었다.
+     그래서 그리드는 align-items: start 로 두고(styles.css .grid),
+     닫힌 카드끼리는 그 줄에서 가장 큰 닫힌 카드 높이를 min-height 로 맞춰 준다.
+     펼친 카드는 계산에서 빼서 혼자만 길어진다. */
+  function equalizeCardRows() {
+    var host = document.getElementById('cardsView');
+    if (!host) return;
+    var cards = [].slice.call(host.querySelectorAll('.card'));
+    var i, j, rect, top = null, row = [], rows = [], maxH, closed;
+    if (!cards.length) return;
+    for (i = 0; i < cards.length; i++) cards[i].style.minHeight = '';
+    for (i = 0; i < cards.length; i++) {
+      rect = cards[i].getBoundingClientRect();
+      if (top === null || Math.abs(rect.top - top) > 2) {
+        if (row.length) rows.push(row);
+        row = [];
+        top = rect.top;
+      }
+      row.push({ el: cards[i], h: rect.height });
+    }
+    if (row.length) rows.push(row);
+    for (i = 0; i < rows.length; i++) {
+      maxH = 0;
+      closed = [];
+      for (j = 0; j < rows[i].length; j++) {
+        if (rows[i][j].el.classList.contains('is-expanded')) continue;
+        closed.push(rows[i][j]);
+        if (rows[i][j].h > maxH) maxH = rows[i][j].h;
+      }
+      if (!closed.length || maxH < 1) continue;
+      for (j = 0; j < closed.length; j++) {
+        if (Math.abs(closed[j].h - maxH) > 0.5) closed[j].el.style.minHeight = maxH.toFixed(2) + 'px';
+      }
+    }
   }
 
   function updateLoadMore(shown, total) {
@@ -2589,6 +2628,7 @@
         b.textContent = expanded ? t('card.collapse') : t('card.expand');
       }
     });
+    equalizeCardRows();
   }
 
   /* 스포트라이트 카드 → 본문 그리드의 해당 카드로 이동해 상세를 연다
@@ -4124,6 +4164,18 @@
   }
 
   /* ---------------- boot ---------------- */
+  /* 카드 줄 높이 맞추기 — 창 폭이 바뀌거나 웹폰트가 늦게 와도 다시 맞춘다 */
+  var cardFitT = 0;
+  function initCardRowFit() {
+    window.addEventListener('resize', function () {
+      clearTimeout(cardFitT);
+      cardFitT = setTimeout(equalizeCardRows, 120);
+    });
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { equalizeCardRows(); });
+    }
+  }
+
   function boot() {
     var savedLang = readStore('lang', null);
     state.lang = savedLang === 'en' ? 'en' : 'ko';
@@ -4137,6 +4189,7 @@
     renderReviews();
     loadSpotlight();
     bind();
+    initCardRowFit();
     loadReviewsRemote();
     registerSW();
     trackEvent('page_view', pagePath());
@@ -4193,6 +4246,7 @@
       targetsDueSoon: function () { return targetsDueSoon().map(function (c) { return c.id; }); },
       jumpToContest: jumpToContest,
       applyRecords: applyRecords,
+      equalizeCardRows: equalizeCardRows,
       cardHTML: cardHTML,
       comma: comma,
       won: won,

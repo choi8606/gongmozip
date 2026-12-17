@@ -527,6 +527,9 @@ html[data-theme="dark"] .bar__toggle:hover { background: rgba(255, 255, 255, .09
 .grid {
   display: grid; gap: 14px; margin-top: 24px;
   grid-template-columns: minmax(0, 1fr);
+  /* 한 카드의 '상세'를 펼쳐도 같은 줄의 다른 카드가 같이 늘어나지 않게
+     아이템을 줄 높이에 맞춰 늘리지 않고 각자 내용 높이만큼만 차지한다 */
+  align-items: start;
 }
 
 .card {
