@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
   "sub_ko": "AI로 직접 만드는 공모전, 상금 큰 순",
   "sub_en": "AI-made contests, biggest prizes first",
-  "hero_ko": "AI 영화 1,000만,\n슬로건은 5분.",
-  "hero_en": "₩10M AI films,\nfive-minute slogans.",
+  "hero_ko": "AI로 만드는 상금,\n수천만 원까지.",
+  "hero_en": "Prizes made with AI,\nup to tens of millions.",
   "ids": [
     "88",
     "56",
-    "39",
+    "242",
     "93"
   ]
 }
