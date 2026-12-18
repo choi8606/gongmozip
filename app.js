@@ -341,6 +341,8 @@
       'board.rowAria': '{title} 상세 열기',
       'board.rowEdit': '수상 수정',
       'board.rowAward': '수상 기록',
+      'board.rowRemove': '빼기',
+      'board.rowRemoveAria': '{title} 찜·지원완료에서 빼기',
       'board.note': '이 기록은 현재 브라우저에만 저장돼요',
       'award.kicker': '수상 기록',
       'award.editKicker': '수상 기록 수정',
@@ -619,6 +621,8 @@
       'board.rowAria': 'Open {title}',
       'board.rowEdit': 'Edit award',
       'board.rowAward': 'Record award',
+      'board.rowRemove': 'Remove',
+      'board.rowRemoveAria': 'Remove {title} from saved and done',
       'board.note': 'This is stored in this browser only',
       'award.kicker': 'Award',
       'award.editKicker': 'Edit award',
@@ -788,6 +792,116 @@
   var dones = new Set((readStore('done', []) || []).map(String));
   var notes = readStore('notes', {}) || {};
 
+  /* ---------------- 찜·지원완료 스냅샷 (snapshots) ----------------
+     찜하거나 지원완료로 표시한 공모전의 가벼운 사본을 이 브라우저에 남겨 둔다.
+     공모전이 data/contests.json 에서 빠지거나 마감이 지나도 내 현황판(찜·지원완료 탭)에서
+     [마감] 배지와 함께 남아 수상 기록·빼기를 할 수 있게 하기 위해서다.
+       localStorage 'gongmoZip:v1:snapshots' = { [id]: { id, title, title_en, organizer,
+         organizer_en, deadline, prize, prize_en, official_url, category } } */
+  function snapshotOf(c) {
+    return {
+      id: String(c.id === undefined || c.id === null ? '' : c.id),
+      title: String(c.title || ''),
+      title_en: String(c.title_en || ''),
+      organizer: String(c.organizer || ''),
+      organizer_en: String(c.organizer_en || ''),
+      deadline: String(c.deadline || ''),
+      prize: String(c.prize || ''),
+      prize_en: String(c.prize_en || ''),
+      official_url: String(c.official_url || ''),
+      category: String(c.category || '')
+    };
+  }
+
+  function normalizeSnapshots(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Object.prototype.toString.call(raw) === '[object Array]') return out;
+    Object.keys(raw).forEach(function (k) {
+      var s = raw[k];
+      if (!s || typeof s !== 'object') return;
+      var id = String(s.id || k);
+      if (!id) return;
+      out[id] = snapshotOf({ id: id, title: s.title, title_en: s.title_en, organizer: s.organizer,
+        organizer_en: s.organizer_en, deadline: s.deadline, prize: s.prize, prize_en: s.prize_en,
+        official_url: s.official_url, category: s.category });
+    });
+    return out;
+  }
+
+  var snapshots = normalizeSnapshots(readStore('snapshots', {}));
+
+  function saveSnapshots() { return writeStore('snapshots', snapshots); }
+
+  /* 스냅샷으로 공모전 모양의 객체 — 목록에서 사라진 공모전을 현황판·수상에서 다룰 때 쓴다 */
+  function snapshotContest(s) {
+    var c = snapshotOf(s);
+    c._snapshot = true;
+    return c;
+  }
+
+  /* 목록(CONTESTS) 또는 스냅샷에서 찾는다 — 목록이 우선 */
+  function contestAny(id) {
+    var key = String(id === undefined || id === null ? '' : id);
+    var c = contestById(key);
+    if (c) return c;
+    return snapshots[key] ? snapshotContest(snapshots[key]) : null;
+  }
+
+  function rememberSnapshot(id) {
+    var key = String(id);
+    var c = contestById(key);
+    if (!c) return false;               // 목록에 없는 id 는 저장할 스냅샷이 없다
+    snapshots[key] = snapshotOf(c);
+    saveSnapshots();
+    return true;
+  }
+
+  /* 찜·지원완료·수상 어디에도 걸리지 않은 스냅샷을 정리한다 */
+  function pruneSnapshots() {
+    var changed = false;
+    Object.keys(snapshots).forEach(function (id) {
+      if (!targets.has(id) && !dones.has(id) && !awards[id]) { delete snapshots[id]; changed = true; }
+    });
+    if (changed) saveSnapshots();
+    return changed;
+  }
+
+  /* 로드 직후(그리고 시드 적용 뒤) 한 번:
+     · 찜·지원완료 중 현재 목록에 있는 공모전의 스냅샷을 채워 둔다(곧 마감·삭제돼도 남게)
+     · 목록에도 스냅샷에도 없는 고아 id 는 찜·지원완료에서 지운다
+     · 필요 없는 스냅샷은 정리한다 */
+  function syncSnapshotsWithData() {
+    if (!CONTESTS.length) return false;
+    var changedT = false, changedD = false, changedS = false;
+    function syncSet(set) {
+      var dirty = false;
+      Array.from(set).forEach(function (rawId) {
+        var id = String(rawId);
+        var c = contestById(id);
+        if (c) {
+          var snap = snapshotOf(c);
+          if (!snapshots[id] || JSON.stringify(snapshots[id]) !== JSON.stringify(snap)) {
+            snapshots[id] = snap;
+            changedS = true;
+          }
+        } else if (!snapshots[id]) {
+          set.delete(id);
+          dirty = true;
+        }
+      });
+      return dirty;
+    }
+    if (syncSet(targets)) changedT = true;
+    if (syncSet(dones)) changedD = true;
+    Object.keys(snapshots).forEach(function (id) {
+      if (!targets.has(id) && !dones.has(id) && !awards[id]) { delete snapshots[id]; changedS = true; }
+    });
+    if (changedT) saveTargets();
+    if (changedD) saveDones();
+    if (changedS) saveSnapshots();
+    return changedT || changedD || changedS;
+  }
+
   function saveTargets() { writeStore('target', Array.from(targets)); }
   function saveDones() { writeStore('done', Array.from(dones)); }
   function saveNotes() { writeStore('notes', notes); }
@@ -851,12 +965,15 @@
     Object.keys(awards).forEach(function (id) {
       var aw = awards[id];
       if (aw.custom) { out.push({ contest: customContest(id, aw), award: aw, custom: true }); return; }
-      var c = contestById(id);
+      /* 목록에 없어진 공모전도 찜·지원완료 스냅샷이 있으면 수상 기록을 그대로 보여 준다 */
+      var c = contestAny(id);
       if (c) out.push({ contest: c, award: aw, custom: false });
     });
     out.sort(function (a, b) {
       var da = a.custom ? Math.round(Date.parse(a.award.recordedAt) || 0) : parseDate(a.contest.deadline).getTime();
       var db = b.custom ? Math.round(Date.parse(b.award.recordedAt) || 0) : parseDate(b.contest.deadline).getTime();
+      if (!isFinite(da)) da = 0;
+      if (!isFinite(db)) db = 0;
       if (da !== db) return db - da;                       // 최근 마감·최근 기록이 위로
       return (b.award.prizeWon || 0) - (a.award.prizeWon || 0);
     });
@@ -885,16 +1002,27 @@
   }
   function won(n) { return '₩' + comma(n); }
 
-  /* 현황판 4칸 요약 */
+  /* 현황판 4칸 요약 — 찜·지원완료 수는 각 탭에 실제로 그려지는 행 수(활성 + 마감 스냅샷)와 같다 */
   function boardStats() {
     var aw = awardTotals();
     return {
-      target: targets.size,
-      done: dones.size,
+      target: boardCounts('target'),
+      done: boardCounts('done'),
       urgent: targetsDueSoon().length,
       awards: aw.count,
       prize: aw.prize
     };
+  }
+
+  /* 목록에서 지금 열려 있는(카드로 보이는) 찜·지원완료 수 — 히어로 한 줄 숫자 */
+  function openSavedCounts() {
+    var t = 0, d = 0;
+    var list = openContests();
+    for (var i = 0; i < list.length; i++) {
+      if (targets.has(list[i].id)) t++;
+      if (dones.has(list[i].id)) d++;
+    }
+    return { target: t, done: d };
   }
 
   /* ---------------- reviews (이용자 솔직 리뷰) ----------------
@@ -1723,8 +1851,10 @@
 
     var meta = document.getElementById('heroMeta');
     if (meta) {
+      /* 지금 접수 중인 공모전만 센다 — 목록에서 빠진 마감 공모전 id 가 숫자에 끼지 않게 */
+      var mineOpen = openSavedCounts();
       meta.innerHTML = t('hero.meta', {
-        n: open.length, u: urgent.length, t: targets.size, d: dones.size
+        n: open.length, u: urgent.length, t: mineOpen.target, d: mineOpen.done
       });
     }
     setText('dataDate', '2026-12-12');
@@ -2569,14 +2699,14 @@
 
   /* ---------------- actions ---------------- */
   function toggleTarget(id) {
-    if (targets.has(id)) { targets.delete(id); toast(t('toast.bookmarkOff')); }
-    else { targets.add(id); toast(t('toast.bookmarkOn'), 'bookmark'); }
+    if (targets.has(id)) { targets.delete(id); pruneSnapshots(); toast(t('toast.bookmarkOff')); }
+    else { targets.add(id); rememberSnapshot(id); toast(t('toast.bookmarkOn'), 'bookmark'); }
     saveTargets();
   }
 
   function toggleDone(id) {
-    if (dones.has(id)) { dones.delete(id); toast(t('toast.doneOff')); }
-    else { dones.add(id); toast(t('toast.doneOn'), 'check'); }
+    if (dones.has(id)) { dones.delete(id); pruneSnapshots(); toast(t('toast.doneOff')); }
+    else { dones.add(id); rememberSnapshot(id); toast(t('toast.doneOn'), 'check'); }
     saveDones();
   }
 
@@ -2954,16 +3084,26 @@
     '</button>';
   }
 
-  function bRowHTML(c, award) {
-    var custom = !!(award && award.custom);
+  function bRowHTML(c, award, expired) {
+    var custom = !!(award && award.custom) || !!c.custom;
     var dd = custom ? -1 : ddayOf(c.deadline);
     var meta;
+    var more = '';
     if (custom) {
       meta = '<span class="brow__tag">' + esc(t('award.customTag')) + '</span>' +
         (c.organizer ? '<span class="dot" aria-hidden="true">·</span>' +
           '<span class="brow__host">' + esc(c.organizer) + '</span>' : '');
+    } else if (expired) {
+      /* 마감됐거나 목록에서 빠진 공모전: 회색 마감 배지 · 마감일 · 분야, 아래 줄에 주최 · 상금 */
+      meta = '<span class="brow__closed">' + esc(t('dday.closed')) + '</span>' +
+        (c.deadline ? '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) : '') +
+        (c.category ? '<span class="dot" aria-hidden="true">·</span>' + esc(catLabelFor(c)) : '');
+      var bits = [];
+      if (pick(c, 'organizer')) bits.push(pick(c, 'organizer'));
+      if (pick(c, 'prize')) bits.push(prizeShort(c));
+      more = bits.join(' · ');
     } else {
-      meta = '<span class="brow__dd' + (dd >= 0 && dd <= 3 ? ' is-urgent' : '') + '">' +
+      meta = '<span class="brow__dd' + (dd < 0 ? ' brow__dd--closed' : (dd <= 3 ? ' is-urgent' : '')) + '">' +
         esc(dd >= 0 ? ddayLabel(c.deadline) : t('dday.closed')) + '</span>' +
         '<span class="dot" aria-hidden="true">·</span>' + esc(deadlineShort(c.deadline)) +
         '<span class="dot" aria-hidden="true">·</span>' + esc(catLabelFor(c));
@@ -2979,18 +3119,24 @@
     }
 
     var acts = '';
+    var onTrackerTab = boardTab === 'target' || boardTab === 'done';
     if (award) {
       acts += '<button type="button" class="brow__btn" data-baward="' + esc(c.id) + '">' + esc(t('board.rowEdit')) + '</button>';
-    } else if (boardTab === 'done') {
+    } else if (boardTab === 'done' || (expired && onTrackerTab)) {
       acts += '<button type="button" class="brow__btn brow__btn--award" data-baward="' + esc(c.id) + '">' +
         '<span aria-hidden="true">🏆</span> ' + esc(t('board.rowAward')) + '</button>';
     }
+    if (expired && onTrackerTab) {
+      acts += '<button type="button" class="brow__btn brow__btn--remove" data-bremove="' + esc(c.id) + '" aria-label="' +
+        esc(t('board.rowRemoveAria', { title: pick(c, 'title') })) + '">' + esc(t('board.rowRemove')) + '</button>';
+    }
 
-    return '<div class="brow' + (award ? ' has-award' : '') + '">' +
+    return '<div class="brow' + (expired ? ' brow--expired' : '') + (award ? ' has-award' : '') + '">' +
       '<button type="button" class="brow__open" data-bopen="' + esc(c.id) + '" aria-label="' +
         esc(t('board.rowAria', { title: pick(c, 'title') })) + '">' +
         '<span class="brow__title">' + esc(pick(c, 'title')) + '</span>' +
         '<span class="brow__meta">' + meta + '</span>' +
+        (more ? '<span class="brow__meta brow__meta--more" title="' + esc(more) + '">' + esc(more) + '</span>' : '') +
         awardBlock +
       '</button>' +
       (acts ? '<span class="brow__acts">' + acts + '</span>' : '') +
@@ -3005,21 +3151,63 @@
     '</div>';
   }
 
-  function boardRows() {
-    if (boardTab === 'target') {
-      return CONTESTS.filter(function (c) { return targets.has(c.id); })
-        .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+  /* 찜·지원완료 탭의 행 — 활성(지금 카드로 보이는 공모전)이 먼저, 마감·목록에서 빠진 공모전은 아래
+     (목록에 없는 공모전은 스냅샷으로 그린다) */
+  function boardRowEntries(tab) {
+    var set = tab === 'target' ? targets : (tab === 'done' ? dones : null);
+    var active = [], expired = [];
+    if (set) {
+      set.forEach(function (rawId) {
+        var id = String(rawId);
+        var c = contestById(id);
+        if (c) {
+          if (ddayOf(c.deadline) >= 0) active.push({ c: c, expired: false });
+          else expired.push({ c: c, expired: true });
+        } else if (snapshots[id]) {
+          expired.push({ c: snapshotContest(snapshots[id]), expired: true });
+        }
+      });
+      active.sort(function (a, b) {
+        var d = parseDate(a.c.deadline) - parseDate(b.c.deadline);
+        if (d !== 0) return d;
+        return (Number(b.c.prize_max) || 0) - (Number(a.c.prize_max) || 0);
+      });
+      expired.sort(function (a, b) {
+        var da = a.c.deadline ? parseDate(a.c.deadline).getTime() : 0;
+        var db = b.c.deadline ? parseDate(b.c.deadline).getTime() : 0;
+        if (db !== da) return db - da;                    // 최근 마감이 위로
+        return (Number(b.c.prize_max) || 0) - (Number(a.c.prize_max) || 0);
+      });
     }
-    if (boardTab === 'done') {
-      return CONTESTS.filter(function (c) { return dones.has(c.id); })
-        .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+    return { active: active, expired: expired };
+  }
+
+  function boardCounts(tab) {
+    var e = boardRowEntries(tab);
+    return e.active.length + e.expired.length;
+  }
+
+  function boardRows() {
+    if (boardTab === 'target' || boardTab === 'done') {
+      var e = boardRowEntries(boardTab);
+      return e.active.concat(e.expired).map(function (x) { return x.c; });
     }
     return awardEntries().map(function (e) { return e.contest; });
   }
 
   function boardListHTML() {
-    var list = boardRows();
-    if (!list.length) return bEmptyHTML(boardTab);
+    var entries;
+    if (boardTab === 'target' || boardTab === 'done') {
+      var e = boardRowEntries(boardTab);
+      entries = e.active.concat(e.expired);
+    } else {
+      entries = awardEntries().map(function (x) {
+        var c = x.contest;
+        var exp = !x.custom && (!!c._snapshot || !c.deadline || ddayOf(c.deadline) < 0);
+        return { c: c, expired: exp };
+      });
+    }
+    if (!entries.length) return bEmptyHTML(boardTab);
     var sum = '';
     if (boardTab === 'award') {
       var aw = awardTotals();
@@ -3027,7 +3215,7 @@
         esc(aw.prize ? t('board.summary', { n: aw.count, prize: won(aw.prize) })
                      : t('board.summaryNone', { n: aw.count })) + '</p>';
     }
-    return sum + list.map(function (c) { return bRowHTML(c, awardOf(c.id)); }).join('');
+    return sum + entries.map(function (en) { return bRowHTML(en.c, awardOf(en.c.id), en.expired); }).join('');
   }
 
   /* ---------------- 수상 기록 바로가기 (수상·성과 탭) ----------------
@@ -3038,8 +3226,8 @@
   var awardPickQuery = '';
 
   function doneList() {
-    return CONTESTS.filter(function (c) { return dones.has(c.id); })
-      .sort(function (a, b) { return parseDate(a.deadline) - parseDate(b.deadline); });
+    var e = boardRowEntries('done');
+    return e.active.concat(e.expired).map(function (x) { return x.c; });
   }
 
   /* 지원완료한 공모전(기록 여부와 상관없이) — 고르는 시트의 기본 목록 */
@@ -3186,6 +3374,22 @@
     if (list && typeof list.scrollTop === 'number') list.scrollTop = 0;
   }
 
+  /* 현황판의 [마감] 행에서 「빼기」 — 지금 보고 있는 탭(찜 · 지원완료)에서만 뺀다 */
+  function removeBoardRow(id) {
+    var key = String(id === undefined || id === null ? '' : id);
+    if (!key) return false;
+    if (boardTab === 'target') {
+      if (targets.delete(key)) { saveTargets(); pruneSnapshots(); toast(t('toast.bookmarkOff')); }
+    } else if (boardTab === 'done') {
+      if (dones.delete(key)) { saveDones(); pruneSnapshots(); toast(t('toast.doneOff')); }
+    } else {
+      return false;
+    }
+    render();
+    if (isBoardOpen()) renderBoard();
+    return true;
+  }
+
   function openBoard(tab) {
     if (tab) boardTab = (tab === 'done' || tab === 'award') ? tab : 'target';
     boardMsg('');
@@ -3287,7 +3491,7 @@
     var subEl = document.getElementById('awardSub');
     if (!subEl) return;
     if (awardSheetCustom()) { subEl.textContent = t('award.customSub'); return; }
-    var c = awardTarget ? contestById(awardTarget) : null;
+    var c = awardTarget ? contestAny(awardTarget) : null;
     if (!c) { subEl.textContent = ''; return; }
     subEl.textContent = t('award.sub', { deadline: deadlineShort(c.deadline), cat: catLabelFor(c) });
   }
@@ -3297,7 +3501,7 @@
     var d = awardEl();
     if (!d) return false;
     var ex = awardTarget ? awardOf(awardTarget) : null;
-    var c = custom ? null : (awardTarget ? contestById(awardTarget) : null);
+    var c = custom ? null : (awardTarget ? contestAny(awardTarget) : null);
 
     var titleEl = document.getElementById('awardTitle');
     if (titleEl) titleEl.textContent = custom ? t('award.customHeading') : pick(c, 'title');
@@ -3329,7 +3533,8 @@
 
   function openAward(id) {
     var key = String(id === undefined || id === null ? '' : id);
-    var c = contestById(key);
+    /* 목록에 없어진 공모전도 스냅샷이 있으면 그 공모전의 수상으로 기록·수정한다 */
+    var c = contestAny(key);
     var ex = awardOf(key);
     if (!c && !(ex && ex.custom)) return false;     // 모르는 id — 빈 시트를 열지 않는다
     awardTarget = key;
@@ -3439,7 +3644,11 @@
     notes = (data.notes && typeof data.notes === 'object' && Object.prototype.toString.call(data.notes) !== '[object Array]')
       ? data.notes : {};
     awards = normalizeAwards(data.awards || {});
+    if (data.snapshots && typeof data.snapshots === 'object' && Object.prototype.toString.call(data.snapshots) !== '[object Array]') {
+      snapshots = normalizeSnapshots(data.snapshots);
+    }
     saveTargets(); saveDones(); saveNotes(); saveAwards();
+    syncSnapshotsWithData();          // 찜·지원완료의 스냅샷을 채우고, 고아 id 는 정리한다
     render();
     if (isBoardOpen()) renderBoard();
     return true;
@@ -3514,12 +3723,16 @@
     var boardListEl = document.getElementById('boardList');
     if (boardListEl) {
       boardListEl.addEventListener('click', function (e) {
+        var rm = e.target && e.target.closest ? e.target.closest('[data-bremove]') : null;
+        if (rm) { removeBoardRow(rm.getAttribute('data-bremove')); return; }
         var edit = e.target && e.target.closest ? e.target.closest('[data-baward]') : null;
         if (edit) { openAward(edit.getAttribute('data-baward')); return; }
         var open = e.target && e.target.closest ? e.target.closest('[data-bopen]') : null;
         if (!open) return;
         var oid = open.getAttribute('data-bopen');
-        // 목록에 없는 직접 입력 수상은 갈 카드가 없다 → 행을 누르면 수상 수정이 열린다
+        // 마감됐거나 목록에서 빠진 공모전, 직접 입력 수상은 갈 카드가 없다 → 행을 누르면 수상 기록/수정이 열린다
+        var live = contestById(oid);
+        if (!live || ddayOf(live.deadline) < 0) { openAward(oid); return; }
         if (!jumpToContest(oid)) openAward(oid);
       });
     }
@@ -4213,6 +4426,9 @@
       spotlightConfig: function () { return SPOTLIGHT; },
       calendarList: function () { return calendarScopeList(); },
       saved: function () { return { targets: Array.from(targets), dones: Array.from(dones) }; },
+      snapshots: function () { return snapshots; },
+      boardCounts: boardCounts,
+      removeBoardRow: removeBoardRow,
       awards: function () { return awards; },
       awardOf: awardOf,
       normalizeAwards: normalizeAwards,
@@ -4294,6 +4510,7 @@
 
     loadData().then(function () {
       state.month = new Date(today.getFullYear(), today.getMonth(), 1);
+      syncSnapshotsWithData();      // 기존 찜·지원완료 스냅샷 채우기 · 고아 id 정리
       render();
       openSharedContest();          // ?contest=39 공유 링크로 들어온 경우
     }).catch(function (err) {

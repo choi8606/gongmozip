@@ -1597,6 +1597,25 @@ html[data-theme="dark"] .brow__open:hover { background: var(--surface-3); }
 html[data-theme="dark"] .brow__btn:hover { background: var(--surface-3); }
 .brow__btn--award { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
 .brow__btn--award:hover { background: var(--gold-soft); color: var(--gold); filter: brightness(.98); }
+.brow__btn--remove { color: var(--muted); }
+.brow__btn--remove:hover { color: var(--danger); border-color: var(--hair-strong); }
+
+/* 마감(목록에서 빠졌거나 기한이 지난) 찜·지원완료 행 — 조금 담담한 톤 + 회색 마감 배지 */
+.brow--expired .brow__open { opacity: .74; }
+.brow--expired .brow__open:hover,
+.brow--expired .brow__open:focus-visible { opacity: 1; }
+.brow__closed,
+.brow__dd.brow__dd--closed {
+  flex: 0 0 auto; display: inline-flex; align-items: center;
+  height: 17px; padding: 0 6px; border-radius: var(--r-pill);
+  background: var(--surface-3); color: var(--muted);
+  font-size: 10px; font-weight: 700; letter-spacing: .01em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.brow__meta--more {
+  display: block; font-size: 11px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
 .bempty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 46px 16px 42px; }
 .bempty__ico { font-size: 26px; opacity: .5; }
