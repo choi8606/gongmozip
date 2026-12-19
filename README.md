@@ -123,6 +123,7 @@ git push -u origin main
 - 프로젝트: `gongmozip` — `https://ivihcewzvcqurvmqwgqv.supabase.co` (publishable key 는 `app.js` 안에 그대로 둡니다. 브라우저에 실려도 되는 공개 키이고 권한은 RLS 가 정합니다.)
 - `gongmozip_reviews` (`id`, `created_at`, `rating` int2, `nickname`, `body`) — RLS: public `SELECT`·`INSERT`. 리뷰 저장은 `POST /rest/v1/gongmozip_reviews`(`Prefer: return=representation`), 조회는 최신순 `GET`. 로컬(localStorage) 저장본과 합쳐 보여주고, 서버 id 를 기억해 같은 리뷰가 두 번 보이지 않게 합니다. **DELETE 정책은 열지 않았으므로** 삭제는 그 브라우저 저장본에서만 됩니다.
 - `gongmozip_events` (`id` int8, `created_at`, `event_type`, `target`) — RLS: public `INSERT` 만. `page_view`·`detail_open`·`official_click`·`share_click`·`pwa_install` 를 fire-and-forget 으로 기록하며, IP·이름 같은 개인정보는 보내지 않습니다.
+  - 방문자·기기 구분은 `target` 문자열에 덧붙입니다(테이블에 컬럼을 추가하지 않음): `page_view` 는 `/?v=<8자>&d=m`, 그 밖의 이벤트는 `<원래target>|v=<8자>|d=m`. `v` 는 `localStorage` `gongmoZip:v1:visitorId` 에 최초 1회 만드는 익명 랜덤 8자, `d` 는 `m`(모바일) / `p`(PC). 검색 크롤러 UA 는 이벤트를 보내지 않습니다.
 - 네트워크가 막힌 화면(미니앱 미리보기)에서는 요청만 조용히 실패하고 localStorage 만으로 동작합니다.
 - 확인용 스크립트: `python3 scratch/check_supabase.py` (테스트 리뷰 1건을 실제로 저장하므로, 출력된 `REVIEW_ID` 를 대시보드에서 지워야 합니다.)
 
@@ -239,7 +240,7 @@ python3 -m http.server 8000
 ## 🔐 저장되는 것 / 저장되지 않는 것
 
 - **저장됨(이 브라우저만):** 찜 목록, 지원 완료 표시, 공모전별 메모, 테마 선택
-  - 키: `gongmoZip:v1:target`, `gongmoZip:v1:done`, `gongmoZip:v1:notes`, `gongmoZip:v1:awards`, `gongmoZip:v1:theme`, `gongmoZip:v1:lang`
+  - 키: `gongmoZip:v1:target`, `gongmoZip:v1:done`, `gongmoZip:v1:notes`, `gongmoZip:v1:awards`, `gongmoZip:v1:theme`, `gongmoZip:v1:lang`, `gongmoZip:v1:visitorId`(익명 랜덤 8자 방문자 ID)
   - 수상 기록: `gongmoZip:v1:awards` = `{ [contestId]: { rank, prizeWon, memo, recordedAt } }`
   - 직접 입력한 수상(목록에 없는 공모전): 같은 키에 `{ custom: true, title, host, rank, prizeWon, memo, recordedAt }` (id 는 `custom_<timestamp>`)
 - **저장 안 됨:** 계정, 이름, 연락처, 방문 기록. 서버도 없습니다(정적 호스팅).

@@ -1045,7 +1045,9 @@
        · gongmozip_reviews : public SELECT · INSERT  (id, created_at, rating, nickname, body)
        · gongmozip_events  : public INSERT           (id, created_at, event_type, target)
      publishable key 는 브라우저에 실려도 되는 공개 키이고(권한은 RLS 가 정한다),
-     개인정보(IP·이름·이메일·기기 정보)는 어디에도 보내지 않는다.
+     개인정보(IP·이름·이메일·기기 정보 원본)는 어디에도 보내지 않는다.
+     이벤트에는 이 브라우저에만 저장되는 익명 랜덤 방문자 ID(8자)와 모바일/PC 구분만
+     target 문자열에 덧붙인다 (아래 encodeEventTarget 참고).
      미리보기 미니앱처럼 네트워크가 막힌 화면에서는 모든 요청이 조용히 실패하고
      localStorage 만으로 그대로 동작한다. */
   var SUPABASE_URL = 'https://ivihcewzvcqurvmqwgqv.supabase.co';
@@ -1057,17 +1059,91 @@
     return { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
   }
 
+  /* ---------------- 익명 방문자 ID · 기기 구분 ----------------
+     gongmozip_events 테이블에는 event_type·target 두 칸만 있고, 앱에 스키마를 바꿀 권한이
+     없으므로 target 문자열 끝에 방문자·기기 정보를 일관된 형식으로 덧붙인다.
+       · page_view      → "/?v=<8자>&d=m"   (경로에 ?v=..&d=.. 쿼리로 붙임, 이미 ?가 있으면 &)
+       · 그 밖의 이벤트 → "<원래target>|v=<8자>|d=<m|p>"  (target이 비면 "v=..|d=..")
+       d=m 모바일(뷰포트 ≤ 768px 또는 모바일 UA), d=p PC·기타.
+     v 는 localStorage 'gongmoZip:v1:visitorId' 에 최초 1회 만든 익명 랜덤 8자(소문자·숫자)이고
+     개인을 식별하는 정보는 전혀 담지 않는다. 검색 크롤러 UA 는 이벤트를 보내지 않는다. */
+  var VISITOR_KEY = 'gongmoZip:v1:visitorId';
+  var VISITOR_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+  var VISITOR_RE = /^[a-z0-9]{8,12}$/;
+  var CRAWLER_RE = /Googlebot|bingbot|Yeti|NaverBot|Daumoa|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|facebookexternalhit|Twitterbot|Discordbot|Slackbot|TelegramBot|Embedly|Iframely|AdsBot-Google|Mediapartners-Google|Google-InspectionTool/i;
+  var visitorIdCache = '';
+
+  function randomVisitorId() {
+    var out = '', i;
+    try {
+      if (typeof crypto !== 'undefined' && crypto && crypto.getRandomValues && typeof Uint8Array !== 'undefined') {
+        var buf = new Uint8Array(8);
+        crypto.getRandomValues(buf);
+        for (i = 0; i < 8; i++) out += VISITOR_ALPHABET.charAt(buf[i] % VISITOR_ALPHABET.length);
+        return out;
+      }
+    } catch (e) { out = ''; }
+    for (i = 0; i < 8; i++) out += VISITOR_ALPHABET.charAt(Math.floor(Math.random() * VISITOR_ALPHABET.length));
+    return out;
+  }
+
+  function visitorId() {
+    if (visitorIdCache) return visitorIdCache;
+    var stored = '';
+    try { stored = String(localStorage.getItem(VISITOR_KEY) || ''); } catch (e) { stored = ''; }
+    if (!VISITOR_RE.test(stored)) {
+      stored = randomVisitorId();
+      try { localStorage.setItem(VISITOR_KEY, stored); } catch (e) { /* 저장소가 막힌 화면: 이번 실행 동안만 유지 */ }
+    }
+    visitorIdCache = stored;
+    return stored;
+  }
+
+  function userAgentString() {
+    try {
+      return (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    } catch (e) { return ''; }
+  }
+
+  function isCrawler() {
+    var ua = userAgentString();
+    return !!ua && CRAWLER_RE.test(ua);
+  }
+
+  function deviceKind() {
+    var ua = userAgentString();
+    try {
+      if (/Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|Opera Mini/i.test(ua)) return 'm';
+      if (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && Number(navigator.maxTouchPoints) > 1) return 'm';  // iPad(데스크톱 모드)
+      var w = (typeof window !== 'undefined' && window) ? Number(window.innerWidth) : 0;
+      if (w > 0 && w <= 768) return 'm';
+    } catch (e) { /* 기본값 */ }
+    return 'p';
+  }
+
+  function encodeEventTarget(type, target) {
+    var base = (target == null) ? '' : String(target);
+    var v = visitorId();
+    var d = deviceKind();
+    if (type === 'page_view') {
+      return base + (base.indexOf('?') === -1 ? '?' : '&') + 'v=' + v + '&d=' + d;
+    }
+    return (base ? base + '|' : '') + 'v=' + v + '|d=' + d;
+  }
+
   /* 이벤트 기록 — fire-and-forget. 실패해도 화면·동작에는 아무 영향이 없다. */
   function trackEvent(type, target) {
     if (!type) return;
+    if (isCrawler()) return;            // 검색 크롤러(Googlebot·Yeti 등)는 방문 통계에서 제외
     try {
+      var finalTarget = encodeEventTarget(type, target);
       var head = sbHeaders();
       head['Content-Type'] = 'application/json';
       head['Prefer'] = 'return=minimal';
       fetch(SB_EVENTS, {
         method: 'POST',
         headers: head,
-        body: JSON.stringify({ event_type: String(type), target: target == null ? '' : String(target) }),
+        body: JSON.stringify({ event_type: String(type), target: finalTarget == null ? '' : String(finalTarget) }),
         keepalive: true
       }).catch(function () { /* 조용히 무시 */ });
     } catch (e) { /* 네트워크가 막힌 화면 */ }
