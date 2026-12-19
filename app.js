@@ -2070,8 +2070,10 @@
     var host = document.getElementById('cardsView');
     if (!host) return;
     var cards = [].slice.call(host.querySelectorAll('.card'));
-    var i, j, rect, top = null, row = [], rows = [], maxH, closed;
+    var i, j, rect, top = null, row = [], rows = [], maxH, closed, prevH = [];
     if (!cards.length) return;
+    /* 상세를 펼치기 전 높이를 기억해 둔다 — 펼친 카드 옆의 닫힌 카드는 그대로 유지 */
+    for (i = 0; i < cards.length; i++) prevH.push(cards[i].getBoundingClientRect().height);
     for (i = 0; i < cards.length; i++) cards[i].style.minHeight = '';
     for (i = 0; i < cards.length; i++) {
       rect = cards[i].getBoundingClientRect();
@@ -2080,20 +2082,22 @@
         row = [];
         top = rect.top;
       }
-      row.push({ el: cards[i], h: rect.height });
+      row.push({ el: cards[i], h: rect.height, prev: prevH[i] });
     }
     if (row.length) rows.push(row);
     for (i = 0; i < rows.length; i++) {
       maxH = 0;
       closed = [];
+      var hasExpanded = false;
       for (j = 0; j < rows[i].length; j++) {
-        if (rows[i][j].el.classList.contains('is-expanded')) continue;
+        if (rows[i][j].el.classList.contains('is-expanded')) { hasExpanded = true; continue; }
         closed.push(rows[i][j]);
         if (rows[i][j].h > maxH) maxH = rows[i][j].h;
       }
       if (!closed.length || maxH < 1) continue;
       for (j = 0; j < closed.length; j++) {
-        if (Math.abs(closed[j].h - maxH) > 0.5) closed[j].el.style.minHeight = maxH.toFixed(2) + 'px';
+        var keep = hasExpanded ? Math.max(maxH, closed[j].prev || 0) : maxH;
+        if (Math.abs(closed[j].h - keep) > 0.5) closed[j].el.style.minHeight = keep.toFixed(2) + 'px';
       }
     }
   }
