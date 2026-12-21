@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
-  "sub_ko": "AI로 직접 만드는 공모전, 상금 큰 순",
-  "sub_en": "AI-made contests, biggest prizes first",
-  "hero_ko": "종이 한 장에\n천만 원이 걸렸다.",
-  "hero_en": "₩10M for\none paper design.",
+  "sub_ko": "AI 웹앱 해커톤부터 3줄 동화까지, 이번 주 찐 추천",
+  "sub_en": "From an AI web-app hackathon to a 3-line tale — this week's picks",
+  "hero_ko": "AI와 만든 웹앱,\n상금이 걸렸다.",
+  "hero_en": "Build with AI,\nwin real prizes.",
   "ids": [
-    "88",
-    "56",
-    "242",
-    "93"
+    "271",
+    "59",
+    "192",
+    "88"
   ]
 }

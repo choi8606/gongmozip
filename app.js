@@ -1933,7 +1933,7 @@
         n: open.length, u: urgent.length, t: mineOpen.target, d: mineOpen.done
       });
     }
-    setText('dataDate', '2026-12-20');
+    setText('dataDate', '2026-12-21');
   }
 
   /* ---------------- card ---------------- */
