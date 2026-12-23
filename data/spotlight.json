@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
   "sub_ko": "AI 웹앱 해커톤부터 3줄 동화까지, 이번 주 찐 추천",
   "sub_en": "From an AI web-app hackathon to a 3-line tale — this week's picks",
-  "hero_ko": "AI로 광고 만들면\n천만 원이 걸린다.",
-  "hero_en": "Make an AI ad,\nwin ₩10 million.",
+  "hero_ko": "웹툰·소설·전시에\nAR 해커톤까지.",
+  "hero_en": "Webtoons, art —\nplus an AR hackathon.",
   "ids": [
     "271",
     "59",
