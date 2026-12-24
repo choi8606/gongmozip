@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
   "sub_ko": "AI 웹앱 해커톤부터 3줄 동화까지, 이번 주 찐 추천",
   "sub_en": "From an AI web-app hackathon to a 3-line tale — this week's picks",
-  "hero_ko": "웹툰·소설·전시에\nAR 해커톤까지.",
-  "hero_en": "Webtoons, art —\nplus an AR hackathon.",
+  "hero_ko": "그림책·영화제에\nAI 굿즈까지.",
+  "hero_en": "Books & film, plus\nAI goods contest.",
   "ids": [
     "271",
     "59",
