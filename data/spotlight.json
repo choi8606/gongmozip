@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
   "sub_ko": "AI 웹앱 해커톤부터 3줄 동화까지, 이번 주 찐 추천",
   "sub_en": "From an AI web-app hackathon to a 3-line tale — this week's picks",
-  "hero_ko": "AI 작곡·영상에\n스토리까지.",
-  "hero_en": "AI music, video,\nand stories too.",
+  "hero_ko": "12월 31일에\n52개가 끝난다.",
+  "hero_en": "52 contests end\non Dec 31.",
   "ids": [
     "271",
     "59",
