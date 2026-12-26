@@ -122,8 +122,22 @@ git push -u origin main
 
 - 프로젝트: `gongmozip` — `https://ivihcewzvcqurvmqwgqv.supabase.co` (publishable key 는 `app.js` 안에 그대로 둡니다. 브라우저에 실려도 되는 공개 키이고 권한은 RLS 가 정합니다.)
 - `gongmozip_reviews` (`id`, `created_at`, `rating` int2, `nickname`, `body`) — RLS: public `SELECT`·`INSERT`. 리뷰 저장은 `POST /rest/v1/gongmozip_reviews`(`Prefer: return=representation`), 조회는 최신순 `GET`. 로컬(localStorage) 저장본과 합쳐 보여주고, 서버 id 를 기억해 같은 리뷰가 두 번 보이지 않게 합니다. **DELETE 정책은 열지 않았으므로** 삭제는 그 브라우저 저장본에서만 됩니다.
-- `gongmozip_events` (`id` int8, `created_at`, `event_type`, `target`) — RLS: public `INSERT` 만. `page_view`·`detail_open`·`official_click`·`share_click`·`pwa_install` 를 fire-and-forget 으로 기록하며, IP·이름 같은 개인정보는 보내지 않습니다.
-  - 방문자·기기 구분은 `target` 문자열에 덧붙입니다(테이블에 컬럼을 추가하지 않음): `page_view` 는 `/?v=<8자>&d=m`, 그 밖의 이벤트는 `<원래target>|v=<8자>|d=m`. `v` 는 `localStorage` `gongmoZip:v1:visitorId` 에 최초 1회 만드는 익명 랜덤 8자, `d` 는 `m`(모바일) / `p`(PC). 검색 크롤러 UA 는 이벤트를 보내지 않습니다.
+- `gongmozip_events` (`id` int8, `created_at`, `event_type`, `target`) — RLS: public `INSERT` 만(스키마·컬럼은 그대로). 아래 이벤트를 `fire-and-forget`(`fetch` + `keepalive:true`)으로 기록합니다. **IP·이름·이메일·정확한 위치·기기 지문·쿠키는 보내지 않습니다.** UA 원문도 저장하지 않고 OS·브라우저 이름으로만 줄여 보냅니다.
+  - **방문자·기기 구분(모든 이벤트 공통):** `v=<8자>`(익명 랜덤 방문자 ID, `localStorage` `gongmoZip:v1:visitorId`), `d=<m|p>`(모바일/PC). `page_view` 는 쿼리처럼 `?v=..&d=..`, 다른 이벤트는 `|<원래target>|v=..|d=..` 로 `target` 끝에 덧붙입니다.
+  - `page_view` — `/<경로>?v=<8>&d=<m|p>&ref=<유입>&env=<os-br>&lang=<2자>&new=<1|0>&land=<경로>`
+    - `ref` 유입: `direct` · `naver` · `google` · `daum` · `instagram` · `threads` · `kakao` · `twitter` · `youtube` · `facebook` · `gongmozip`(사이트 안 이동) 또는 도메인명 (`utm_source` 가 있으면 그 값을 우선 정규화)
+    - `env` 기기·브라우저: `ios-safari` · `ios-insta` · `ios-kakao` · `and-chrome` · `and-kakao` · `and-naver` · `win-chrome` · `mac-safari` · `other` 등 (`<os>-<browser|in-app>`)
+    - `lang` 언어 앞 2자(`ko`·`en`·`ja`…), `new=1` 그 브라우저의 첫 방문(방문자 ID 를 처음 만든 순간), `land` 첫 착지 경로(`/` 또는 `/?contest=171`)
+  - `search` — `<검색어(소문자, 2~40자)>|v=..|d=..` · 검색창 입력이 **1.5초 멈췄을 때만** 전송, 직전과 같은 검색어·1자 이하는 보내지 않음. 인기 검색어 집계용
+  - `filter` — `k=<kind>|val=<값>|v=..|d=..` · 사용자가 실제로 바꿀 때만: `cat`(분야) · `effort`(난이도) · `prize`(상금) · `elig`(자격) · `sort`(정렬) · `status`(전체/내 찜/지원완료) · `ai`(AI 최적 on/off) · `cal`(캘린더 전체/내 일정만) · `view`(cards/calendar/board) · `reset`(필터 초기화)
+  - `dwell` — `sec=<정수>|v=..|d=..` · 화면이 숨겨지거나(`visibilitychange`) 떠날 때(`pagehide`/`beforeunload`) 그때까지 쌓인 **보고 있던 시간(초)**. 1초 이상이고 직전 전송과 다를 때만
+  - `scroll_depth` — `p=<25|50|75|100>|v=..|d=..` · 페이지 방문당 각 단계 1회만
+  - `bookmark_add` · `bookmark_remove` · `done_add` · `done_remove` — `<공모전id>|v=..|d=..` (찜·지원완료 추가/제거, 내 현황판의 `빼기` 포함)
+  - `detail_open` · `official_click` · `ics_click`(D-1 알림 파일) · `share_click` — `<공모전id>`(공유는 `contest:<id>` / `site`)|v=..|d=..
+  - `donate_open`(`modal`) · `donate_copy`(`account`, 계좌번호 복사 성공 시) · `review_open`(`fab`) · `contact_click`(`email`, 푸터 문의 메일) — `<라벨>|v=..|d=..`
+  - `setting` — `k=<theme|lang>|val=<값>|v=..|d=..` · 테마·언어 전환
+  - `load_more` — `n=<지금까지 보인 카드 수>|v=..|d=..` · `pwa_install` — `prompt`/`installed`
+  - **테스트·봇 오염 차단:** `file://`, `localhost`·`127.0.0.1`·사설망·`.local`/`.test` 호스트, URL 에 `?notrack=1`, `navigator.webdriver === true`(자동화), 검색 크롤러/Headless UA 는 어떤 이벤트도 보내지 않습니다. 그래서 `python3 -m http.server` 로컬 미리보기나 Playwright 점검은 Supabase 에 한 줄도 남기지 않습니다. (실제 배포 검증은 가짜 공개 도메인 + Supabase 요청 가로채기로 했습니다 — `scratch/gmz_track_check.py`)
 - 네트워크가 막힌 화면(미니앱 미리보기)에서는 요청만 조용히 실패하고 localStorage 만으로 동작합니다.
 - 확인용 스크립트: `python3 scratch/check_supabase.py` (테스트 리뷰 1건을 실제로 저장하므로, 출력된 `REVIEW_ID` 를 대시보드에서 지워야 합니다.)
 
@@ -243,7 +257,7 @@ python3 -m http.server 8000
   - 키: `gongmoZip:v1:target`, `gongmoZip:v1:done`, `gongmoZip:v1:notes`, `gongmoZip:v1:awards`, `gongmoZip:v1:theme`, `gongmoZip:v1:lang`, `gongmoZip:v1:visitorId`(익명 랜덤 8자 방문자 ID)
   - 수상 기록: `gongmoZip:v1:awards` = `{ [contestId]: { rank, prizeWon, memo, recordedAt } }`
   - 직접 입력한 수상(목록에 없는 공모전): 같은 키에 `{ custom: true, title, host, rank, prizeWon, memo, recordedAt }` (id 는 `custom_<timestamp>`)
-- **저장 안 됨:** 계정, 이름, 연락처, 방문 기록. 서버도 없습니다(정적 호스팅).
+- **저장 안 됨:** 계정, 이름, 연락처, 정확한 위치. 정적 호스팅이라 서버가 없고, 리뷰(`gongmozip_reviews`)와 **익명 방문·행동 통계**(`gongmozip_events`)만 Supabase 공유 저장소로 보냅니다. 통계에는 위의 `event_type`·`target`(익명 방문자 ID·기기·유입·검색어·체류 초 등)만 담기고 IP·이름·이메일·기기 지문은 담지 않습니다. 로컬 미리보기·자동화(`?notrack=1`, `webdriver`, `localhost`)에서는 아무것도 보내지 않습니다.
 - 브라우저 데이터를 지우면 찜·메모·수상 기록도 함께 사라집니다. 기기 간 동기화는 없습니다(현황판에 안내만 두고, 별도 백업 파일 기능은 쓰지 않습니다).
 
 ---
@@ -293,6 +307,8 @@ python3 -m http.server 8000
 
 * `app.js` / `sw.js` 문법 검사(esprima), `manifest.json`·`contests.json` JSON 파싱 검사
 * `.test/harness.js` — 최소 DOM 셰임 위에서 **실제 app.js 를 그대로 실행**해 카드/캘린더 렌더, 카테고리·상태·난이도·상금·**응모 자격** 필터, 검색, **6가지 정렬(추천·인기·최신·마감임박·상금·AI)**, **최신순 id 내림차순·`added_at` 우선**, **필터 칩 인라인 SVG 6개(13×13 · currentColor · 이모지 0)**·**KO↔EN 전환 뒤에도 SVG 유지**, **캘린더 빈 달 안내의 리본·체크 인라인 SVG(KO/EN)**, **찜·완료 토스트 아이콘 삽입**, 찜·지원완료·메모 localStorage 저장, 테마 전환, **KO↔EN 전환(영문 검색 포함)**, 후원 모달, **카드 하단 공고·공식링크 미공개 상태**, **자격 배지**, **데이터 무결성(필수 필드)**, **포털 링크·표기 0건**, **상단 내비 하이라이트 독점**, **내 현황 = 본문 페이지 뷰(히어로·툴바·목록 숨김·복귀 시 복원)**, **캘린더 [내 일정만] 필터·파란 점**, **.ics 생성기 유효성**, **D-1 버튼·배너**, **찜·완료 SVG 아이콘**, **플로팅 리뷰 버튼→모달 열기/닫기·모달 안 안내·FAB 개수**, **카드/공모집 공유(share·clipboard·막힌 환경)**, **D-1 종 아이콘(📅 제거)**, **내 현황판 4칸 요약·3탭·빈 상태**, **수상 기록 저장/수정/삭제(recordedAt 유지·빈 상명 거부)**, **카드 🏆 배지·상세 안 수상 버튼**, **수상 바로 기록(수상·성과 탭 CTA · 검색 시트 · 0건에도 열림 · 지원완료 행 버튼)**·**공모집 전체 검색(제목/주최 · 40행 상한 · 결과 없음 안내)**·**직접 입력 수상 저장 → 다시 읽기 → 수정 → 삭제(custom 항목·제목 필수·recordedAt 유지)**, **카드 액션 줄은 어떤 상태에서도 한 줄**, **AI 최적은 내 찜·지원완료·캘린더 상태 유지**,  **현황판·수상 KO/EN 문구**, **완료 표기 = 지원완료(옛 표기 `응모 완료` 0)**, **상단 내비 순서(전체 · 내 찜 · 지원완료 · 캘린더 · 내 현황)·내비/제목 트로피 0** 까지 **정적 + 런타임 162개 점검 통과(오류 0)**
+* `.test/harness.js` 익명 행동 분석 확장 점검 — 유입·환경 라벨(기기 6종·유입 10종), `page_view` 확장 필드(`v`·`d`·`ref`·`env`·`lang`·`new`·`land`), 오염 차단(`notrack`·`webdriver`·`localhost`·`file`·Googlebot·HeadlessChrome), `filter`/`setting` `k=..|val=..`, 검색 이벤트(2자 이상·직전 중복 방지·40자), `bookmark_add/remove`·`done_add/remove`·`donate_open/copy`·`review_open`, `dwell` 누적 초, `scroll_depth` 25/50/75/100 각 1회 — **추가 점검 모두 통과**
+* `scratch/gmz_track_check.py` — 실제 크로미움(가짜 공개 도메인 `gmzverify.example` + Supabase 요청 가로채기, 실제 서버 무오염): 위 이벤트가 실제 클릭·입력·스크롤·`visibilitychange`/`pagehide` 에서 의도한 `target` 으로 나가는지, `?notrack=1`·`webdriver=true` 에서 0건인지, 재방문 `new=0`·`ref=direct`, 실제 `gongmozip_events` 최대 id 변화 없음 — **29개 통과**
 * `scratch/check_board.py` — 실제 크로미움: 390 라이트/다크·320·1200 에서 **내 현황 페이지 전환**(모달 0 · 히어로·툴바·D-1 배너 숨김 · 카드가 본문 폭 안 · 가로 넘침 0), 2×2 요약·3탭·행→카드 이동, 수상 시트 저장·새로고침 유지, 저장 안내 한 줄(백업·불러오기 버튼 없음), **전체/캘린더/로고/전체 목록/Esc 복귀**, D-1 배너→찜 탭, 검색 열면 카드 화면, **내비 순서(전체 · 내 찜 · 지원완료 · 캘린더 · 내 현황)·내 찜/지원완료 필터·내비 한 줄·가로 넘침 0**, **현황판 완료 표기 = 지원완료**, **찜+완료 동시에도 카드 액션 줄 한 줄·높이 동일**, **AI 최적 = 내 찜·지원완료·캘린더 화면 유지**, **수상·성과 탭 `＋ 수상 기록하기` 바(0건에도 열림)·검색 시트·후보 탭 → 수상 시트·Esc 유지**, **직접 입력 수상 저장 → 새로고침 유지 → 행 클릭 수정 → 삭제**(390 라이트/다크·320·1200), 콘솔 에러 0 — **548개 통과**
 * `scratch/check_calendar_overflow.py` — 실제 크로미움: 320·390(라이트·다크)·1200·1440 에서 **캘린더 아래 마감 목록이 카드 폭 안**(페이지 가로 스크롤 0 · 행·제목·알림/찜/완료 아이콘 모두 안쪽 · 긴 상금 설명 말줄임) + **찜+완료 동시에도 카드 액션 줄 한 줄·높이 동일** + **상세를 펼친 카드만 세로로 길어지고 같은 줄의 닫힌 카드는 원래 높이 유지(줄끼리 높이 동일)** + **수상 고르는 시트·검색 결과·직접 입력 시트가 화면 폭 안 · 저장→새로고침→수정→삭제 왕복** — **140개 통과**
 * `scratch/check_award_flow.py` — 실제 크로미움: **KO/EN × 320/390/1200 × 라이트/다크** 에서 수상 검색·직접 입력 전 구간(0건 CTA → 검색 → 결과 탭 → 직접 입력 저장 → 새로고침 유지 → 행 클릭 수정 → 삭제) · 시트가 화면 안 · 가로 넘침 0 · 콘솔 에러 0 — **222개 통과**
