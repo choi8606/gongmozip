@@ -1201,25 +1201,41 @@ html[data-theme="dark"] .reviewpop .review { background: var(--surface-3); }
 .foot__share svg { display: block; }
 
 /* =========================================================
-   Floating review button — 오른쪽 아래 조그만 알약
+   오른쪽 아래 한 자리 — 리뷰 버튼과 «맨 위로» 버튼이 교대한다
+   · scrollY < 400 : 리뷰 알약(💬 리뷰) 하나
+   · scrollY ≥ 400 : 같은 자리(right·bottom)에 유리 원형 ↑ 하나만
+   두 버튼 모두 44px 높이 터치 타깃 · 같은 반투명 유리 질감
    ========================================================= */
-.fab {
+.fab, .totop {
   position: fixed; right: 16px;
   bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 80;
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 38px; padding: 0 14px 0 11px;
-  border: 1px solid var(--hair); border-radius: var(--r-pill);
-  background: var(--surface);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-  color: var(--text-2); font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
-  box-shadow: var(--shadow-2);
-  transition: transform .16s ease, opacity .16s ease, background .16s ease, color .16s ease;
+  display: inline-flex; align-items: center;
+  height: 44px;
+  border: 1px solid rgba(0, 0, 0, .08); border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .76);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--text-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .05);
 }
-.fab:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme="dark"] .fab,
+html[data-theme="dark"] .totop {
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(54, 58, 70, .74);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .36), 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.fab {
+  gap: 6px; padding: 0 15px 0 12px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.32, .72, 0, 1),
+              visibility 0s linear 0s, background .16s ease, color .16s ease;
+}
+.fab:hover { background: rgba(255, 255, 255, .92); color: var(--text); }
+html[data-theme="dark"] .fab:hover { background: rgba(72, 78, 94, .88); color: var(--text); }
 .fab:active { transform: scale(.95); }
-.fab__ico { font-size: 14px; line-height: 1; }
+.fab__ico { font-size: 15px; line-height: 1; }
 .fab__n {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
@@ -1227,10 +1243,41 @@ html[data-theme="dark"] .reviewpop .review { background: var(--surface-3); }
   font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .fab__n[hidden] { display: none; }
-body.is-modal-open .fab {
-  opacity: 0; transform: translateY(10px) scale(.94); pointer-events: none;
+
+/* 맨 위로 — 44×44 원형. 평소엔 감춰 두고 400px 넘게 내리면 같은 자리에서 떠오른다 */
+.totop {
+  justify-content: center;
+  width: 44px; padding: 0; border-radius: 50%;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(6px) scale(.86);
+  transition: opacity .14s ease, transform .18s ease,
+              visibility 0s linear .18s, background .16s ease, color .16s ease;
 }
-/* 리뷰 팝오버가 열려 있을 때는 버튼이 곧 닫기 손잡이 — 살짝 어둡게 켜 둔다 */
+.totop svg { display: block; }
+.totop:hover { background: rgba(255, 255, 255, .92); color: var(--text); }
+html[data-theme="dark"] .totop:hover { background: rgba(72, 78, 94, .88); color: var(--text); }
+.totop:active { transform: scale(.94); }
+
+/* 스크롤 400px 이상 — 리뷰 버튼은 먼저 사라지고, 잠시 뒤 같은 자리에 ↑ 만 남는다 */
+body.to-top-on .fab {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(6px) scale(.86);
+  transition: opacity .14s ease, transform .18s ease,
+              visibility 0s linear .18s, background .16s ease, color .16s ease;
+}
+body.to-top-on .totop {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: none;
+  transition: opacity .2s ease .08s, transform .24s cubic-bezier(.32, .72, 0, 1) .06s,
+              visibility 0s linear 0s, background .16s ease, color .16s ease;
+}
+
+/* 후원 모달이 뜨면 이 자리는 통째로 숨긴다 (다른 모달은 최상위 레이어라 위에 덮인다) */
+body.is-modal-open .fab,
+body.is-modal-open .totop {
+  opacity: 0; visibility: hidden; transform: translateY(10px) scale(.94); pointer-events: none;
+}
+/* 리뷰 팝오버가 열려 있을 때는 리뷰 버튼이 곧 닫기 손잡이 — 살짝 어둡게 켜 둔다 */
 .fab--review[aria-expanded="true"] {
   background: var(--text); color: var(--bg); border-color: transparent;
 }
@@ -1358,13 +1405,12 @@ html[data-theme="dark"] .account { background: var(--surface-3); }
   .spot__sub { display: none; }
   .spot__card { flex-basis: 84%; }
   .spot__name { font-size: 17.5px; }
-  /* 리뷰 FAB — 카드 위를 덜 덮도록 한 단계 작게, 모서리에서 살짝 띄우기 */
-  .fab {
+  /* 플로팅 자리 — 모서리에서 12px, 리뷰 알약과 ↑ 원형이 같은 자리에서 교대한다 */
+  .fab, .totop {
     right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-    height: 34px; padding: 0 11px 0 9px; gap: 5px;
-    font-size: 12px;
   }
-  .fab__ico { font-size: 13px; }
+  .fab { padding: 0 14px 0 12px; gap: 5px; }
+  .fab__ico { font-size: 15px; }
   /* 카드 액션 줄: 버튼 간격만 살짝 조여 한 줄 유지 */
   .card-actions { gap: 0; }
   .btn { padding: 0 6px; }

@@ -293,6 +293,7 @@
       'toast.shared': '링크를 복사했어요',
       'review.fab': '리뷰',
       'review.fabAria': '이용자 리뷰 보기·남기기',
+      'totop.aria': '맨 위로 이동',
       'dday.bannerAria': '오늘·내일 마감하는 찜한 공모전 보기',
       'dday.dismiss': '알림 숨기기',
       'card.prizeDetail': '상금·혜택',
@@ -573,6 +574,7 @@
       'toast.shared': 'Link copied',
       'review.fab': 'Reviews',
       'review.fabAria': 'Read or write a review',
+      'totop.aria': 'Back to top',
       'dday.bannerAria': 'Show saved contests closing today or tomorrow',
       'dday.dismiss': 'Dismiss reminder',
       'card.prizeDetail': 'Prize & benefits',
@@ -3242,6 +3244,7 @@
       trackEvent('review_open', 'fab');       // 리뷰 작성창 열기
     }
     setReviewFab(true);
+    syncToTop();
   }
   function closeReview() {
     var dlg = reviewPopover();
@@ -3250,6 +3253,7 @@
     if (typeof dlg.close === 'function') dlg.close();
     else dlg.removeAttribute('open');
     setReviewFab(false);
+    syncToTop();
   }
   function toggleReview() { if (isReviewOpen()) closeReview(); else openReview(); }
   /* 후원 모달(진짜 모달)이 뜰 때만 플로팅 버튼을 숨긴다 */
@@ -4785,6 +4789,52 @@
     });
   }
 
+  /* ---------------- 맨 위로 버튼 ---------------- */
+  // 한 자리 교체형 — 400px 넘게 내리면 리뷰 버튼이 사라지고 같은 자리에 ↑ 원형 버튼이 뜬다.
+  // 누르면 부드럽게 맨 위로 (모션 줄이기 설정이면 즉시), 다시 400px 아래로 올라오면 리뷰 버튼 복귀.
+  var toTopEl = null;
+  var toTopQueued = false;
+  function toTopY() {
+    return Number(window.pageYOffset || window.scrollY ||
+      (document.documentElement && document.documentElement.scrollTop) || 0) || 0;
+  }
+  function syncToTop() {
+    if (!toTopEl) toTopEl = document.getElementById('toTop');
+    if (!toTopEl || !toTopEl.classList) return false;
+    // 리뷰 팝오버를 보는 중에는 리뷰 버튼이 그대로 닫기 손잡이로 남는다
+    var on = toTopY() >= 400 && !isReviewOpen();
+    toTopEl.classList.toggle('is-on', on);
+    if (document.body && document.body.classList) document.body.classList.toggle('to-top-on', on);
+    return on;
+  }
+  function toTopShown() {
+    if (!toTopEl) toTopEl = document.getElementById('toTop');
+    return !!(toTopEl && toTopEl.classList && toTopEl.classList.contains('is-on'));
+  }
+  function scrollToTopNow() {
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (typeof window.scrollTo === 'function') {
+      try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    }
+  }
+  function initToTop() {
+    toTopEl = document.getElementById('toTop');
+    if (!toTopEl) return;
+    toTopEl.addEventListener('click', scrollToTopNow);
+    var onScroll = function () {
+      if (toTopQueued) return;
+      toTopQueued = true;
+      var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+      raf(function () { toTopQueued = false; syncToTop(); });
+    };
+    try { window.addEventListener('scroll', onScroll, { passive: true }); }
+    catch (e) { window.addEventListener('scroll', onScroll); }
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('pageshow', syncToTop);
+    syncToTop();
+  }
+
   /* ---------------- boot ---------------- */
   /* 카드 줄 높이 맞추기 — 창 폭이 바뀌거나 웹폰트가 늦게 와도 다시 맞춘다 */
   var cardFitT = 0;
@@ -4812,6 +4862,7 @@
     loadSpotlight();
     bind();
     initCardRowFit();
+    initToTop();
     loadReviewsRemote();
     registerSW();
     trackEvent('page_view', pagePath());
@@ -4904,6 +4955,9 @@
       pageHideHook: onPageHide,
       visibilityHook: onVisibilityChange,
       scrollHook: onScroll,
+      toTopShown: toTopShown,
+      syncToTop: syncToTop,
+      scrollToTop: scrollToTopNow,
       normalizeReviews: normalizeReviews,
       renderReviews: renderReviews,
       submitReview: submitReview,

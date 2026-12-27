@@ -444,10 +444,14 @@
   </div>
 </footer>
 
+<!-- 오른쪽 아래 한 자리 — 평소엔 리뷰 알약, 400px 넘게 내리면 같은 자리에 ↑ 원형 버튼 하나만 -->
 <button id="reviewFab" class="fab fab--review" type="button" aria-haspopup="dialog" aria-controls="reviewModal" aria-expanded="false" aria-label="이용자 리뷰 보기·남기기" data-i18n-aria="review.fabAria">
   <span class="fab__ico" aria-hidden="true">💬</span>
   <span class="fab__label" data-i18n="review.fab">리뷰</span>
   <span class="fab__n" id="reviewFabCount" hidden>0</span>
+</button>
+<button id="toTop" class="totop" type="button" aria-label="맨 위로 이동" data-i18n-aria="totop.aria">
+  <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5V5.2"/><path d="M5.6 11.6L12 5.2l6.4 6.4"/></svg>
 </button>
 
 <!-- 이용자 리뷰 — 화면을 막지 않는 플로팅 팝오버 (오른쪽 아래 · #reviewFab 바로 위) -->
