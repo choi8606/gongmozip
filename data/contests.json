@@ -5631,37 +5631,6 @@
   "id": 268
  },
  {
-  "title": "2026년 제4회 힐링포스팅 문구 공모 「안녕, 나의 2026년」",
-  "organizer": "주최·주관: 서울시립영등포장애인복지관",
-  "category": "문학·글쓰기",
-  "eligibility": "누구나(복지관 홈페이지·네이버폼 온라인 접수) · 별도 자격 제한 공고 없음",
-  "eligibility_group": "public",
-  "deadline": "2026-12-26",
-  "deadline_time": "2026-12-26 (접수 2026-12-15 시작)",
-  "prize": "별도 순위 없음 — 추첨을 통한 소정의 상품. 접수 문구는 복지관 전광판·관내 게시물·온라인 홍보 콘텐츠로 제작·활용",
-  "prize_max": 0,
-  "prize_tier": "coupon",
-  "effort": "instant",
-  "ai_score": 65,
-  "ai_fit": "2026년 한 해를 돌아보는 자유 창작 문구 한 편이면 되는 참여형 공모라 AI로 초안 여러 개를 뽑아 다듬어 온라인 폼에 내면 5분이면 끝난다. 순위가 없고 추첨으로 상품을 주는 방식이라 부담이 없고, 채택되면 복지관 전광판·홍보물에 실릴 수 있다.",
-  "submission": "서울시립영등포장애인복지관 홈페이지 또는 네이버폼(form.naver.com/response/5l6URTTl9Jc)에서 2026년 한 해의 감정·경험을 담은 자유 창작 문구 제출",
-  "official_url": "https://form.naver.com/response/5l6URTTl9Jc",
-  "source": "2026-12-21 확인 — 복지관 공모 안내와 온라인 접수 폼 링크 확인",
-  "note": "「안녕, 나의 2026년 — 한 해의 끝에서, 마음에 남은 이야기」 주제. 별도의 순위 선정 없이 참여형으로 진행하고 추첨으로 상품 증정. 문의 070-5202-0523",
-  "tags": [
-   "누구나",
-   "5분컷"
-  ],
-  "title_en": "4th Healing Posting Contest 2026 — 'Hello, My 2026'",
-  "organizer_en": "Host and organizer: Yeongdeungpo Welfare Center for the Disabled",
-  "prize_en": "No ranking — small prizes by random draw. Submitted lines may be used on the center's display board, notices and online content",
-  "submission_en": "Submit a free-form creative line about the feelings and moments of 2026 through the center's website or Naver Form (form.naver.com/response/5l6URTTl9Jc)",
-  "eligibility_en": "Anyone (online entry via the center's website or Naver Form); no separate eligibility rules published",
-  "ai_fit_en": "A participation-style contest that only needs one short creative line looking back on 2026 — draft a few with AI, polish one and submit in five minutes. No ranking, prizes by draw, and selected lines may appear in the center's displays.",
-  "note_en": "Theme: 'Hello, My 2026 — stories left in the heart at year's end'. No ranking; prizes by random draw. Contact 070-5202-0523.",
-  "id": 270
- },
- {
   "title": "Amplify Your Ideas — AWS Builder Center Hackathon",
   "organizer": "주최·주관: Amazon Web Services (AWS Builder Center)",
   "category": "IT·AI·개발",

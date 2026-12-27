@@ -2219,7 +2219,7 @@
         n: open.length, u: urgent.length, t: mineOpen.target, d: mineOpen.done
       });
     }
-    setText('dataDate', '2026-12-26');
+    setText('dataDate', '2026-12-27');
   }
 
   /* ---------------- card ---------------- */
