@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
-  "sub_ko": "AI 웹앱 해커톤부터 3줄 동화까지, 이번 주 찐 추천",
-  "sub_en": "From an AI web-app hackathon to a 3-line tale — this week's picks",
-  "hero_ko": "연말까지 72개,\n5일이 남았다.",
-  "hero_en": "72 contests left\nbefore year-end.",
+  "sub_ko": "아이디어·AI 작곡·사진·AI 문해력, 새해 첫 찐 추천",
+  "sub_en": "Idea, AI music, photo and an AI literacy quiz — this week's picks",
+  "hero_ko": "새해 첫 도전,\n4개를 골랐다.",
+  "hero_en": "Four fresh picks\nto start 2027.",
   "ids": [
-    "271",
-    "59",
-    "192",
-    "268"
+    "281",
+    "294",
+    "86",
+    "303"
   ]
 }
