@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "title_ko": "이번 주 추천",
   "title_en": "This Week's Picks",
   "sub_ko": "아이디어·AI 작곡·사진·AI 문해력, 새해 첫 찐 추천",
   "sub_en": "Idea, AI music, photo and an AI literacy quiz — this week's picks",
-  "hero_ko": "AI 서비스 공모전,\n내일이 마감이다.",
-  "hero_en": "AI contest\nends tomorrow.",
+  "hero_ko": "오늘 마감 53개,\n골라서 도전하자.",
+  "hero_en": "Year-end rush:\n53 contests end today.",
   "ids": [
     "281",
     "294",
