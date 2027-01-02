@@ -5381,7 +5381,8 @@
 
   function mfChip(kind, val, label, acc) {
     var on = mfIsOn(kind, val);
-    return '<button type="button" class="mfchip' + (acc ? ' acc' : '') + (on ? ' on' : '') + '" data-mf="' + kind + '" data-v="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + M_ICONS.check + esc(label) + '</button>';
+    /* 라벨을 .mfchip-l 로 감싼다 — ✓ 는 그 왼쪽 바깥에 절대 배치되어 선택돼도 칩 너비를 바꾸지 않는다 */
+    return '<button type="button" class="mfchip' + (acc ? ' acc' : '') + (on ? ' on' : '') + '" data-mf="' + kind + '" data-v="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="mfchip-l">' + M_ICONS.check + esc(label) + '</span></button>';
   }
 
   function renderMobileFilter() {
@@ -5403,7 +5404,7 @@
     for (var e = 0; e < ELIGS.length; e++) html += mfChip('elig', ELIGS[e].id, en ? ELIGS[e].en : ELIGS[e].ko, false);
     html += '</div></div>';
 
-    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.sort')) + '</div><div class="mfchips">';
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.sort')) + '</div><div class="mfchips mfchips--sort">';
     for (var s = 0; s < SORTS.length; s++) html += mfChip('sort', SORTS[s].id, en ? SORTS[s].en : SORTS[s].ko, true);
     html += '</div></div>';
 
