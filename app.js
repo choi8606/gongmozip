@@ -430,7 +430,58 @@
 
       'load.title': '공모전 데이터를 불러오지 못했어요',
       'load.body': 'data/contests.json 파일을 읽을 수 없습니다. 로컬에서 열었다면 간단한 웹 서버로 실행해 주세요.',
-      'load.retry': '다시 시도'
+      'load.retry': '다시 시도',
+
+      /* 모바일(≤640px) 앱형 UI */
+      'm.tabs.aria': '주요 화면',
+      'm.tab.home': '홈',
+      'm.tab.search': '검색',
+      'm.tab.saved': '내 찜',
+      'm.tab.cal': '달력',
+      'm.tab.board': '내 현황',
+      'm.searchPlaceholder': '공모전, 주최사, 키워드 검색',
+      'm.popular': '인기 검색어',
+      'm.cancel': '취소',
+      'm.back': '뒤로',
+      'm.chip.all': '전체',
+      'm.chip.d7': 'D-7',
+      'm.chip.ai': 'AI 가능',
+      'm.chip.high': '고액상금',
+      'm.count': '접수 중 <b>{n}</b>개 · 오늘 마감 <b>{today}</b>',
+      'm.countSaved': '찜한 공모전 <b>{n}</b>개',
+      'm.resultQ': '‘{q}’ 검색 결과 <b>{n}</b>개',
+      'm.filter': '필터',
+      'm.filterReset': '초기화',
+      'm.filterAriaBtn': '필터 열기',
+      'm.sortAria': '정렬·필터 열기',
+      'm.apply': '<span><b>{n}</b>개 결과 보기</span>',
+      'm.f.cat': '분야',
+      'm.f.effort': '소요시간',
+      'm.f.prize': '상금',
+      'm.f.ai': 'AI 활용',
+      'm.f.elig': '참가 대상',
+      'm.f.sort': '정렬',
+      'm.ai.all': '전체',
+      'm.ai.opt': 'AI 최적',
+      'm.ai.assist': 'AI 보조 추천',
+      'm.ai.partial': '일부 활용',
+      'm.aiScore': '{label} · {n}점',
+      'm.lbl.prize': '상금·혜택',
+      'm.lbl.elig': '참가 자격',
+      'm.lbl.deadline': '마감',
+      'm.lbl.submit': '제출 방법',
+      'm.lbl.ai': 'AI 포인트',
+      'm.lbl.note': '참고',
+      'm.lbl.source': '확인',
+      'm.prizeEyebrow': '총 상금',
+      'm.goOfficial': '공식 사이트 가기',
+      'm.heartAria': '{title} 찜하기',
+      'm.doneOff': '지원완료',
+      'm.doneOn': '✓ 지원완료',
+      'm.seg.aria': '내 찜 · 지원완료 보기',
+      'm.reviewEntry': '리뷰 보기·남기기',
+      'm.host': '주최',
+      'm.sheetAria': '{title} 상세'
     },
 
     en: {
@@ -711,7 +762,58 @@
 
       'load.title': 'Could not load contest data',
       'load.body': 'data/contests.json could not be read. If you opened the file locally, run a simple web server.',
-      'load.retry': 'Try again'
+      'load.retry': 'Try again',
+
+      /* Mobile (≤640px) app-like UI */
+      'm.tabs.aria': 'Main screens',
+      'm.tab.home': 'Home',
+      'm.tab.search': 'Search',
+      'm.tab.saved': 'Saved',
+      'm.tab.cal': 'Calendar',
+      'm.tab.board': 'Stats',
+      'm.searchPlaceholder': 'Search contests, hosts, keywords',
+      'm.popular': 'Popular searches',
+      'm.cancel': 'Cancel',
+      'm.back': 'Back',
+      'm.chip.all': 'All',
+      'm.chip.d7': 'D-7',
+      'm.chip.ai': 'AI-ready',
+      'm.chip.high': 'Big prize',
+      'm.count': '<b>{n}</b> open · <b>{today}</b> closing today',
+      'm.countSaved': '<b>{n}</b> saved contests',
+      'm.resultQ': '“{q}” · <b>{n}</b> results',
+      'm.filter': 'Filter',
+      'm.filterReset': 'Reset',
+      'm.filterAriaBtn': 'Open filters',
+      'm.sortAria': 'Sort and filter',
+      'm.apply': '<span>Show <b>{n}</b> results</span>',
+      'm.f.cat': 'Category',
+      'm.f.effort': 'Time needed',
+      'm.f.prize': 'Prize',
+      'm.f.ai': 'AI fit',
+      'm.f.elig': 'Who can enter',
+      'm.f.sort': 'Sort',
+      'm.ai.all': 'All',
+      'm.ai.opt': 'AI-ready',
+      'm.ai.assist': 'AI-assisted',
+      'm.ai.partial': 'Partly AI',
+      'm.aiScore': '{label} · {n}/100',
+      'm.lbl.prize': 'Prize',
+      'm.lbl.elig': 'Eligibility',
+      'm.lbl.deadline': 'Deadline',
+      'm.lbl.submit': 'Submission',
+      'm.lbl.ai': 'AI tips',
+      'm.lbl.note': 'Notes',
+      'm.lbl.source': 'Checked',
+      'm.prizeEyebrow': 'Total prize',
+      'm.goOfficial': 'Official site',
+      'm.heartAria': 'Save {title}',
+      'm.doneOff': 'Submitted',
+      'm.doneOn': '✓ Submitted',
+      'm.seg.aria': 'Saved and submitted',
+      'm.reviewEntry': 'Reviews',
+      'm.host': 'Host',
+      'm.sheetAria': '{title} details'
     }
   };
 
@@ -751,6 +853,8 @@
     cat: '전체',
     status: 'all',
     ai: false,               // AI 최적 게이트 — 지금 보는 상태(내 찜·지원완료·캘린더) 위에 겸쳐 건다
+    aiClass: 'all',          // 모바일 필터: 전체 / AI 보조 추천 / 일부 활용 (AI 최적은 ai 불리언)
+    within: 'all',           // 모바일 필터: 전체 / D-7 이내 마감
     effort: 'all',
     prize: 'all',
     elig: 'all',
@@ -770,6 +874,8 @@
   var noteTimers = Object.create(null);
   var toastTimer = null;
   var pagingSig = '';   // 필터·검색·정렬이 바뀌면 페이지를 처음부터 다시 보여줌
+  var mSearchOpen = false;   // 모바일 검색 모드(≤640px 전용)
+  var resetAllFn = null;     // bind() 안의 resetAll — 모바일 필터 시트 초기화에서 부른다
 
   /* ---------------- storage ---------------- */
   function readStore(name, fallback) {
@@ -2057,9 +2163,12 @@
   /* AI 최적 게이트가 켜졌는지 — 예전 상태 탭(status='ai')과 겸침 필터(state.ai) 둘 다 */
   function aiOn() { return state.ai === true || state.status === 'ai'; }
 
+  /* 상단 탭(전체·내 찜·지원완료)은 '필터'가 아니라 보기 위치라서 초기화 대상에서 뺀다.
+     내 찜·지원완료에서 필터 초기화를 눌러도 그 탭 안에서 필터만 풀린다. */
   function hasActiveFilters() {
-    return state.cat !== '전체' || state.status !== 'all' || aiOn() || state.effort !== 'all' ||
-      state.prize !== 'all' || state.elig !== 'all' || state.sort !== 'deadline' || !!state.q;
+    return state.cat !== '전체' || aiOn() || state.effort !== 'all' ||
+      state.prize !== 'all' || state.elig !== 'all' || state.sort !== 'deadline' || !!state.q ||
+      (!!state.aiClass && state.aiClass !== 'all') || state.within === 'd7';
   }
 
   /* opts.ignoreStatus: 캘린더는 상단 상태 탭과 무관하게 동작한다 */
@@ -2075,6 +2184,14 @@
       if (state.effort !== 'all' && c.effort !== state.effort) return false;
       if (state.prize !== 'all' && c.prize_tier !== state.prize) return false;
       if (state.elig !== 'all' && (c.eligibility_group || 'public') !== state.elig) return false;
+      /* 모바일 필터 — AI 보조 추천(60~84) · 일부 활용(30~59) */
+      if (state.aiClass && state.aiClass !== 'all') {
+        var aSc = Number(c.ai_score) || 0;
+        if (state.aiClass === 'assist' && (aSc < 60 || aSc >= AI_GATE)) return false;
+        if (state.aiClass === 'partial' && (aSc < 30 || aSc >= 60)) return false;
+      }
+      /* 모바일 필터 — D-7 이내 마감 */
+      if (state.within === 'd7' && ddayOf(c.deadline) > 7) return false;
       if (byStatus) {
         if (state.status === 'target' && !targets.has(c.id)) return false;
         if (state.status === 'done' && !dones.has(c.id)) return false;
@@ -2327,13 +2444,30 @@
     return '<span class="badge-elig badge-elig--' + g + '">' + esc(isEn() ? lab.en : lab.ko) + '</span>';
   }
 
+  /* 상세 본문 글자 — 모바일(≤640px)에서만 날짜·시간과 가운뎃점으로 이은 낱말을
+     한 덩어리(<span class="tok">)로 묶는다(.tok { white-space: nowrap } 도 모바일 미디어쿼리 안).
+     PC는 원문 그대로라 HTML·줄바꿈이 전과 100% 같다. */
+  function detailBody(body) {
+    var s = esc(body);
+    if (!isMobileSheet()) return s;
+    s = s.replace(/\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?|\d{1,2}:\d{2}/g, function (m) {
+      return '<span class="tok">' + m + '</span>';
+    });
+    s = s.replace(/[0-9A-Za-z가-힣]+(?:·[0-9A-Za-z가-힣]+)+/g, function (m) {
+      return (m.length <= 26) ? '<span class="tok">' + m + '</span>' : m;
+    });
+    return s;
+  }
+
   function detailItem(label, body, cls, koOnly) {
     if (!body) return '';
     return '<div class="detail-item"><strong>' + esc(label) + (koOnly ? origTag() : '') + '</strong>' +
-      '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(body) + '</p></div>';
+      '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + detailBody(body) + '</p></div>';
   }
 
   function cardHTML(c) {
+    /* 모바일(≤640px)에서는 앱형 슬림 카드 + 상세 시트 마크업으로 그린다 (PC 마크업은 그대로) */
+    if (isMobileSheet()) return mCardHTML(c);
     var isTarget = targets.has(c.id);
     var isDone = dones.has(c.id);
     var aw = awardOf(c.id);
@@ -2346,6 +2480,8 @@
 
     return '' +
       '<article class="' + cls + '" data-card="' + esc(c.id) + '" data-tint="' + esc(catTint(c.category)) + '">' +
+        /* 모바일 상세 시트의 닫기(X) — PC(>640px)에서는 CSS로 숨겨 둔다 */
+        '<button type="button" class="sheet-close" data-act="more" data-id="' + esc(c.id) + '" aria-label="' + esc(t('modal.close')) + '" title="' + esc(t('modal.close')) + '">✕</button>' +
         '<div class="cardbody">' +
         '<div class="card-eyebrow">' +
           '<span class="eyebrow-meta">' +
@@ -2950,6 +3086,8 @@
     if (state.effort !== 'all') n++;
     if (state.prize !== 'all') n++;
     if (state.elig !== 'all') n++;
+    if (state.aiClass && state.aiClass !== 'all') n++;
+    if (state.within === 'd7') n++;
     return n;
   }
 
@@ -2961,7 +3099,7 @@
   }
 
   function render() {
-    var sig = [state.cat, state.status, aiOn() ? 'ai' : '', state.effort, state.prize, state.elig, state.sort, state.q].join('|');
+    var sig = [state.cat, state.status, aiOn() ? 'ai' : '', state.aiClass, state.within, state.effort, state.prize, state.elig, state.sort, state.q].join('|');
     if (sig !== pagingSig) { pagingSig = sig; state.shown = PAGE_SIZE; }
 
     renderStats();
@@ -3051,6 +3189,8 @@
       if (empty) empty.hidden = true;
       renderCalendar(calList);
     }
+    renderMobileChrome();
+    syncSheet();
   }
 
   /* 히어로·분야 칩·검색/필터 툴바·AI 안내·D-1 배너 = 목록·캘린더 화면에서만 보이는 UI */
@@ -3108,18 +3248,28 @@
         b.setAttribute('aria-pressed', String(isD));
       }
     });
+    /* 모바일 상세 시트 안의 찜(하트)·지원완료 버튼도 같은 상태를 따른다 */
+    if (card && typeof card.querySelectorAll === 'function') {
+      card.querySelectorAll('[data-act="target"]').forEach(function (b) { b.setAttribute('aria-pressed', String(isT)); });
+      card.querySelectorAll('[data-act="done"]').forEach(function (b) { b.setAttribute('aria-pressed', String(isD)); });
+    }
+    renderMobileChrome();   // 하단 탭바 '내 찜' 배지·세그먼트 숫자도 바로 반영
     renderStats();
     renderDdayBanner();
     if (state.status === 'target' || state.status === 'done') render();
   }
 
   function toggleMore(id) {
+    if (isMobileSheet()) { mobileToggleMore(id); return; }
     if (openCards[id]) delete openCards[id];
     else openCards[id] = true;
     var expanded = !!openCards[id];
     if (expanded) trackEvent('detail_open', id);
     var card = document.querySelector('[data-card="' + id + '"]');
-    if (card && card.classList) card.classList.toggle('is-expanded', expanded);
+    if (card && card.classList) {
+      card.classList.toggle('is-expanded', expanded);
+      if (expanded && card.scrollTop) card.scrollTop = 0;   // 모바일 시트는 열 때마다 맨 위부터
+    }
     document.querySelectorAll('[data-act="more"][data-id="' + id + '"]').forEach(function (b) {
       if (b.classList.contains('btn-expand')) {
         b.setAttribute('aria-expanded', String(expanded));
@@ -3127,6 +3277,7 @@
       }
     });
     equalizeCardRows();
+    syncSheet();
   }
 
   /* 스포트라이트 카드 → 본문 그리드의 해당 카드로 이동해 상세를 연다
@@ -3143,6 +3294,7 @@
     openCards[id] = true;
     trackEvent('detail_open', id);
     render();
+    if (isMobileSheet()) return;   // 모바일은 상세 시트가 화면을 덮으므로 스크롤 이동이 필요 없다
     var card = document.querySelector('[data-card="' + id + '"]');
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: block });
   }
@@ -4375,6 +4527,9 @@
         state.selectedDay = null;
         var searchInput = document.getElementById('search');
         if (searchInput) searchInput.value = '';
+        mSearchOpen = false;
+        closeMobileFilter();
+        closeAllDetails();
         closePops();
         if (searchPanel && !searchPanel.hidden && typeof setSearchOpen === 'function') {
           setSearchOpen(false);
@@ -4553,6 +4708,7 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (isMobileSheet() && mobileEscape()) return;
       closePops();
       if (isReviewOpen()) closeReview();
       if (searchPanel && !searchPanel.hidden) setSearchOpen(false);
@@ -4574,9 +4730,13 @@
     });
 
     function resetAll() {
+      /* 지금 보고 있는 탭(전체·내 찜·지원완료)과 화면(목록·캘린더)은 그대로 두고,
+         검색어·분야·정렬·AI·소요시간·상금·자격 필터만 초기화한다 */
       state.cat = '전체';
-      state.status = 'all';
+      if (state.status === 'ai') state.status = 'all';   // 옛 AI 상태 탭 호환
       state.ai = false;
+      state.aiClass = 'all';
+      state.within = 'all';
       state.effort = 'all';
       state.prize = 'all';
       state.elig = 'all';
@@ -4590,6 +4750,7 @@
       toast(t('toast.reset'));
       trackFilter('reset', 'all');
     }
+    resetAllFn = resetAll;
 
     var resetBtn = document.getElementById('resetBtn');
     if (resetBtn) resetBtn.addEventListener('click', resetAll);
@@ -4802,10 +4963,21 @@
     if (!toTopEl) toTopEl = document.getElementById('toTop');
     if (!toTopEl || !toTopEl.classList) return false;
     // 리뷰 팝오버를 보는 중에는 리뷰 버튼이 그대로 닫기 손잡이로 남는다
-    var on = toTopY() >= 400 && !isReviewOpen();
+    // 모바일 상세 시트가 열렸을 때는 스크롤 위치와 상관없이 ↑ 를 띄운다 (누르면 시트 맨 위로)
+    var on = (toTopY() >= 400 || sheetOpen()) && !isReviewOpen();
+    /* 모바일: 페이지 맨 아래(푸터)에 닿으면 ↑ 를 잠시 숨겨 푸터의 공유·리뷰 버튼을 가리지 않게 */
+    if (on && isMobileSheet() && !sheetOpen()) {
+      var docEl = document.documentElement || {};
+      var docH = Math.max(docEl.scrollHeight || 0, (document.body && document.body.scrollHeight) || 0);
+      var vh = window.innerHeight || docEl.clientHeight || 0;
+      if (vh && docH && (toTopY() + vh >= docH - 110)) on = false;
+    }
     toTopEl.classList.toggle('is-on', on);
     if (document.body && document.body.classList) document.body.classList.toggle('to-top-on', on);
     return on;
+  }
+  function sheetOpen() {
+    return !!(document.body && document.body.classList && document.body.classList.contains('has-sheet'));
   }
   function toTopShown() {
     if (!toTopEl) toTopEl = document.getElementById('toTop');
@@ -4813,6 +4985,15 @@
   }
   function scrollToTopNow() {
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // 모바일 상세 시트가 열려 있으면 화면에 보이는 시트를 맨 위로 올린다
+    var sheet = sheetOpen() ? document.querySelector('#cardsView .card.is-expanded') : null;
+    if (sheet) {
+      try {
+        var scroller = (sheet.querySelector && sheet.querySelector('.m-sheet__scroll')) || sheet;
+        scroller.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      } catch (e) { /* 아래 기본 동작으로 */ }
+    }
     if (typeof window.scrollTo === 'function') {
       try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
       catch (e) { window.scrollTo(0, 0); }
@@ -4833,6 +5014,676 @@
     window.addEventListener('resize', onScroll);
     window.addEventListener('pageshow', syncToTop);
     syncToTop();
+  }
+
+  /* ---------------- 모바일 상세 시트 ---------------- */
+  /* 상단 내비의 실제 높이를 --nav-h 로 알려 준다.
+     모바일에서 상세 시트가 시작할 위치와 공유 링크 착지 시 스크롤 여백에 쓴다. */
+  function syncNavH() {
+    var nav = document.querySelector('.nav');
+    var root = document.documentElement;
+    if (!nav || !root || !root.style || typeof root.style.setProperty !== 'function') return;
+    var h = Math.round(nav.getBoundingClientRect().height);
+    if (h > 0) root.style.setProperty('--nav-h', h + 'px');
+  }
+  function isMobileSheet() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+  }
+  /* 모바일(≤640px)에서 상세(펼친 카드)가 열려 있으면 body.has-sheet —
+     배경 스크롤을 잠그고, ↑ 버튼을 띄워 누르면 시트 맨 위로 올라가게 한다.
+     PC·태블릿에서는 아무 일도 하지 않는다. */
+  function syncSheet() {
+    var body = document.body;
+    if (!body || !body.classList) return;
+    var open = !!document.querySelector('#cardsView .card.is-expanded');
+    var on = open && isMobileSheet() && state.view === 'cards';
+    body.classList.toggle('has-sheet', on);
+    if (on) syncNavH();
+    if (typeof syncToTop === 'function') syncToTop();   // 시트를 열면 ↑ 를 띄우고, 닫으면 원래 규칙으로
+  }
+  function initMobileSheet() {
+    syncNavH();
+    var nav = document.querySelector('.nav');
+    if (nav && typeof window.ResizeObserver === 'function') {
+      try { new window.ResizeObserver(syncNavH).observe(nav); } catch (e) { /* 구형 브라우저 */ }
+    }
+    var relayout = function () { syncNavH(); syncSheet(); };
+    window.addEventListener('resize', relayout);
+    window.addEventListener('orientationchange', relayout);
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(max-width: 640px)');
+        var onBp = function () { relayout(); if (CONTESTS.length) render(); };   // 폭 경계를 넘으면 목록을 다시 그려 모바일용 묶음을 맞춘다
+        if (mq.addEventListener) mq.addEventListener('change', onBp);
+        else if (mq.addListener) mq.addListener(onBp);
+      } catch (e) { /* 구형 브라우저 */ }
+    }
+  }
+
+  /* =========================================================
+     모바일(≤640px) 앱형 UI — 시안(downloads/gongmozip_app_mockup/) 반영
+     · 홈 상단(검색바·빠른칩·목록 머리) / 하단 탭바 / 검색+필터 시트 / 상세 시트
+     · PC(>640px)에서는 isMobileSheet()가 false라 카드 마크업·동작이 기존과 같다
+     ========================================================= */
+  var M_ICON_ATTRS = 'aria-hidden="true"';
+  var M_ICONS = {
+    flame: '<svg class="m-ico" viewBox="0 0 24 24" width="14" height="14" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    spark: '<svg class="m-ico" viewBox="0 0 24 24" width="14" height="14" ' + M_ICON_ATTRS + ' fill="currentColor"><path d="M10.2 15.1a2 2 0 0 0-1.4-1.4L3 12.3a.5.5 0 0 1 0-1l5.8-1.5a2 2 0 0 0 1.4-1.4L11.7 3a.5.5 0 0 1 1 0l1.5 5.4a2 2 0 0 0 1.4 1.4l5.8 1.5a.5.5 0 0 1 0 1l-5.8 1.4a2 2 0 0 0-1.4 1.4l-1.5 5.5a.5.5 0 0 1-1 0z"/></svg>',
+    coin: '<svg class="m-ico" viewBox="0 0 24 24" width="14" height="14" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.4 9.2 9.6 15l2.4-5.2L14.4 15l2.2-5.8M7.6 13.4h8.8"/></svg>',
+    heart: '<svg class="ico-h" viewBox="0 0 24 24" width="21" height="21" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4C10.2 19.1 3.9 14.7 3.9 9.6a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7c0 5.1-6.3 9.5-8.1 10.8z"/></svg>',
+    heartFill: '<svg class="ico-h-fill" viewBox="0 0 24 24" width="21" height="21" ' + M_ICON_ATTRS + ' fill="currentColor"><path d="M12 20.4C10.2 19.1 3.9 14.7 3.9 9.6a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7c0 5.1-6.3 9.5-8.1 10.8z"/></svg>',
+    heartBar: '<svg class="ico-h" viewBox="0 0 24 24" width="23" height="23" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4C10.2 19.1 3.9 14.7 3.9 9.6a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7c0 5.1-6.3 9.5-8.1 10.8z"/></svg>',
+    heartBarFill: '<svg class="ico-h-fill" viewBox="0 0 24 24" width="23" height="23" ' + M_ICON_ATTRS + ' fill="currentColor"><path d="M12 20.4C10.2 19.1 3.9 14.7 3.9 9.6a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7c0 5.1-6.3 9.5-8.1 10.8z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" width="24" height="24" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9H5a2.3 2.3 0 0 1 0-4.6h1.5M17.5 9H19a2.3 2.3 0 0 0 0-4.6h-1.5M4.5 21h15M10.3 14.5V17c0 .6-.5 1-1 1.3-1.1.5-1.8 1.6-1.8 2.7M13.7 14.5V17c0 .6.5 1 1 1.3 1.1.5 1.8 1.6 1.8 2.7M17.5 2.8H6.5V9a5.5 5.5 0 0 0 11 0z"/></svg>',
+    arrowUR: '<svg viewBox="0 0 24 24" width="16" height="16" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9.2 7H17v7.8"/></svg>',
+    check: '<svg class="mck" viewBox="0 0 24 24" width="12" height="12" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6 9.6 17.4 19.2 6.8"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="14" height="14" ' + M_ICON_ATTRS + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9.2 7H17v7.8"/></svg>'
+  };
+  /* 인기 검색어 — 공모집 데이터에서 자주 찾는 말 (탭하면 검색어로 들어간다) */
+  var M_POPULAR = ['왕건카레', '면사랑', 'AI 영상', '해커톤', '숏폼'];
+
+  function mOrgPlain(org) {
+    return String(org === undefined || org === null ? '' : org)
+      .replace(/^\s*(?:주최\s*[·/]\s*주관|주최|주관|Host|Organizer)\s*[:：]\s*/i, '').trim();
+  }
+  function mAiClass(score) {
+    return score >= AI_GATE ? 'is-opt' : (score >= 60 ? 'is-assist' : 'is-low');
+  }
+  function mSparkSvg() {
+    return '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M10.2 15.1a2 2 0 0 0-1.4-1.4L3 12.3a.5.5 0 0 1 0-1l5.8-1.5a2 2 0 0 0 1.4-1.4L11.7 3a.5.5 0 0 1 1 0l1.5 5.4a2 2 0 0 0 1.4 1.4l5.8 1.5a.5.5 0 0 1 0 1l-5.8 1.4a2 2 0 0 0-1.4 1.4l-1.5 5.5a.5.5 0 0 1-1 0z"/></svg>';
+  }
+  function mSheetAriaLabel(c) {
+    return t('m.sheetAria', { title: pick(c, 'title') });
+  }
+
+  /* ---- 모바일 카드 앞면(116px) ---- */
+  function mCardHTML(c) {
+    var isTarget = targets.has(c.id);
+    var score = Number(c.ai_score) || 0;
+    var expanded = !!openCards[c.id];
+    var dd = ddayOf(c.deadline);
+    var cls = 'card m-card' + (isTarget ? ' is-target' : '') + (dones.has(c.id) ? ' is-done' : '') + (expanded ? ' is-expanded' : '');
+    var ddCls = 'm-dday' + (dd === 0 ? ' is-today' : (dd <= 3 ? ' is-d3' : (dd <= 7 ? ' is-d7' : '')));
+    var ddMain = dd === 0 ? 'D-DAY' : 'D-' + dd;
+    var org = mOrgPlain(pick(c, 'organizer'));
+    var meta = (org ? '<b>' + esc(org) + '</b> · ' : '') + esc(prizeShort(c));
+
+    return '<article class="' + cls + '" data-card="' + esc(c.id) + '" data-tint="' + esc(catTint(c.category)) + '">' +
+      '<div class="m-face">' +
+        '<div class="' + ddCls + '"><b>' + esc(ddMain) + '</b><span>' + esc(deadlineShort(c.deadline)) + '</span></div>' +
+        '<div class="m-body">' +
+          '<h3 class="m-title" data-act="more" data-id="' + esc(c.id) + '">' + esc(pick(c, 'title')) + '</h3>' +
+          '<p class="m-meta">' + meta + '</p>' +
+          '<div class="m-row">' +
+            '<span class="m-ai ' + mAiClass(score) + '">' + mSparkSvg() + esc(aiLabel(score)) + ' ' + score + '</span>' +
+            '<span class="m-cat">' + esc(catLabelFor(c)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="m-heart btn-target" data-act="target" data-id="' + esc(c.id) + '" aria-pressed="' + (isTarget ? 'true' : 'false') + '" aria-label="' + esc(t('m.heartAria', { title: pick(c, 'title') })) + '">' + M_ICONS.heart + M_ICONS.heartFill + '</button>' +
+      '</div>' +
+      (expanded ? mSheetHTML(c) : '') +
+    '</article>';
+  }
+
+  /* ---- 모바일 상세 시트 본문 ---- */
+  function mInfoRow(label, body, koOnly, cls) {
+    if (!body) return '';
+    return '<div class="m-irow' + (cls ? ' ' + cls : '') + '">' +
+      '<div class="m-ik">' + esc(label) + '</div>' +
+      '<div class="m-iv">' + (koOnly && isEn() ? '<span class="orig-tag">KO</span> ' : '') + esc(body) + '</div>' +
+    '</div>';
+  }
+
+  function mSheetHTML(c) {
+    var isTarget = targets.has(c.id);
+    var isDone = dones.has(c.id);
+    var aw = awardOf(c.id);
+    var score = Number(c.ai_score) || 0;
+    var dd = ddayOf(c.deadline);
+    var officialUrl = validUrl(c.official_url);
+    var tgCls = dd === 0 ? ' is-today' : (dd <= 3 ? ' is-d3' : (dd <= 7 ? ' is-d7' : ''));
+    var tgMain = dd === 0 ? 'D-DAY' : 'D-' + dd;
+    var tm = String(c.deadline_time || '').match(/(\d{1,2}:\d{2})/);
+    var dateTag;
+    if (isEn()) {
+      var d = parseDate(c.deadline);
+      dateTag = MONTH_EN_S[d.getMonth()] + ' ' + d.getDate() + (tm ? ' ' + tm[1] : '');
+    } else {
+      dateTag = deadlineShort(c.deadline) + (tm ? ' ' + tm[1] : '');
+    }
+    var clauses = prizeClauses(pick(c, 'prize'));
+    var main = prizeShort(c);
+    var rest = [];
+    for (var i = 0; i < clauses.length && rest.length < 3; i++) {
+      if (clauses[i] && main.indexOf(clauses[i]) === -1) rest.push(clauses[i]);
+    }
+    var sub = rest.join(' · ');
+    var elig = ELIG_LABEL[c.eligibility_group || 'public'] || ELIG_LABEL.public;
+    var note = pick(c, 'note');
+    var orgName = mOrgPlain(pick(c, 'organizer'));
+
+    return '<div class="m-sheet" role="dialog" aria-modal="true" aria-label="' + esc(mSheetAriaLabel(c)) + '">' +
+      '<span class="m-handle" aria-hidden="true"></span>' +
+      '<button type="button" class="m-sheet__x sheet-close" data-act="more" data-id="' + esc(c.id) + '" aria-label="' + esc(t('modal.close')) + '" title="' + esc(t('modal.close')) + '">✕</button>' +
+      '<div class="m-sheet__scroll">' +
+        '<div class="m-tags">' +
+          '<span class="m-tdday' + tgCls + '">' + esc(tgMain) + '</span>' +
+          '<span class="m-tagdate">' + esc(dateTag) + '</span>' +
+          '<span class="m-tagcat">' + esc(catLabelFor(c)) + '</span>' +
+          '<span class="m-tagelig">' + esc(isEn() ? elig.en : elig.ko) + '</span>' +
+        '</div>' +
+        '<h2 class="m-dtitle">' + esc(pick(c, 'title')) + '</h2>' +
+        '<div class="m-dorg">' +
+          '<span class="m-who">' + (orgName ? '<span class="m-who-k">' + esc(t('m.host')) + '</span> <b>' + esc(orgName) + '</b>' : '') + '</span>' +
+          '<span class="m-ai m-ai--lg ' + mAiClass(score) + '">' + mSparkSvg() + esc(t('m.aiScore', { label: aiLabel(score), n: score })) + '</span>' +
+        '</div>' +
+        (aw ? '<p class="m-awardline"><span class="award-badge">🏆 ' + esc(aw.rank) + '</span>' + (aw.prizeWon ? '<span class="award-badge__prize">' + esc(won(aw.prizeWon)) + '</span>' : '') + '</p>' : '') +
+        '<div class="m-prize">' +
+          '<div class="m-prize__txt">' +
+            '<div class="m-prize__eyebrow">' + esc(t('m.prizeEyebrow')) + '</div>' +
+            '<div class="m-prize__main">' + esc(main) + '</div>' +
+            (sub ? '<div class="m-prize__sub">' + esc(sub) + '</div>' : '') +
+          '</div>' +
+          '<span class="m-trophy" aria-hidden="true">' + M_ICONS.trophy + '</span>' +
+        '</div>' +
+        '<div class="m-info">' +
+          mInfoRow(t('m.lbl.prize'), pick(c, 'prize'), !hasEn(c, 'prize')) +
+          mInfoRow(t('m.lbl.elig'), pick(c, 'eligibility'), !hasEn(c, 'eligibility')) +
+          mInfoRow(t('m.lbl.deadline'), formatDeadline(c), false, 'm-irow--deadline') +
+          mInfoRow(t('m.lbl.submit'), pick(c, 'submission'), !hasEn(c, 'submission')) +
+          mInfoRow(t('m.lbl.ai'), pick(c, 'ai_fit'), !hasEn(c, 'ai_fit')) +
+          (note ? mInfoRow(t('m.lbl.note'), note, !hasEn(c, 'note')) : '') +
+          mInfoRow(t('m.lbl.source'), c.source, true) +
+        '</div>' +
+        (isEn() ? '<p class="m-kst">' + esc(t('card.kst')) + '</p>' : '') +
+        '<div class="m-links">' +
+          '<button type="button" class="m-linkbtn' + (aw ? ' is-on' : '') + '" data-act="award" data-id="' + esc(c.id) + '" aria-label="' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '"><span class="m-linkico" aria-hidden="true">🏆</span><span>' + esc(aw ? t('card.awardEdit') : t('card.awardAdd')) + '</span></button>' +
+          '<button type="button" class="m-linkbtn" data-act="ics" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.icsAria')) + '" title="' + esc(t('card.icsAria')) + '"><span class="m-linkico" aria-hidden="true">' + ICON_BELL + '</span><span>' + esc(t('card.ics')) + '</span></button>' +
+          '<button type="button" class="m-linkbtn" data-act="share" data-id="' + esc(c.id) + '" aria-label="' + esc(t('card.shareAria', { title: pick(c, 'title') })) + '" title="' + esc(t('card.share')) + '"><span class="m-linkico" aria-hidden="true">' + ICON_SHARE + '</span><span>' + esc(t('card.share')) + '</span></button>' +
+          (officialUrl ? '' : '<p class="m-nolink">' + esc(t('card.noLinkHint')) + '</p>') +
+        '</div>' +
+        '<div class="m-memo">' +
+          '<h4>' + esc(t('card.memo')) + '</h4>' +
+          '<textarea data-note="' + esc(c.id) + '" rows="2" placeholder="' + esc(t('card.memoPlaceholder')) + '">' + esc(notes[c.id] || '') + '</textarea>' +
+          '<p class="m-memohint">' + esc(t('card.memoHint')) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="m-bar">' +
+        '<button type="button" class="m-bar__heart" data-act="target" data-id="' + esc(c.id) + '" aria-pressed="' + (isTarget ? 'true' : 'false') + '" aria-label="' + esc(t('m.heartAria', { title: pick(c, 'title') })) + '">' + M_ICONS.heartBar + M_ICONS.heartBarFill + '</button>' +
+        '<button type="button" class="m-bar__done btn-done" data-act="done" data-id="' + esc(c.id) + '" aria-pressed="' + (isDone ? 'true' : 'false') + '"><span class="m-do">' + esc(t('m.doneOff')) + '</span><span class="m-dc">' + esc(t('m.doneOn')) + '</span></button>' +
+        (officialUrl
+          ? '<a class="m-bar__go" href="' + esc(officialUrl) + '" target="_blank" rel="noopener noreferrer" data-act="official" data-id="' + esc(c.id) + '">' + esc(t('m.goOfficial')) + M_ICONS.arrowUR + '</a>'
+          : '<button type="button" class="m-bar__go is-off" data-act="nolink" data-id="' + esc(c.id) + '">' + esc(t('card.noLink')) + '</button>') +
+      '</div>' +
+    '</div>';
+  }
+
+  /* 모바일에서 상세 열기/닫기 — 카드 안에 시트 본문을 끼워 넣고/빼며 is-expanded 를 토글한다 */
+  function mobileToggleMore(id) {
+    var wasOpen = !!openCards[id];
+    var expanded = !wasOpen;
+    if (wasOpen) delete openCards[id];
+    else openCards[id] = true;
+    if (expanded) trackEvent('detail_open', id);
+    var card = document.querySelector('#cardsView [data-card="' + id + '"].m-card') || document.querySelector('#cardsView [data-card="' + id + '"]');
+    var c = contestById(id);
+    if (card) {
+      var sheet = card.querySelector ? card.querySelector('.m-sheet') : null;
+      if (expanded) {
+        if (!sheet && c && typeof card.insertAdjacentHTML === 'function') {
+          card.insertAdjacentHTML('beforeend', mSheetHTML(c));
+        }
+        if (card.classList) card.classList.add('is-expanded');
+      } else {
+        if (sheet && sheet.parentNode && typeof sheet.parentNode.removeChild === 'function') sheet.parentNode.removeChild(sheet);
+        if (card.classList) card.classList.remove('is-expanded');
+      }
+    }
+    equalizeCardRows();
+    syncSheet();
+  }
+
+  function closeMobileDetail() {
+    var exp = document.querySelector('#cardsView .card.is-expanded');
+    if (exp && typeof exp.getAttribute === 'function') {
+      var id = exp.getAttribute('data-card');
+      if (id && openCards[id]) { mobileToggleMore(id); return true; }
+    }
+    if (Object.keys(openCards).length) {
+      closeAllDetails();
+      render();
+      return true;
+    }
+    return false;
+  }
+  function closeAllDetails() {
+    var ids = Object.keys(openCards);
+    for (var i = 0; i < ids.length; i++) delete openCards[ids[i]];
+  }
+
+  /* ---- 모바일 홈 상단(검색바·빠른칩·목록 머리) ---- */
+  function renderMobileQuickChips() {
+    var host = document.getElementById('mQuickChips');
+    if (!host) return;
+    var hasClassList = !!(state.aiClass && state.aiClass !== 'all');
+    var allOn = state.cat === '전체' && state.within !== 'd7' && !aiOn() && !hasClassList && state.prize === 'all';
+    var html = '';
+    html += '<button type="button" class="mchip' + (allOn ? ' is-on' : '') + '" data-mq="all" aria-pressed="' + (allOn ? 'true' : 'false') + '">' + esc(t('m.chip.all')) + '</button>';
+    html += '<button type="button" class="mchip' + (state.within === 'd7' ? ' is-on' : '') + '" data-mq="d7" aria-pressed="' + (state.within === 'd7' ? 'true' : 'false') + '">' + M_ICONS.flame + esc(t('m.chip.d7')) + '</button>';
+    html += '<button type="button" class="mchip' + (aiOn() ? ' is-on' : '') + '" data-mq="ai" aria-pressed="' + (aiOn() ? 'true' : 'false') + '">' + M_ICONS.spark + esc(t('m.chip.ai')) + '</button>';
+    html += '<button type="button" class="mchip' + (state.prize === 'high' ? ' is-on' : '') + '" data-mq="high" aria-pressed="' + (state.prize === 'high' ? 'true' : 'false') + '">' + M_ICONS.coin + esc(t('m.chip.high')) + '</button>';
+    for (var i = 1; i < CATEGORIES.length; i++) {
+      var cat = CATEGORIES[i];
+      var on = state.cat === cat;
+      html += '<button type="button" class="mchip' + (on ? ' is-on' : '') + '" data-mq="cat:' + esc(cat) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(catLabel(cat)) + '</button>';
+    }
+    var sx = host.scrollLeft || 0;
+    host.innerHTML = html;
+    if (sx) host.scrollLeft = sx;
+  }
+
+  function renderMobilePopular() {
+    var host = document.getElementById('mPopularChips');
+    if (!host) return;
+    host.innerHTML = M_POPULAR.map(function (q, i) {
+      return '<button type="button" class="mpop-chip" data-mpop="' + esc(q) + '"><em>' + (i + 1) + '</em>' + esc(q) + '</button>';
+    }).join('');
+  }
+
+  function renderMobileChrome() {
+    var body = document.body;
+    if (!body || !body.classList) return;
+    var savedView = state.view === 'cards' && (state.status === 'target' || state.status === 'done');
+    body.classList.toggle('m-search-on', !!mSearchOpen);
+    body.classList.toggle('m-saved-on', savedView);
+    body.classList.toggle('m-board-on', state.view === 'board');
+    body.classList.toggle('m-cal-on', state.view === 'calendar');
+    body.classList.toggle('m-has-q', !!(state.q && String(state.q).trim()));
+
+    /* 하단 탭바 활성 표시 */
+    var active = mSearchOpen ? 'search'
+      : (state.view === 'board' ? 'board'
+        : (state.view === 'calendar' ? 'cal' : (savedView ? 'saved' : 'home')));
+    document.querySelectorAll('#mTabBar [data-mtab]').forEach(function (b) {
+      var on = b.getAttribute('data-mtab') === active;
+      if (b.classList && b.classList.toggle) b.classList.toggle('is-on', on);
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+
+    /* 내 찜 배지 */
+    var badge = document.getElementById('mSavedBadge');
+    if (badge) {
+      var n = targets.size;
+      badge.textContent = n > 99 ? '99+' : String(n);
+      badge.hidden = n === 0;
+    }
+
+    renderMobileQuickChips();
+
+    /* 목록 머리: 접수 중 N개 · 오늘 마감 M (검색 중이면 검색 결과 수) */
+    var cnt = document.getElementById('mListCount');
+    if (cnt) {
+      var list = filtered();
+      if (state.q) {
+        cnt.innerHTML = t('m.resultQ', { n: list.length, q: esc(state.q) });
+      } else if (savedView) {
+        cnt.innerHTML = t('m.countSaved', { n: list.length });
+      } else {
+        var todayN = 0;
+        for (var i = 0; i < list.length; i++) if (ddayOf(list[i].deadline) === 0) todayN++;
+        cnt.innerHTML = t('m.count', { n: list.length, today: todayN });
+      }
+    }
+
+    var sl = document.getElementById('mSortLabel');
+    if (sl) sl.textContent = currentSortLabel();
+
+    var fn = document.getElementById('mFilterN');
+    if (fn) {
+      var afc = activeFilterCount();
+      fn.textContent = String(afc);
+      fn.hidden = afc === 0;
+    }
+
+    /* 내 찜 / 지원완료 전환 세그먼트 */
+    document.querySelectorAll('#mSavedSeg [data-mseg]').forEach(function (b) {
+      var k = b.getAttribute('data-mseg');
+      b.setAttribute('aria-pressed', state.status === k ? 'true' : 'false');
+      var c = b.querySelector ? b.querySelector('b') : null;
+      if (c) c.textContent = String(k === 'target' ? targets.size : dones.size);
+    });
+
+    /* 모바일 검색 입력칸 — state.q 와 맞춘다(입력 중엔 건드리지 않음) */
+    var ms = document.getElementById('mSearch');
+    if (ms) {
+      if (!state.q && ms.value) ms.value = '';
+      var box = ms.parentNode;
+      if (box && box.classList && typeof box.classList.toggle === 'function') box.classList.toggle('has-q', !!state.q);
+    }
+
+    syncMobileFilter();
+  }
+
+  /* ---- 모바일 필터 바텀시트 ---- */
+  function mfIsOn(kind, v) {
+    if (kind === 'cat') return state.cat === v;
+    if (kind === 'effort') return state.effort === v;
+    if (kind === 'prize') return state.prize === v;
+    if (kind === 'elig') return state.elig === v;
+    if (kind === 'sort') return state.sort === v;
+    if (kind === 'ai') {
+      if (v === 'opt') return aiOn();
+      if (v === 'all') return !aiOn() && !(state.aiClass && state.aiClass !== 'all');
+      return !aiOn() && state.aiClass === v;
+    }
+    return false;
+  }
+
+  function mfChip(kind, val, label, acc) {
+    var on = mfIsOn(kind, val);
+    return '<button type="button" class="mfchip' + (acc ? ' acc' : '') + (on ? ' on' : '') + '" data-mf="' + kind + '" data-v="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + M_ICONS.check + esc(label) + '</button>';
+  }
+
+  function renderMobileFilter() {
+    var host = document.getElementById('mFilterBody');
+    if (!host) return;
+    var en = isEn();
+    var html = '';
+
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.cat')) + '</div><div class="mfchips">';
+    for (var i = 0; i < CATEGORIES.length; i++) html += mfChip('cat', CATEGORIES[i], catLabel(CATEGORIES[i]), false);
+    html += '</div></div>';
+
+    var ais = [['all', t('m.ai.all')], ['opt', t('m.ai.opt')], ['assist', t('m.ai.assist')], ['partial', t('m.ai.partial')]];
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.ai')) + '</div><div class="mfchips">';
+    for (var a = 0; a < ais.length; a++) html += mfChip('ai', ais[a][0], ais[a][1], ais[a][0] !== 'all');
+    html += '</div></div>';
+
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.elig')) + '</div><div class="mfchips">';
+    for (var e = 0; e < ELIGS.length; e++) html += mfChip('elig', ELIGS[e].id, en ? ELIGS[e].en : ELIGS[e].ko, false);
+    html += '</div></div>';
+
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.sort')) + '</div><div class="mfchips">';
+    for (var s = 0; s < SORTS.length; s++) html += mfChip('sort', SORTS[s].id, en ? SORTS[s].en : SORTS[s].ko, true);
+    html += '</div></div>';
+
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.effort')) + '</div><div class="mfchips">';
+    for (var f = 0; f < EFFORTS.length; f++) html += mfChip('effort', EFFORTS[f].id, en ? EFFORTS[f].en : EFFORTS[f].ko, false);
+    html += '</div></div>';
+
+    html += '<div class="mfsec"><div class="mfsec-t">' + esc(t('m.f.prize')) + '</div><div class="mfchips">';
+    for (var p = 0; p < PRIZES.length; p++) html += mfChip('prize', PRIZES[p].id, en ? PRIZES[p].en : PRIZES[p].ko, false);
+    html += '</div></div>';
+
+    host.innerHTML = html;
+    syncMobileFilter();
+  }
+
+  function syncMobileFilter() {
+    var body = document.getElementById('mFilterBody');
+    if (body && typeof body.querySelectorAll === 'function') {
+      var chips = body.querySelectorAll('[data-mf]');
+      for (var i = 0; i < chips.length; i++) {
+        var b = chips[i];
+        var on = mfIsOn(b.getAttribute('data-mf'), b.getAttribute('data-v'));
+        if (b.classList && b.classList.toggle) b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var cta = document.getElementById('mFilterApply');
+    if (cta) cta.innerHTML = t('m.apply', { n: filtered().length });
+  }
+
+  function mfApply(kind, v) {
+    var prev;
+    if (kind === 'cat') { prev = state.cat; state.cat = v; if (prev !== state.cat) trackFilter('cat', state.cat); }
+    else if (kind === 'effort') { prev = state.effort; state.effort = v; if (prev !== state.effort) trackFilter('effort', state.effort); }
+    else if (kind === 'prize') { prev = state.prize; state.prize = v; if (prev !== state.prize) trackFilter('prize', state.prize); }
+    else if (kind === 'elig') { prev = state.elig; state.elig = v; if (prev !== state.elig) trackFilter('elig', state.elig); }
+    else if (kind === 'sort') { prev = state.sort; state.sort = v; if (prev !== state.sort) trackFilter('sort', state.sort); }
+    else if (kind === 'ai') {
+      if (v === 'opt') { state.ai = true; state.aiClass = 'all'; }
+      else if (v === 'all') { state.ai = false; state.aiClass = 'all'; }
+      else { state.ai = false; state.aiClass = v; }
+      if (state.status === 'ai') state.status = 'all';
+      trackFilter('ai', v);
+    } else { return; }
+    render();
+  }
+
+  function mobileFilterEl() { return document.getElementById('mFilter'); }
+  function mobileFilterOpen() {
+    var el = mobileFilterEl();
+    return !!(el && el.classList && el.classList.contains('is-open'));
+  }
+  function openMobileFilter() {
+    var el = mobileFilterEl();
+    if (!el) return;
+    renderMobileFilter();
+    el.hidden = false;
+    el.setAttribute('aria-hidden', 'false');
+    if (el.classList) el.classList.add('is-open');
+  }
+  function closeMobileFilter() {
+    var el = mobileFilterEl();
+    if (!el) return;
+    if (el.classList) el.classList.remove('is-open');
+    el.hidden = true;
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ---- 모바일 검색 모드 ---- */
+  function focusMobileSearch() {
+    var input = document.getElementById('mSearch');
+    if (!input) return;
+    if (typeof setTimeout === 'function') {
+      setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+    }
+  }
+  function setMobileSearch(open) {
+    mSearchOpen = !!open;
+    var input = document.getElementById('mSearch');
+    if (input) input.value = state.q || '';
+    render();
+    if (mSearchOpen) {
+      focusMobileSearch();
+      try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+    }
+  }
+  function onMobileSearchInput(v) {
+    var val = String(v === undefined || v === null ? '' : v);
+    var search = document.getElementById('search');
+    if (search) search.value = val;
+    var clr = document.getElementById('searchClear');
+    if (clr) clr.hidden = !val;
+    state.q = val.trim();
+    if (state.q && state.view === 'board') state.view = 'cards';
+    render();
+    clearTimeout(mSearchLogTimer);
+    mSearchLogTimer = setTimeout(function () {
+      var q = val.replace(/[\s\u00A0]+/g, ' ').trim().toLowerCase().slice(0, 40).trim();
+      if (q.length < 2 || q === mSearchLogged) return;
+      mSearchLogged = q;
+      trackEvent('search', q);
+    }, 1500);
+  }
+  var mSearchLogTimer = 0;
+  var mSearchLogged = '';
+
+  /* 모바일에서 Esc — 필터 시트 → 상세 시트 → 검색 모드 순으로 닫는다 */
+  function mobileEscape() {
+    if (mobileFilterOpen()) { closeMobileFilter(); return true; }
+    if (closeMobileDetail()) return true;
+    if (mSearchOpen) { mSearchOpen = false; render(); return true; }
+    return false;
+  }
+
+  function initMobileApp() {
+    renderMobilePopular();
+
+    var seg = document.getElementById('mSavedSeg');
+    if (seg) {
+      seg.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-mseg]') : null;
+        if (!b) return;
+        var v = b.getAttribute('data-mseg') === 'done' ? 'done' : 'target';
+        if (state.status === v && state.view === 'cards') return;
+        state.view = 'cards';
+        state.status = v;
+        render();
+        trackFilter('status', v);
+      });
+    }
+
+    var quick = document.getElementById('mQuickChips');
+    if (quick) {
+      quick.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-mq]') : null;
+        if (!b) return;
+        var k = b.getAttribute('data-mq');
+        if (k === 'all') {
+          state.cat = '전체'; state.within = 'all'; state.ai = false; state.aiClass = 'all'; state.prize = 'all';
+          if (state.status === 'ai') state.status = 'all';
+          trackFilter('quick', 'all');
+        } else if (k === 'd7') {
+          state.within = state.within === 'd7' ? 'all' : 'd7';
+          trackFilter('within', state.within);
+        } else if (k === 'ai') {
+          var on = aiOn();
+          state.aiClass = 'all';
+          if (state.view === 'cards' && (state.status === 'target' || state.status === 'done')) {
+            state.ai = !on;
+            if (state.status === 'ai') state.status = 'all';
+          } else {
+            state.ai = false;
+            state.status = on ? 'all' : 'ai';
+          }
+          trackFilter('ai', aiOn() ? 'on' : 'off');
+        } else if (k === 'high') {
+          state.prize = state.prize === 'high' ? 'all' : 'high';
+          trackFilter('prize', state.prize);
+        } else if (k.indexOf('cat:') === 0) {
+          var cat = k.slice(4);
+          state.cat = state.cat === cat ? '전체' : cat;
+          trackFilter('cat', state.cat);
+        }
+        if (state.view === 'board') state.view = 'cards';
+        render();
+      });
+    }
+
+    var pop = document.getElementById('mPopularChips');
+    if (pop) {
+      pop.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-mpop]') : null;
+        if (!b) return;
+        var q = b.getAttribute('data-mpop');
+        var input = document.getElementById('mSearch');
+        if (input) { input.value = q; try { input.blur(); } catch (err) {} }
+        onMobileSearchInput(q);
+      });
+    }
+
+    var sOpen = document.getElementById('mSearchOpen');
+    if (sOpen) {
+      sOpen.addEventListener('click', function () {
+        if (state.view !== 'cards') { state.view = 'cards'; }
+        setMobileSearch(true);
+      });
+    }
+    var mSearch = document.getElementById('mSearch');
+    if (mSearch) {
+      mSearch.addEventListener('input', function () { onMobileSearchInput(mSearch.value); });
+      mSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { try { mSearch.blur(); } catch (err) {} }
+        if (e.key === 'Escape' && mSearch.value) { e.stopPropagation(); mSearch.value = ''; onMobileSearchInput(''); }
+      });
+    }
+    var mClear = document.getElementById('mSearchClear');
+    if (mClear) {
+      mClear.addEventListener('click', function () {
+        var input = document.getElementById('mSearch');
+        if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
+        onMobileSearchInput('');
+      });
+    }
+    var mBack = document.getElementById('mSearchBack');
+    if (mBack) {
+      mBack.addEventListener('click', function () { setMobileSearch(false); });   // 검색어는 유지한 채 목록으로
+    }
+    var mCancel = document.getElementById('mSearchCancel');
+    if (mCancel) {
+      mCancel.addEventListener('click', function () {
+        var input = document.getElementById('mSearch');
+        if (input) input.value = '';
+        mSearchOpen = false;
+        state.q = '';
+        var search = document.getElementById('search');
+        if (search) search.value = '';
+        var clr = document.getElementById('searchClear');
+        if (clr) clr.hidden = true;
+        clearTimeout(mSearchLogTimer);
+        render();
+      });
+    }
+
+    var fOpen = document.getElementById('mFilterOpen');
+    if (fOpen) fOpen.addEventListener('click', openMobileFilter);
+    var sortOpen = document.getElementById('mSortOpen');
+    if (sortOpen) sortOpen.addEventListener('click', openMobileFilter);
+
+    var filt = document.getElementById('mFilter');
+    if (filt) {
+      filt.addEventListener('click', function (e) {
+        var tg = e.target;
+        if (!tg || !tg.closest) return;
+        if (tg.closest('#mFilterScrim') || tg.closest('#mFilterClose') || tg.closest('#mFilterApply')) { closeMobileFilter(); return; }
+        if (tg.closest('#mFilterReset')) {
+          if (typeof resetAllFn === 'function') resetAllFn();
+          syncMobileFilter();
+          return;
+        }
+        var chip = tg.closest('[data-mf]');
+        if (chip) mfApply(chip.getAttribute('data-mf'), chip.getAttribute('data-v'));
+      });
+    }
+
+    var bd = document.getElementById('mBackdrop');
+    if (bd) bd.addEventListener('click', function () { closeMobileDetail(); });
+
+    var tab = document.getElementById('mTabBar');
+    if (tab) {
+      tab.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-mtab]') : null;
+        if (!b) return;
+        var k = b.getAttribute('data-mtab');
+        closeMobileFilter();
+        if (Object.keys(openCards).length) closeAllDetails();
+        if (k === 'home') {
+          state.view = 'cards'; state.status = 'all'; mSearchOpen = false;
+          render(); trackFilter('view', 'all');
+        } else if (k === 'search') {
+          state.view = 'cards'; state.status = 'all'; mSearchOpen = true;
+          render(); focusMobileSearch(); trackFilter('view', 'search');
+        } else if (k === 'saved') {
+          state.view = 'cards'; state.status = 'target'; mSearchOpen = false;
+          render(); trackFilter('status', 'target');
+        } else if (k === 'cal') {
+          state.view = 'calendar'; state.selectedDay = null; mSearchOpen = false;
+          render(); trackFilter('view', 'calendar');
+        } else if (k === 'board') {
+          mSearchOpen = false;
+          if (state.view !== 'board') { openBoard(); trackFilter('view', 'board'); }
+          else { render(); }
+        }
+        try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (err) { try { window.scrollTo(0, 0); } catch (e2) {} }
+      });
+    }
+
+    var br = document.getElementById('mBoardReview');
+    if (br) br.addEventListener('click', openReview);
+    var fr = document.getElementById('footReview');
+    if (fr) fr.addEventListener('click', openReview);
   }
 
   /* ---------------- boot ---------------- */
@@ -4862,6 +5713,8 @@
     loadSpotlight();
     bind();
     initCardRowFit();
+    initMobileSheet();
+    initMobileApp();
     initToTop();
     loadReviewsRemote();
     registerSW();
@@ -4924,6 +5777,8 @@
       jumpToContest: jumpToContest,
       applyRecords: applyRecords,
       equalizeCardRows: equalizeCardRows,
+      syncSheet: syncSheet,
+      syncNavH: syncNavH,
       cardHTML: cardHTML,
       comma: comma,
       won: won,

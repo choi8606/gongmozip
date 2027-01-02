@@ -230,6 +230,60 @@
       <p>공모전 정보는 주최 측 공고·공식 페이지에서 직접 확인해 담았습니다. JavaScript를 켜면 목록·필터·캘린더를 바로 쓸 수 있습니다.</p>
     </section>
   </noscript>
+    <div class="msearchhead" id="mSearchHead">
+      <button type="button" class="mback" id="mSearchBack" aria-label="뒤로" data-i18n-aria="m.back">
+        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.8 4.8 7.6 12l7.2 7.2"/></svg>
+      </button>
+      <div class="msearchinput" id="mSearchBox">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.4 16.4 21 21"/></svg>
+        <input id="mSearch" type="search" autocomplete="off" enterkeyhint="search"
+               placeholder="공모전, 주최사, 키워드 검색" data-i18n-placeholder="m.searchPlaceholder"
+               aria-label="공모전 검색" data-i18n-aria="search.aria">
+        <button type="button" class="mclr" id="mSearchClear" aria-label="검색어 지우기" data-i18n-aria="search.clear">✕</button>
+      </div>
+      <button type="button" class="mcancel" id="mSearchCancel" data-i18n="m.cancel">취소</button>
+    </div>
+
+
+  <!-- ===== 모바일(≤640px) 앱형 홈 헤더 — PC(>640px)에서는 styles.css의 기본 .m* 규칙으로 숨겨 둔다 ===== -->
+  <div class="mhome" id="mHome">
+    <div class="mhome__searchrow">
+      <button type="button" class="msearch" id="mSearchOpen" aria-label="공모전 검색" data-i18n-aria="search.aria">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.4 16.4 21 21"/></svg>
+        <span data-i18n="m.searchPlaceholder">공모전, 주최사, 키워드 검색</span>
+      </button>
+    </div>
+
+    <div class="mpop" id="mPopular">
+      <div class="mpop-t">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9.4 11l4.2 4 7.4-8.2"/><path d="M15 6.8h6V13"/></svg>
+        <span data-i18n="m.popular">인기 검색어</span>
+      </div>
+      <div class="mpop-chips" id="mPopularChips"></div>
+    </div>
+
+    <div class="mchips" id="mQuickChips" role="group" aria-label="빠른 필터"></div>
+
+    <div class="mlisthead">
+      <span class="mcount" id="mListCount" aria-live="polite"></span>
+      <span class="mlisthead__r">
+        <button type="button" class="mfilterbtn" id="mFilterOpen" aria-label="필터 열기" data-i18n-aria="m.filterAriaBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg>
+          <i id="mFilterN" hidden>0</i>
+        </button>
+        <button type="button" class="msortbtn" id="mSortOpen" aria-label="정렬·필터 열기" data-i18n-aria="m.sortAria">
+          <span id="mSortLabel">추천순</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.2 12 15l6-5.8"/></svg>
+        </button>
+      </span>
+    </div>
+
+    <div class="mseg" id="mSavedSeg" role="group" aria-label="내 찜 · 지원완료" data-i18n-aria="m.seg.aria">
+      <button type="button" data-mseg="target" aria-pressed="false"><span data-i18n="board.tab.target">찜</span> <b>0</b></button>
+      <button type="button" data-mseg="done" aria-pressed="false"><span data-i18n="board.tab.done">지원완료</span> <b>0</b></button>
+    </div>
+  </div>
+
   <section class="hero" id="hero">
     <!-- 아기 공: 공모집 글자 바로 위에 툭툭 떨어져 얹히는 히어로 마스코트 -->
     <svg class="gmz-sprite" aria-hidden="true" focusable="false">
@@ -415,6 +469,7 @@
       <footer class="board__foot">
         <p class="board__msg" id="boardMsg" role="status" hidden></p>
         <p class="board__note" data-i18n="board.note">이 기록은 현재 브라우저에만 저장돼요</p>
+        <button type="button" class="m-board-review" id="mBoardReview" aria-haspopup="dialog" aria-controls="reviewModal"><span aria-hidden="true">💬</span> <span data-i18n="m.reviewEntry">리뷰 보기·남기기</span></button>
       </footer>
     </div>
   </section>
@@ -441,8 +496,62 @@
       <svg class="ico-share" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.9v8.2M5.2 4.7L8 1.9l2.8 2.8"/><path d="M4 7.4H2.9a.9.9 0 0 0-.9.9v4.5a.9.9 0 0 0 .9.9h10.2a.9.9 0 0 0 .9-.9V8.3a.9.9 0 0 0-.9-.9H12"/></svg>
       <span data-i18n="share.site">공모집 공유</span>
     </button>
+    <button id="footReview" class="foot__share m-foot-review" type="button" aria-haspopup="dialog" aria-controls="reviewModal">
+      <span aria-hidden="true">💬</span>
+      <span data-i18n="m.reviewEntry">리뷰 보기·남기기</span>
+    </button>
   </div>
 </footer>
+
+<!-- ===== 모바일(≤640px) 전용 레이어 — PC(>640px)에서는 CSS로 숨김 ===== -->
+<!-- 상세 시트 뒤 어두운 배경 (탭하면 상세 닫기) -->
+<div class="mbackdrop" id="mBackdrop" aria-hidden="true"></div>
+
+<!-- 하단 고정 탭바: 홈 · 검색 · 내 찜 · 달력 · 내 현황 -->
+<nav class="mtab" id="mTabBar" aria-label="주요 화면" data-i18n-aria="m.tabs.aria">
+  <button type="button" class="mtab__b" data-mtab="home" aria-current="page">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M11.1 2.9a1.4 1.4 0 0 1 1.8 0l8.2 6.7c.4.3.6.8.6 1.3v8.5a2.3 2.3 0 0 1-2.3 2.3h-4.7v-6.2a.9.9 0 0 0-.9-.9h-3.6a.9.9 0 0 0-.9.9v6.2H5.6a2.3 2.3 0 0 1-2.3-2.3v-8.5c0-.5.2-1 .6-1.3z"/></svg>
+    <span data-i18n="m.tab.home">홈</span>
+  </button>
+  <button type="button" class="mtab__b" data-mtab="search">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.4 16.4 21 21"/></svg>
+    <span data-i18n="m.tab.search">검색</span>
+  </button>
+  <button type="button" class="mtab__b" data-mtab="saved">
+    <span class="mtab__ico">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4C10.2 19.1 3.9 14.7 3.9 9.6a4.5 4.5 0 0 1 8.1-2.7 4.5 4.5 0 0 1 8.1 2.7c0 5.1-6.3 9.5-8.1 10.8z"/></svg>
+      <i class="mtab__badge" id="mSavedBadge" hidden>0</i>
+    </span>
+    <span data-i18n="m.tab.saved">내 찜</span>
+  </button>
+  <button type="button" class="mtab__b" data-mtab="cal">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.8" width="17" height="15.7" rx="3.4"/><path d="M3.5 9.6h17M8 3v3.4M16 3v3.4"/><circle cx="8.2" cy="13.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="13.6" r=".9" fill="currentColor" stroke="none"/></svg>
+    <span data-i18n="m.tab.cal">달력</span>
+  </button>
+  <button type="button" class="mtab__b" data-mtab="board">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5.5 20v-6.6M12 20V4.6M18.5 20v-9.6"/></svg>
+    <span data-i18n="m.tab.board">내 현황</span>
+  </button>
+</nav>
+
+<!-- 검색+필터 바텀시트 -->
+<div class="msheet-wrap" id="mFilter" hidden aria-hidden="true">
+  <div class="mscrim" id="mFilterScrim"></div>
+  <section class="msheet" role="dialog" aria-modal="true" aria-labelledby="mFilterTitle">
+    <span class="msheet__handle" aria-hidden="true"></span>
+    <header class="msheet__head">
+      <h2 id="mFilterTitle" data-i18n="m.filter">필터</h2>
+      <div class="msheet__acts">
+        <button type="button" class="mreset" id="mFilterReset" data-i18n="m.filterReset">초기화</button>
+        <button type="button" class="mclose" id="mFilterClose" aria-label="닫기" data-i18n-aria="modal.close">✕</button>
+      </div>
+    </header>
+    <div class="msheet__body" id="mFilterBody"></div>
+    <footer class="msheet__foot">
+      <button type="button" class="mbigbtn" id="mFilterApply"></button>
+    </footer>
+  </section>
+</div>
 
 <!-- 오른쪽 아래 한 자리 — 평소엔 리뷰 알약, 400px 넘게 내리면 같은 자리에 ↑ 원형 버튼 하나만 -->
 <button id="reviewFab" class="fab fab--review" type="button" aria-haspopup="dialog" aria-controls="reviewModal" aria-expanded="false" aria-label="이용자 리뷰 보기·남기기" data-i18n-aria="review.fabAria">
