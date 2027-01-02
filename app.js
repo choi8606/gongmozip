@@ -5109,7 +5109,7 @@
     var meta = (org ? '<b>' + esc(org) + '</b> · ' : '') + esc(prizeShort(c));
 
     return '<article class="' + cls + '" data-card="' + esc(c.id) + '" data-tint="' + esc(catTint(c.category)) + '">' +
-      '<div class="m-face">' +
+      '<div class="m-face" data-act="more" data-id="' + esc(c.id) + '">' +
         '<div class="' + ddCls + '"><b>' + esc(ddMain) + '</b><span>' + esc(deadlineShort(c.deadline)) + '</span></div>' +
         '<div class="m-body">' +
           '<h3 class="m-title" data-act="more" data-id="' + esc(c.id) + '">' + esc(pick(c, 'title')) + '</h3>' +

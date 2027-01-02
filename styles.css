@@ -1967,7 +1967,7 @@ html[data-theme="dark"] .pick__row:hover { background: var(--surface-3); }
   .msortbtn svg { color: var(--m-weak); }
 
   /* 내 찜 / 지원완료 전환 세그먼트 */
-  .mseg { gap: 6px; padding: 8px 16px 2px; }
+  .mseg { gap: 6px; padding: 8px 16px 14px; }
   body.m-saved-on .mseg { display: flex; }
   .mseg button { flex: 1; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 12px; background: var(--m-card); color: var(--text-2); font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .05); }
   html[data-theme="dark"] .mseg button { box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
@@ -1986,7 +1986,7 @@ html[data-theme="dark"] .pick__row:hover { background: var(--surface-3); }
   }
   .m-card:hover, html[data-theme="dark"] .m-card:hover { box-shadow: var(--m-card-shadow); transform: none; }
   .m-card.is-target { box-shadow: var(--m-card-shadow); }
-  .m-face { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: center; height: 100%; padding: 13px 14px 12px; }
+  .m-face { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: center; height: 100%; padding: 13px 14px 12px; cursor: pointer; }
   .m-dday { width: 46px; height: 50px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--m-dday-bg); color: var(--m-dday-fg); }
   .m-dday b { font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
   .m-dday span { font-size: 10px; font-weight: 700; opacity: .72; letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -2045,6 +2045,7 @@ html[data-theme="dark"] .pick__row:hover { background: var(--surface-3); }
   body.has-sheet .totop { display: none !important; }
   .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .foot { padding-bottom: 24px; }
+  .foot__line, .foot__meta { word-break: keep-all; overflow-wrap: break-word; }
   .foot__acts .foot__share { display: inline-flex; }
   .foot__share.m-foot-review { display: inline-flex; }
   .m-board-review { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 38px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--m-card); color: var(--text-2); font-size: 12.5px; font-weight: 600; }
